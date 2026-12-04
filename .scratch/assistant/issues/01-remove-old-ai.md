@@ -4,13 +4,19 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 Spec: `.scratch/assistant/spec.md`. UI mockups: `.scratch/assistant/ui/index.html` (the `assistant-ui-mockups` launch entry; build the option marked **Picked**). Terms: `CONTEXT.md`.
 
-- [ ] The prompt form is gone from the Connected apps panel, and the panel still works and looks right without it.
-- [ ] The frontend store state, getter, mutation and action for the LLM prompt are removed, along with the client-side code that applied its changes.
-- [ ] The backend LLM endpoint, controller, validator, service method and LLM service are removed.
-- [ ] The OpenAI secret is no longer required at startup, and the config entry and `openai` dependency are removed.
-- [ ] Backend test (HTTP seam): the old endpoint returns 404.
-- [ ] Both apps build, lint cleanly (run the project's eslint --fix), and existing tests pass.
+- [x] The prompt form is gone from the Connected apps panel, and the panel still works and looks right without it.
+- [x] The frontend store state, getter, mutation and action for the LLM prompt are removed, along with the client-side code that applied its changes.
+- [x] The backend LLM endpoint, controller, validator, service method and LLM service are removed.
+- [x] The OpenAI secret is no longer required at startup, and the config entry and `openai` dependency are removed.
+- [x] Backend test (HTTP seam): the old endpoint returns 404.
+- [x] Both apps build, lint cleanly (run the project's eslint --fix), and existing tests pass.
+
+## Comments
+
+- Done in frontend `eb26485` and backend `f904dee` (branch `feature/assistant`). Also removed the OpenAI secret from the backend deploy workflow and the now-unused `ActionToEditableTypeMap`. Seam test: `drawberry-backend/test/project/project-routes.test.ts`.
+- The panel was not checked in a browser (no local backend or login). It was checked by reading the code: the list is `flex: 1`, so it fills the space the form used.
+- Pre-existing failures, not caused by this ticket: the frontend `tests/unit/example.spec.ts` (missing `HelloWorld.vue`) and the 8 mocha-style backend `test/user/*` files.

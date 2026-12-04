@@ -18,8 +18,6 @@
         :entry="entry"
       />
     </div>
-
-    <LLMPromptForm />
   </div>
 </template>
 
@@ -27,12 +25,11 @@
 import { computed, defineComponent, onMounted } from "vue";
 import BaseButtonIcon from "@/components/icon/BaseButtonIcon.vue";
 import ManageConnectorListItem from "@/components/connectors/ManageConnectorListItem.vue";
-import LLMPromptForm from "@/components/llm/LLMPromptForm.vue";
 import store from "@/store";
 
 export default defineComponent({
   name: "ManageConnectors",
-  components: { LLMPromptForm, ManageConnectorListItem, BaseButtonIcon },
+  components: { ManageConnectorListItem, BaseButtonIcon },
   setup() {
     const catalog = computed(() => store.getters["connectors/catalog"]);
 

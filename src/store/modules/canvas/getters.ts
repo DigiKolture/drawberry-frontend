@@ -16,9 +16,6 @@ export const getters: GetterTree<CanvasState, RootState> = {
   breakpoint(state: CanvasState): CanvasBreakpoints {
     return state.breakpoint;
   },
-  llmPrompt(state: CanvasState): string {
-    return state.llmPrompt;
-  },
   focusedElement(state: CanvasState): object | null {
     return state.focusedElement;
   },

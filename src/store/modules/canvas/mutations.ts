@@ -25,10 +25,6 @@ export const mutations: MutationTree<CanvasState> = {
     state.breakpoint = data;
     return state.breakpoint;
   },
-  SET_LLM_PROMPT(state: CanvasState, data: string) {
-    state.llmPrompt = data;
-    return state.llmPrompt;
-  },
   SET_FOCUSED_ELEMENT(state: CanvasState, data: object) {
     state.focusedElement = data;
     return state.focusedElement;

@@ -13,5 +13,10 @@ Decisions that are implemented **in this frontend** but recorded in that log:
   and serves it.** Compilation (measure → emit → chrome) runs here; the backend keeps only
   storage + serving.
 - **0006 — Force light mode in exported emails; emit no dark-mode variant.**
+- **0007 — Assistant Revert restores a checkpoint, not a selective undo.** Reverting a
+  Turn returns the design to how it was before that Turn and drops everything after it.
+- **0008 — The Assistant may write its own Sections, not only use Component items.**
+  New Sections stay in the project. They only become Saved component items if a user saves
+  them.
 
 See `drawberry-backend/docs/adr/` for the full text and the rest of the log.

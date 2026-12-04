@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assistant UI options</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<nav class="toc"><a href="#s1" class="done">1 · Drawer & chat ✓</a><a href="#s2" class="done">2 · Empty project ✓</a><a href="#s3" class="done">3 · Scope ✓</a><a href="#s4" class="done">4 · Attachments ✓</a><a href="#s5" class="done">5 · Revert ✓</a><a href="#s6" class="done">6 · While working ✓</a><a href="#s7" class="done">7 · Quick actions ✓</a><a href="#s8" class="done">8 · Brand kit ✓</a><a href="#s9" class="done">9 · Save section ✓</a><a href="#s10" class="done">10 · Subject line ✓</a></nav>
+<header class="page-head">
+  <div class="crumb">Drawberry · Assistant</div>
+  <h1>Assistant UI: every surface on one page</h1>
+  <p>Pick one option per surface (✓ = already picked), then we write the tickets. Decisions are in <code>../decisions.md</code>, and terms are in <code>CONTEXT.md</code>. The design shown is a made-up email for a coffee brand.</p>
+</header>
+
+<section class="surface" id="s1">
+  <div class="s-head"><div class="crumb">Surface 1 · picked</div><h2>The Assistant drawer &amp; chat</h2>
+    <p>The Assistant built a welcome email, then the user selected the hero and asked for something punchier. Click "5 changes ▸" to open the list.</p></div>
+  <section class="option">
+  <div class="option-head"><span class="tag">A</span><h2>Compact chat: short replies, folded change lists, 320px wide</h2><span class="tag" style="background:#9254de;color:#fff">Picked</span></div>
+  <div class="editor">
+    <div class="editor-header"></div>
+    <div class="editor-body">
+      <div class="nav" data-active="ai"></div>
+      <div class="drawer wide narrow">
+        <div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat">
+          <div><div class="who"><span class="av u">YA</span>You</div>
+            <div class="bubble-u">Welcome email for new coffee subscribers. Warm, a bit playful.</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>
+            Built a 5-section welcome email using your Brand kit.
+            <div class="turn-actions"><button class="linkish toggle">5 changes ▸</button><span class="linkish">Revert</span></div>
+            <ul class="changes folded"><li>Added Header, Hero, CTA, Products, Footer</li><li>Subject: "Your first roast is on its way"</li><li>Preview text set</li></ul></div>
+          <div><div class="who"><span class="av u">YA</span>You · <span class="chip scope" style="padding:1px 6px">Hero</span></div>
+            <div class="bubble-u">Make this punchier</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>
+            Shorter headline, tighter copy, bigger type.
+            <div class="turn-actions"><button class="linkish toggle">2 changes ▸</button><span class="linkish">Revert</span></div>
+            <ul class="changes folded"><li>Headline: "Your first bag ships Monday."</li><li>Body cut from 3 lines to 2</li><li>Headline 22 → 26px (mobile 20 → 22px)</li></ul></div>
+        </div>
+        <div class="composer"><div class="box">
+          <div class="chips"><span class="chip scope">◎ Hero ✕</span></div>
+          <div class="ph">Ask for a change…</div>
+          <div class="bar"><span>＋ 📎</span><span class="send">↑</span></div>
+        </div></div>
+      </div>
+      <div class="workspace"><div class="bp"><span class="on">Desktop</span><span>Mobile</span></div><div class="email" data-fill data-select="Hero"></div></div>
+      <div class="panel"></div>
+    </div>
+  </div>
+  <div class="option-notes">
+    <div><b>Good</b><ul><li>Replies stay short. Details open only when you want them ("5 changes ▸"), so long Conversations stay easy to scan.</li><li>Enough width for change lists, attachments and scope chips without cramped wrapping.</li></ul></div>
+    <div><b>Watch out</b><ul><li>The canvas loses 82px more than other drawers while the Assistant is open. Near the 900px minimum the right panel would need to collapse.</li><li>What changed is one click away rather than always visible, so live edits need that link to be easy to spot.</li></ul></div>
+  </div>
+</section>
+  <details class="others"><summary>Other options we looked at (B: always-open changes, C: timeline)</summary><section class="option">
+  <div class="option-head"><span class="tag">B</span><h2>Wide chat: a 360px drawer only for the Assistant, with changes shown inline</h2></div>
+  <div class="editor">
+    <div class="editor-header"></div>
+    <div class="editor-body">
+      <div class="nav" data-active="ai"></div>
+      <div class="drawer wide">
+        <div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat">
+          <div><div class="who"><span class="av u">YA</span>You · 2:14 PM</div>
+            <div class="bubble-u">Welcome email for new coffee subscribers. Warm, a bit playful.</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>
+            Here's a welcome email built from your Brand kit. I used a product photo from stock for the hero. Swap it anytime.
+            <ul class="changes"><li>Added Header, Hero, CTA, Products, Footer</li><li>Subject: "Your first roast is on its way"</li><li>Preview text set</li></ul>
+            <div class="turn-actions"><span class="chip ghost">↺ Revert</span></div></div>
+          <div><div class="who"><span class="av u">YA</span>You · 2:16 PM · <span class="chip scope" style="padding:1px 6px">Hero</span></div>
+            <div class="bubble-u">Make this punchier</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>
+            Tightened it up. Want the same energy in the CTA too?
+            <ul class="changes"><li>Headline: "Your first bag ships Monday."</li><li>Body cut from 3 lines to 2</li><li>Headline 22 → 26px (mobile 20 → 22px)</li></ul>
+            <div class="turn-actions"><span class="chip ghost">↺ Revert</span><span class="chip ghost">Yes, do the CTA</span></div></div>
+        </div>
+        <div class="composer"><div class="box">
+          <div class="chips"><span class="chip scope">◎ Hero ✕</span></div>
+          <div class="ph">Ask for a change, or attach images…</div>
+          <div class="bar"><span>📎 Attach</span><span class="send">↑</span></div>
+        </div></div>
+      </div>
+      <div class="workspace"><div class="bp"><span class="on">Desktop</span><span>Mobile</span></div><div class="email" data-fill data-select="Hero"></div></div>
+      <div class="panel"></div>
+    </div>
+  </div>
+  <div class="option-notes">
+    <div><b>Good</b><ul><li>Room to show what changed under each reply, so you can trust live edits without a diff.</li><li>Revert sits right on each reply. Follow-up suggestions are one click.</li></ul></div>
+    <div><b>Watch out</b><ul><li>The canvas loses 82px more than other drawers while the Assistant is open (the email still fits at 1280).</li><li>At the 900px minimum the right panel would need to collapse.</li></ul></div>
+  </div>
+</section><section class="option">
+  <div class="option-head"><span class="tag">C</span><h2>Turn timeline: the Conversation reads like version history</h2></div>
+  <div class="editor">
+    <div class="editor-header"></div>
+    <div class="editor-body">
+      <div class="nav" data-active="ai"></div>
+      <div class="drawer wide">
+        <div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="timeline">
+          <div class="turn past">
+            <div class="meta"><span class="av u">YA</span>You · 2:14 PM<span class="revert">↺ Revert to here</span></div>
+            <div class="ask">Welcome email for new coffee subscribers. Warm, a bit playful.</div>
+            <div class="card"><div class="reply">Built a 5-section email from your Brand kit. Hero photo is from stock.</div>
+              <div class="touched"><span>+ Header</span><span>+ Hero</span><span>+ CTA</span><span>+ Products</span><span>+ Footer</span><span>Subject</span><span>Preview text</span></div></div>
+          </div>
+          <div class="turn past">
+            <div class="meta"><span class="av" style="background:#ec9b40">MK</span>Mara · 2:20 PM<span class="revert">↺ Revert to here</span></div>
+            <div class="ask">Add a line about free shipping</div>
+            <div class="card"><div class="reply">Added it under the CTA.</div><div class="touched"><span>CTA</span></div></div>
+          </div>
+          <div class="turn">
+            <div class="meta"><span class="av u">YA</span>You · 2:24 PM · <span class="chip scope" style="padding:1px 6px">Hero</span><span class="revert">↺ Revert to here</span></div>
+            <div class="ask">Make this punchier</div>
+            <div class="card"><div class="reply">Shorter headline, cut the body to 2 lines, bumped the type size.</div><div class="touched"><span>Hero · headline</span><span>Hero · body</span></div></div>
+          </div>
+        </div>
+        <div class="composer"><div class="box">
+          <div class="chips"><span class="chip scope">◎ Hero ✕</span></div>
+          <div class="ph">Ask for a change…</div>
+          <div class="bar"><span>📎 Attach</span><span class="send">↑</span></div>
+        </div></div>
+      </div>
+      <div class="workspace"><div class="bp"><span class="on">Desktop</span><span>Mobile</span></div><div class="email" data-fill data-select="Hero"></div></div>
+      <div class="panel"></div>
+    </div>
+  </div>
+  <div class="option-notes">
+    <div><b>Good</b><ul><li>Makes Revert's "go back to this point" obvious, and shows who asked what (shared Conversation).</li><li>Tags for touched Sections could highlight them on the canvas when hovered.</li></ul></div>
+    <div><b>Watch out</b><ul><li>Feels more like a log than a chat. Back-and-forth (the Assistant asking a question) reads less naturally.</li><li>The same width cost as B.</li></ul></div>
+  </div>
+</section></details>
+</section>
+
+<section class="surface" id="s2">
+  <div class="s-head"><div class="crumb">Surface 2 · picked</div><h2>Opening an empty project</h2>
+    <p>Someone clicks "Create new project". The prompt sits on the canvas, then moves into the Assistant drawer once they send.</p></div>
+  <section class="option">
+  <div class="option-head"><span class="tag">B</span><h2>Big prompt on the canvas: it moves into the drawer once you send</h2><span class="tag" style="background:#9254de;color:#fff">Picked</span></div>
+  <div class="editor" data-name="Untitled project">
+    <div class="editor-header"></div>
+    <div class="editor-body">
+      <div class="nav" data-active=""></div>
+      <div></div>
+      <div class="workspace" style="align-items:center">
+        <div class="hero-prompt">
+          <h2>What are we sending?</h2>
+          <div class="sub">Describe it, and the Assistant builds it right here.</div>
+          <div class="big-box"><div class="ph">e.g. Welcome email for new coffee subscribers, warm and a bit playful…</div>
+            <div class="bar"><span>📎 Add images or a reference</span><span class="send">↑</span></div></div>
+          <div class="pills"><span>Welcome email</span><span>Product launch</span><span>Newsletter</span><span>Event invite</span></div>
+          <div class="brandline">Using Brand kit <span class="kit"><i style="background:#6b4226"></i><i style="background:#f3e9dc;border:1px solid #ccc"></i><i style="background:#2b211b"></i></span> Bean &amp; Brew · <u style="color:var(--blue)">change</u></div>
+          <div class="or">or <u>start from components</u></div>
+        </div>
+      </div>
+      <div class="panel" data-empty="1"></div>
+    </div>
+  </div>
+  <div class="option-notes">
+    <div><b>Good</b><ul><li>Clearly "AI first". Feels like Postcards/Flodesk, with one obvious thing to do.</li><li>Shows which Brand kit will be used before you start.</li><li>Building by hand is still one click away.</li></ul></div>
+    <div><b>Watch out</b><ul><li>A hand-off moment: the prompt jumps from the canvas into the drawer on send, which needs a smooth animation.</li><li>Two places a prompt can live means a little more to build.</li></ul></div>
+  </div>
+</section>
+  <details class="others"><summary>Other options we looked at (A: drawer with suggestions, C: two doors)</summary><section class="option">
+  <div class="option-head"><span class="tag">A</span><h2>Drawer opens by itself: suggestions in the chat, canvas waits</h2></div>
+  <div class="editor" data-name="Untitled project">
+    <div class="editor-header"></div>
+    <div class="editor-body">
+      <div class="nav" data-active="ai"></div>
+      <div class="drawer wide">
+        <div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="hello"><h3>What are we sending?</h3><p>Describe the email and I'll build it on the canvas. You can change anything afterwards, by hand or by asking.</p></div>
+        <div class="starters">
+          <div class="starter"><i>☕</i>Welcome email for new subscribers</div>
+          <div class="starter"><i>🏷️</i>Product launch with a discount code</div>
+          <div class="starter"><i>📰</i>Monthly newsletter with 3 stories</div>
+        </div>
+        <div class="nudge"><b>No Brand kit yet.</b> Add your logo, colours and voice so emails look like you.<br><span class="a">Set up Brand kit →</span></div>
+        <div class="spacer"></div>
+        <div class="composer"><div class="box">
+          <div class="ph">Describe your email…</div>
+          <div class="bar"><span>📎 Attach</span><span class="send">↑</span></div>
+        </div></div>
+      </div>
+      <div class="workspace"><div class="bp"><span class="on">▭</span><span>▯</span></div><div class="empty-canvas">Your email will appear here<br><span style="font-size:12px">or drag a component from ＋</span></div></div>
+      <div class="panel" data-empty="1"></div>
+    </div>
+  </div>
+  <div class="option-notes">
+    <div><b>Good</b><ul><li>No new screen. It's the editor you'll be working in, from the first second.</li><li>Starters teach people what to type. The Brand kit nudge lives where it matters.</li></ul></div>
+    <div><b>Watch out</b><ul><li>The prompt is small and off to the side. It doesn't feel like "AI first".</li><li>A big empty dashed box isn't inviting.</li></ul></div>
+  </div>
+</section><section class="option">
+  <div class="option-head"><span class="tag">C</span><h2>Two doors: "Describe it" or "Build it yourself"</h2></div>
+  <div class="editor" data-name="Untitled project">
+    <div class="editor-header"></div>
+    <div class="editor-body">
+      <div class="nav" data-active=""></div>
+      <div></div>
+      <div class="workspace" style="align-items:center">
+        <div class="paths">
+          <div class="path main"><h3>✦ Describe it</h3><p>Tell the Assistant what the email is for. It builds a first version you can edit.</p><div class="mini">Welcome email for new coffee subscribers…</div></div>
+          <div class="path"><h3>＋ Build it yourself</h3><p>Start from components and arrange them by hand.</p><div class="cats"><span>Header</span><span>Banner</span><span>CTA</span><span>Content</span><span>Features</span><span>Ecommerce</span><span>Footer</span><span>★ Saved</span></div></div>
+          <div class="foot">You can switch anytime: the Assistant is the ✦ icon on the left.</div>
+        </div>
+      </div>
+      <div class="panel" data-empty="1"></div>
+    </div>
+  </div>
+  <div class="option-notes">
+    <div><b>Good</b><ul><li>Respects people who don't want AI, without hiding it.</li><li>Shows Saved component items as a first-class way to start.</li></ul></div>
+    <div><b>Watch out</b><ul><li>A choice before doing anything adds friction, and most people will pick the AI anyway.</li><li>The AI door has less room than B, so it feels like a smaller promise.</li></ul></div>
+  </div>
+</section></details>
+</section>
+
+<!-- ================= 3 · SCOPE ================= -->
+<section class="surface" id="s3">
+  <div class="s-head"><div class="crumb">Surface 3</div><h2>Selecting what the Assistant can touch (Scope)</h2>
+    <p>Scope is a hard limit: with a Section, text or gap selected, the Turn only changes that. The question is how a selection becomes a Scope chip in the chat. Every option also shows the gap between Sections ("insert here").</p></div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">A</span><h2>Selection follows you: whatever is selected is the Scope</h2><span class="tag picked-badge">Picked</span></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>Built a 5-section welcome email using your Brand kit.<div class="turn-actions"><span class="linkish">5 changes ▸</span><span class="linkish">Revert</span></div></div></div>
+        <div class="composer"><div class="box"><div class="chips"><span class="chip scope">◎ Hero ✕</span></div><div class="ph">Change the hero…</div><div class="bar"><span>📎</span><span class="send">↑</span></div></div>
+          <div style="font-size:10.5px;color:var(--ink-300);margin-top:6px">Clear the chip (✕) or click empty canvas to ask about the whole email.</div></div>
+      </div>
+      <div class="cv"><div class="email" data-fill data-select="Hero" data-gap="CTA" data-gap-ghost="1" data-gap-label="✦ Insert here"></div></div>
+    </div>
+    <div class="option-notes">
+      <div><b>Good</b><ul><li>Zero extra clicks: select, type. The placeholder changes ("Change the hero…") so it's obvious.</li><li>Hovering between Sections shows a faint "✦ Insert here". Clicking it sets the gap as Scope.</li></ul></div>
+      <div><b>Watch out</b><ul><li>Easy to forget something is still selected. The chip must be loud, or a whole-email request gets silently narrowed to the hero.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">B</span><h2>Ask on purpose: a "✦ Ask" button on the selection sets the Scope</h2></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>Built a 5-section welcome email using your Brand kit.<div class="turn-actions"><span class="linkish">5 changes ▸</span><span class="linkish">Revert</span></div></div></div>
+        <div class="composer"><div class="box"><div class="chips"></div><div class="ph">Ask about the whole email…</div><div class="bar"><span>📎</span><span class="send">↑</span></div></div>
+          <div style="font-size:10.5px;color:var(--ink-300);margin-top:6px">Selecting alone doesn't scope. Click ✦ Ask on the selection to add it here.</div></div>
+      </div>
+      <div class="cv"><div class="email" data-fill data-select="Hero" data-seltoolbar="1" data-gap="CTA" data-gap-label="✦ Insert a section here"></div></div>
+    </div>
+    <div class="option-notes">
+      <div><b>Good</b><ul><li>Never surprising: Scope only exists when you asked for it.</li><li>The ✦ Ask button also works when the drawer is closed (it opens the drawer with the chip).</li></ul></div>
+      <div><b>Watch out</b><ul><li>One extra click every time, and manual styling also selects things, so people may wonder why the chip isn't there.</li></ul></div>
+    </div>
+  </div>
+  <p class="opt"><span class="rec">My pick: A. The chip lives right in the composer and the placeholder text changes, which together make it hard to miss. B's "✦ Ask" button can still exist on the selection to open the drawer when it's closed.</span></p>
+</section>
+
+<!-- ================= 4 · ATTACHMENTS ================= -->
+<section class="surface" id="s4">
+  <div class="s-head"><div class="crumb">Surface 4</div><h2>Attachments: "In email" vs "Reference"</h2>
+    <p>The user drops 3 product photos and a screenshot of an email they like. The Assistant guesses each one's role and the user can flip it (decision 12). Composer close-ups.</p></div>
+  <div class="opts" style="grid-template-columns:repeat(4,1fr)">
+    <div class="opt"><h3><span class="tag">A</span>Label under each thumbnail</h3>
+      <div class="stage dark"><div class="composer" style="border:0"><div class="box">
+        <div class="att-row">
+          <div class="att"><div class="tb"></div><span class="role in">In email ▾</span></div>
+          <div class="att"><div class="tb p2"></div><span class="role in">In email ▾</span></div>
+          <div class="att"><div class="tb p3"></div><span class="role in">In email ▾</span></div>
+          <div class="att"><div class="tb shot"></div><span class="role ref">Reference ▾</span></div>
+        </div>
+        <div class="ph" style="color:#fff">Launch email for these, vibe like the screenshot</div>
+        <div class="bar"><span>📎</span><span class="send">↑</span></div></div></div></div>
+      <div class="notes"><b>Good:</b> the role is spelled out, no legend needed. Click to flip.<br><b>Watch out:</b> takes vertical space. Gets busy with 6+ images.</div></div>
+
+    <div class="opt"><h3><span class="tag">A2</span>Same, as a toggle (try it)<span class="tag picked-badge">Picked</span></h3>
+      <div class="stage dark"><div class="composer" style="border:0"><div class="box">
+        <div class="att-row toggles">
+          <div class="att"><div class="tb"><span class="x">✕</span></div><button class="role in">In email</button></div>
+          <div class="att"><div class="tb p2"><span class="x">✕</span></div><button class="role in">In email</button></div>
+          <div class="att"><div class="tb p3"><span class="x">✕</span></div><button class="role in">In email</button></div>
+          <div class="att"><div class="tb shot"><span class="x">✕</span></div><button class="role ref">Reference</button></div>
+        </div>
+        <div class="ph" style="color:#fff">Launch email for these, vibe like the screenshot</div>
+        <div class="bar"><span>📎</span><span class="send">↑</span></div></div></div></div>
+      <div class="notes"><b>Try it:</b> click a label to flip it. Hover a thumbnail for ✕.<br><b>Good:</b> one click to flip.<br><b>Watch out:</b> it only shows it's clickable on hover.</div></div>
+
+    <div class="opt"><h3><span class="tag">B</span>Corner badge + menu</h3>
+      <div class="stage dark" style="position:relative"><div class="composer" style="border:0"><div class="box">
+        <div class="att-row">
+          <div class="att"><div class="tb"><span class="badge in">✓</span></div></div>
+          <div class="att"><div class="tb p2"><span class="badge in">✓</span></div></div>
+          <div class="att"><div class="tb p3"><span class="badge in">✓</span></div></div>
+          <div class="att" style="position:relative"><div class="tb shot"><span class="badge ref">✦</span></div>
+            <div class="mini-menu" style="top:54px;left:-20px"><div>✓ Use in email</div><div class="on">✦ Reference only</div><div style="color:#f0a3a0">Remove</div></div></div>
+        </div>
+        <div class="ph" style="color:#fff;margin-top:52px">Launch email for these, vibe like the screenshot</div>
+        <div class="bar"><span>📎</span><span class="send">↑</span></div></div></div></div>
+      <div class="notes"><b>Good:</b> compact, scales to many images.<br><b>Watch out:</b> the icons need learning, and the role isn't readable at a glance.</div></div>
+
+    <div class="opt"><h3><span class="tag">C</span>Two trays: drag between them</h3>
+      <div class="stage dark"><div class="composer" style="border:0"><div class="box">
+        <div class="att-group"><span>In the email</span><span>3</span></div>
+        <div class="att-group-box"><div class="att"><div class="tb"></div></div><div class="att"><div class="tb p2"></div></div><div class="att"><div class="tb p3"></div></div></div>
+        <div class="att-group"><span style="color:#c9a8f2">Reference only (never placed)</span><span>1</span></div>
+        <div class="att-group-box ref"><div class="att"><div class="tb shot"></div></div></div>
+        <div class="ph" style="color:#fff;min-height:24px">Launch email for these, vibe like the screenshot</div>
+        <div class="bar"><span>📎</span><span class="send">↑</span></div></div></div></div>
+      <div class="notes"><b>Good:</b> crystal clear, and it says "never placed" out loud.<br><b>Watch out:</b> heavy for the common case of one or two images. Dragging is fiddly in a 320px drawer.</div></div>
+  </div>
+  <p class="opt"><span class="rec">Picked: A2 (toggle). It's readable without a legend and only one click to flip. The same chip also appears on the sent message, so the history shows how each image was used.</span></p>
+</section>
+
+<!-- ================= 5 · REVERT ================= -->
+<section class="surface" id="s5">
+  <div class="s-head"><div class="crumb">Surface 5</div><h2>Revert and its warning</h2>
+    <p>Revert goes back to how the email was before that Turn and drops everything after it, including manual edits (decision 6). Scenario: reverting Turn 1, after Mara's Turn and 2 of your own edits.</p></div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">A</span><h2>Confirm dialog</h2></div>
+    <div class="stage split" style="position:relative">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>Built a 5-section welcome email.<div class="turn-actions"><span class="linkish">5 changes ▸</span><span class="linkish" style="color:#fff">Revert</span></div></div>
+          <div><div class="who"><span class="av" style="background:#ec9b40">MK</span>Mara</div><div class="bubble-u">Add a line about free shipping</div></div></div></div>
+      <div class="cv"><div class="email" data-fill></div></div>
+      <div class="modal-scrim"><div class="modal"><h4>Revert to before this reply?</h4><p>The email goes back to how it looked before "Welcome email for new coffee subscribers…". This also removes:</p>
+        <ul><li>• 1 later Assistant change (Mara: free shipping line)</li><li>• 2 of your own edits since then</li></ul>
+        <div class="btns"><span class="b">Cancel</span><span class="b danger">Revert</span></div></div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>Familiar and impossible to miss.</li></ul></div><div><b>Watch out</b><ul><li>You can't see what you're going back to until it's done.</li></ul></div></div>
+  </div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">B</span><h2>Inline confirm in the chat, then later Turns grey out</h2></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>Built a 5-section welcome email.
+            <div class="inline-confirm">Going back here also removes 1 later Assistant change and 2 of your edits.<div class="btns"><span class="b danger">Revert</span><span class="b">Cancel</span></div></div></div>
+          <div class="reverted"><div class="who"><span class="av" style="background:#ec9b40">MK</span>Mara</div><div class="bubble-u">Add a line about free shipping</div></div>
+          <div class="reverted bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>Added it under the CTA.</div></div></div>
+      <div class="cv"><div class="email" data-fill></div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>Stays in the chat. Greying the later Turns shows exactly what will go (and what went, after reverting).</li></ul></div><div><b>Watch out</b><ul><li>Your own manual edits aren't in the chat, so they're only described, not shown.</li></ul></div></div>
+  </div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">C</span><h2>Preview first: the canvas shows the old version until you confirm</h2><span class="tag picked-badge">Picked</span></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>Built a 5-section welcome email.<div class="turn-actions"><span class="chip ghost" style="border-color:var(--amber);color:#f4c58f">Previewing ●</span></div></div>
+          <div class="reverted"><div class="who"><span class="av" style="background:#ec9b40">MK</span>Mara</div><div class="bubble-u">Add a line about free shipping</div></div></div></div>
+      <div class="cv" style="padding-top:56px"><div class="preview-banner"><span>Previewing the email before this reply. This drops 1 Assistant change and 2 of your edits.</span><div class="btns"><span class="b">Cancel</span><span class="b danger">Revert</span></div></div>
+        <div class="empty-canvas" style="width:340px;height:330px">Empty: this was the first reply,<br>so before it the email was blank</div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>You see exactly what you're going back to, including your own edits disappearing. The most trustworthy option.</li></ul></div><div><b>Watch out</b><ul><li>The most work to build: a read-only preview state for the canvas.</li></ul></div></div>
+  </div>
+  <p class="opt"><span class="rec">My pick: C, with B's greyed-out Turns. Revert throws work away, so seeing it first is worth the build cost. If C is too much for v1, ship B.</span></p>
+</section>
+
+<!-- ================= 6 · RUNNING TURN ================= -->
+<section class="surface" id="s6">
+  <div class="s-head"><div class="crumb">Surface 6</div><h2>While the Assistant works: locked canvas and Stop</h2>
+    <p>The canvas is locked during a Turn, and Stop keeps what's already applied (decision 14). Mid-build of a fresh email.</p></div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">A</span><h2>Dim the canvas, with a status pill on top</h2></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div><div class="who"><span class="av u">YA</span>You</div><div class="bubble-u">Welcome email for new coffee subscribers</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div><span class="streaming">Building a welcome email with a hero, a CTA and your 3 bestsellers</span></div></div>
+        <div class="composer"><div class="box"><div class="ph">Wait for the Assistant to finish…</div><div class="bar"><span>📎</span><span class="stopbtn">■ Stop</span></div></div></div></div>
+      <div class="cv"><div class="email" style="align-self:flex-start"><div class="sec"><div class="hdr"><div class="brand">Bean &amp; Brew</div><div class="links"><span>Shop</span></div></div></div><div class="sec"><div class="hero"><div class="img"></div><h1>Your first bag ships Monday.</h1></div></div><div class="ghost-sec shimmer"></div><div class="ghost-sec shimmer"></div></div>
+        <div class="lock-scrim"></div><div class="status-pill"><span class="spin"></span>Adding the CTA · 3 of 5<span class="stop">Stop</span></div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>Locked is obvious, and Stop is reachable from both the canvas and the chat.</li><li>"3 of 5" sets expectations for a 30–60s build.</li></ul></div><div><b>Watch out</b><ul><li>Dimming hides the build a little, and watching it appear is the fun part.</li></ul></div></div>
+  </div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">B</span><h2>No dimming: the Section being written glows, the cursor shows it's locked</h2></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div><div class="who"><span class="av u">YA</span>You</div><div class="bubble-u">Welcome email for new coffee subscribers</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div><span class="streaming">Building a welcome email with a hero, a CTA and your 3 bestsellers</span></div></div>
+        <div class="composer"><div class="box"><div class="ph">Wait for the Assistant to finish…</div><div class="bar"><span>📎</span><span class="stopbtn">■ Stop</span></div></div></div></div>
+      <div class="cv"><div class="email" style="align-self:flex-start"><div class="sec"><div class="hdr"><div class="brand">Bean &amp; Brew</div><div class="links"><span>Shop</span></div></div></div><div class="sec"><div class="hero"><div class="img"></div><h1>Your first bag ships Monday.</h1></div></div><div class="sec working"><div class="cta"><span class="btn">Pick your first roast</span></div></div><div class="ghost-sec shimmer"></div></div>
+        <span class="cursor-no">🚫</span></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>The build is front and centre. It feels alive.</li></ul></div><div><b>Watch out</b><ul><li>Locked is only shown by the cursor and the disabled side panels. People will click and wonder why nothing happens. Stop is only in the chat.</li></ul></div></div>
+  </div>
+  <div class="option">
+    <div class="option-head"><span class="tag">Mix</span><span class="tag picked-badge">Picked</span><h2>The glowing Section from B + the status pill with Stop from A, no dimming (click the canvas)</h2></div>
+    <div class="stage split">
+      <div class="drawer"><div class="drawer-head"><h4>Assistant</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="chat"><div><div class="who"><span class="av u">YA</span>You</div><div class="bubble-u">Welcome email for new coffee subscribers</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div><span class="streaming">Building a welcome email with a hero, a CTA and your 3 bestsellers</span></div></div>
+        <div class="composer"><div class="box"><div class="ph">Wait for the Assistant to finish…</div><div class="bar"><span>📎</span><span class="stopbtn">■ Stop</span></div></div></div></div>
+      <div class="cv locked-cv"><div class="email" style="align-self:flex-start"><div class="sec"><div class="hdr"><div class="brand">Bean &amp; Brew</div><div class="links"><span>Shop</span></div></div></div><div class="sec"><div class="hero"><div class="img"></div><h1>Your first bag ships Monday.</h1></div></div><div class="sec working"><div class="cta"><span class="btn">Pick your first roast</span></div></div><div class="ghost-sec shimmer"></div></div>
+        <div class="status-pill"><span class="spin"></span>Adding the CTA · 3 of 5<span class="stop">Stop</span></div>
+        <div class="lock-tip">Locked while the Assistant works. Press Stop to edit now.</div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>You watch the email build at full brightness, and the glowing Section shows where it's working.</li><li>The pill explains the lock and gives progress plus Stop on the canvas itself. Clicking the canvas briefly shows why nothing happens.</li></ul></div><div><b>Watch out</b><ul><li>Two Stop buttons (pill + chat). That's fine, but they must do exactly the same thing.</li></ul></div></div>
+  </div>
+  <p class="opt"><span class="rec">My pick: a mix. B's glowing Section and no heavy dimming, plus A's status pill with Stop on the canvas. Then locked is explained by the pill, not just by a cursor.</span></p>
+</section>
+
+<!-- ================= 7 · QUICK ACTIONS ================= -->
+<section class="surface" id="s7">
+  <div class="s-head"><div class="crumb">Surface 7</div><h2>Quick actions on selected text</h2>
+    <p>Shorten, Change tone, Translate… Each runs an ordinary Turn with that text as the Scope (decision 15). The user has selected the hero paragraph.</p></div>
+  <div class="opts">
+    <div class="opt"><h3><span class="tag">A</span>Floating bar above the text<span class="tag picked-badge">Picked</span></h3>
+      <div class="stage canvas-bg" style="position:relative"><div class="email" style="margin-top:46px"><div class="sec"><div class="hero" style="padding-top:20px"><h1>Your first bag ships Monday.</h1><p class="text-sel">Welcome to the club. Every month we roast something small-batch and send it your way, before it hits the shop.</p></div></div></div>
+        <div class="qa-bar" style="top:28px;left:34px"><span class="lead">✦</span><span>Shorten</span><span>Longer</span><span>Tone ▾</span><span>Translate ▾</span><span class="sep"></span><span>Ask…</span></div>
+        <div class="qa-drop" style="top:64px;left:186px"><div>Friendlier</div><div class="on">More playful</div><div>More formal</div><div>Match my Voice</div></div></div>
+      <div class="notes"><b>Good:</b> right where your eyes are, the same as every competitor. "Ask…" opens the chat with this text scoped.<br><b>Watch out:</b> it covers part of the email above the text.</div></div>
+
+    <div class="opt"><h3><span class="tag">B</span>A "✦ Rewrite" block in the style panel</h3>
+      <div class="stage dark"><div class="panel" style="height:360px"><div class="ptabs"><span class="on">Style</span><span>Settings</span></div>
+        <div class="ai-group"><h5>✦ Rewrite this text</h5><div class="grid"><span>Shorten</span><span>Longer</span><span>Tone ▾</span><span>Translate ▾</span></div></div>
+        <div class="grp"><h5>Typography</h5><div class="row"><div class="fld">DM Sans</div></div><div class="row"><div class="fld">13px</div><div class="fld">Regular</div></div></div>
+        <div class="grp"><h5>Colors</h5><div class="row"><div class="fld"><span class="sw" style="background:#5d4d41"></span>#5D4D41</div></div></div></div></div>
+      <div class="notes"><b>Good:</b> nothing floats over the design. It sits next to the other text controls.<br><b>Watch out:</b> far from the text, and easy to miss.</div></div>
+
+    <div class="opt"><h3><span class="tag">C</span>Right-click menu</h3>
+      <div class="stage canvas-bg" style="position:relative"><div class="email"><div class="sec"><div class="hero" style="padding-top:20px"><h1>Your first bag ships Monday.</h1><p class="text-sel">Welcome to the club. Every month we roast something small-batch and send it your way, before it hits the shop.</p></div></div></div>
+        <div class="ctx-menu" style="top:128px;left:150px"><div>Copy<span class="k">⌘C</span></div><div>Duplicate<span class="k">⌘D</span></div><hr><div class="on">✦ Shorten</div><div>✦ Change tone ▸</div><div>✦ Translate ▸</div><hr><div>Delete<span class="k">⌫</span></div></div></div>
+      <div class="notes"><b>Good:</b> invisible until needed, with zero clutter.<br><b>Watch out:</b> hidden. Most people never right-click in a web app.</div></div>
+  </div>
+  <p class="opt"><span class="rec">My pick: A. It's the pattern people already know from other editors, and "Ask…" bridges to the chat.</span></p>
+</section>
+
+<!-- ================= 8 · BRAND KIT ================= -->
+<section class="surface" id="s8">
+  <div class="s-head"><div class="crumb">Surface 8</div><h2>Brand kit</h2>
+    <p>Owned by the Workspace, with every part optional (decision 8). Where does it live, and how is it filled in?</p></div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">A</span><h2>A page in Workspace settings</h2></div>
+    <div class="settings">
+      <div class="side"><div class="h">Workspace</div><div>General</div><div>Members</div><div class="on">Brand kit</div><div>Saved components</div><div>Connected apps</div></div>
+      <div class="main"><h3>Brand kit</h3><div class="lead">Used by every project in Bean &amp; Brew, and followed by the Assistant. Everything here is optional. <span class="fill-ai">✦ Fill this in with the Assistant</span></div>
+        <div class="bk-grid">
+          <div class="bk-card"><h4>Logo <small>PNG or SVG</small></h4><div class="logo-drop">Bean &amp; Brew</div></div>
+          <div class="bk-card"><h4>Colours <small>5</small></h4><div class="swatches"><div><i style="background:#6b4226"></i>Primary</div><div><i style="background:#2b211b"></i>Text</div><div><i style="background:#f3e9dc"></i>Surface</div><div><i style="background:#c79c6e"></i>Accent</div><div><i style="background:#fff"></i>Background</div><div><span class="add">＋</span></div></div></div>
+          <div class="bk-card"><h4>Fonts <small>email-safe fallbacks added automatically</small></h4><div class="font-row"><span class="sample" style="font-family:Fraunces,serif;font-weight:700">Fraunces</span><span style="color:var(--ink-300);font-size:11px">Headings</span></div><div class="font-row"><span class="sample">DM Sans</span><span style="color:var(--ink-300);font-size:11px">Body</span></div></div>
+          <div class="bk-card"><h4>Voice <small>how you write</small></h4><div class="tone-chips"><span>warm</span><span>playful</span><span>unpretentious</span><span class="add">＋ tone</span></div>
+            <div class="dodont"><div><b style="color:#9fd596">Do</b>Short sentences<br>Talk like a barista</div><div><b style="color:#f0a3a0">Don't</b>Exclamation overload<br>"Elevate", jargon</div></div>
+            <div class="example">"Small-batch, roasted Tuesday, at your door by Friday. That's the whole pitch."</div></div>
+        </div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>Clearly Workspace-wide, not per project. It sits next to Members and Saved components.</li><li>Room for Voice, which needs space.</li></ul></div><div><b>Watch out</b><ul><li>Away from the editor. People building an email won't think to go there, so the editor needs a nudge (like surface 2's "Using Brand kit…" line).</li></ul></div></div>
+  </div>
+
+  <div class="option">
+    <div class="option-head"><span class="tag">B</span><h2>Inside the editor's Style drawer</h2></div>
+    <div class="stage split with-panel" style="grid-template-columns:320px 1fr">
+      <div class="drawer"><div class="drawer-head"><h4>Style</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div style="padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+          <div style="display:flex;gap:6px"><span class="chip" style="background:var(--ink-500);color:#fff">This email</span><span class="chip ghost">Brand kit · Workspace</span></div>
+          <div class="bk-card" style="padding:10px"><h4>Logo</h4><div class="logo-drop" style="height:54px;font-size:16px">Bean &amp; Brew</div></div>
+          <div class="bk-card" style="padding:10px"><h4>Colours</h4><div class="swatches"><div><i style="background:#6b4226;width:30px;height:30px"></i></div><div><i style="background:#2b211b;width:30px;height:30px"></i></div><div><i style="background:#f3e9dc;width:30px;height:30px"></i></div><div><i style="background:#c79c6e;width:30px;height:30px"></i></div><div><span class="add" style="width:30px;height:30px">＋</span></div></div></div>
+          <div class="bk-card" style="padding:10px"><h4>Voice</h4><div class="tone-chips" style="margin:0"><span>warm</span><span>playful</span><span class="add">＋</span></div></div>
+          <div style="font-size:11px;color:var(--amber)">⚠ Changes apply to every project in the Workspace</div>
+        </div></div>
+      <div class="cv"><div class="email" data-fill></div></div>
+    </div>
+    <div class="option-notes"><div><b>Good</b><ul><li>Right where you're designing, and quick to tweak.</li></ul></div><div><b>Watch out</b><ul><li>Mixing "this email" and "the whole Workspace" in one drawer invites accidental global changes. It needs a warning.</li><li>Cramped for Voice's do/don't lists and example copy.</li></ul></div></div>
+  </div>
+  <div class="option">
+    <div class="option-head"><span class="tag">A+</span><span class="tag picked-badge">Picked</span><h2>A's settings page as the home, but editable without leaving the canvas</h2></div>
+
+    <h3 style="font-size:14px;margin:4px 0 10px;color:var(--ink-200)">1 · "Brand kit" in the editor opens the same editor as a panel over the canvas</h3>
+    <div class="editor" data-name="Welcome email">
+      <div class="editor-header"></div>
+      <div class="editor-body">
+        <div class="nav" data-active="style"></div>
+        <div class="drawer">
+          <div class="drawer-head"><h4>Style</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+          <div class="field-stack">
+            <div class="bk-link"><span class="kit"><i style="background:#6b4226"></i><i style="background:#2b211b"></i><i style="background:#f3e9dc"></i><i style="background:#c79c6e"></i></span><span>Brand kit</span><span class="edit">Edit ›</span></div>
+            <div><div class="lbl"><span>Layout</span></div><div class="in">Card</div></div>
+            <div><div class="lbl"><span>Background</span></div><div class="in"><span class="sw" style="background:#e1e6ed;display:inline-block;vertical-align:middle"></span> #E1E6ED</div></div>
+            <div><div class="lbl"><span>Font</span></div><div class="in">DM Sans</div></div>
+          </div>
+        </div>
+        <div class="workspace" style="position:relative"><div class="bp"><span class="on">▭</span><span>▯</span></div><div class="email" data-fill></div>
+          <div class="slideover-scrim"></div>
+          <div class="slideover">
+            <div class="so-head"><div><h4>Brand kit</h4><div class="so-sub">Bean &amp; Brew Workspace</div></div><div class="icons"><span title="Open full page">⤢</span><span>✕</span></div></div>
+            <div class="so-warn">Changes here apply to every project in this Workspace.</div>
+            <div class="so-body">
+              <div class="bk-card"><h4>Logo</h4><div class="logo-drop" style="height:54px;font-size:16px">Bean &amp; Brew</div></div>
+              <div class="bk-card"><h4>Colours <small>5</small></h4><div class="swatches"><div><i style="background:#6b4226"></i>Primary</div><div><i style="background:#2b211b"></i>Text</div><div><i style="background:#f3e9dc"></i>Surface</div><div><i style="background:#c79c6e"></i>Accent</div><div><span class="add">＋</span></div></div></div>
+              <div class="bk-card"><h4>Fonts</h4><div class="font-row"><span class="sample" style="font-family:Fraunces,serif;font-weight:700">Fraunces</span><span style="color:var(--ink-300);font-size:11px">Headings</span></div><div class="font-row"><span class="sample">DM Sans</span><span style="color:var(--ink-300);font-size:11px">Body</span></div></div>
+              <div class="bk-card"><h4>Voice</h4><div class="tone-chips" style="margin:0"><span>warm</span><span>playful</span><span>unpretentious</span><span class="add">＋</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel" data-empty="1"></div>
+      </div>
+    </div>
+    <div class="option-notes"><div><b>How it works</b><ul><li>The Style drawer shows the kit as a compact row with "Edit ›". Clicking it slides the Brand kit in over the canvas. It's the same component as the settings page.</li><li>⤢ opens the full settings page if you need more room (e.g. Voice examples).</li></ul></div><div><b>Watch out</b><ul><li>The panel covers the email while open. It's fine for quick edits, and closing it shows the email with the new brand.</li></ul></div></div>
+
+    <h3 style="font-size:14px;margin:28px 0 10px;color:var(--ink-200)">2 · Quick adds where you already are &nbsp;·&nbsp; 3 · Asking the Assistant</h3>
+    <div class="opts">
+      <div class="opt"><div class="stage dark" style="padding:16px;min-height:330px">
+        <div class="picker">
+          <div class="pk-area"></div><div class="pk-hue"></div>
+          <div class="pk-row"><span class="sw" style="background:#a8552f;width:22px;height:22px;border-radius:4px"></span><div class="in">#A8552F</div></div>
+          <div class="pk-h">Brand kit</div>
+          <div class="pk-sw"><i style="background:#6b4226"></i><i style="background:#2b211b"></i><i style="background:#f3e9dc"></i><i style="background:#c79c6e"></i><i style="background:#fff"></i></div>
+          <div class="pk-add">＋ Add #A8552F to Brand kit</div>
+        </div></div>
+        <div class="notes"><b>Colour picker:</b> Brand kit colours at the top for one-click use, and "＋ Add to Brand kit" for the colour you just picked.</div></div>
+
+      <div class="opt"><div class="stage dark" style="padding:16px;min-height:330px">
+        <div class="picker" style="padding:6px">
+          <div class="pk-h" style="padding:6px 8px 4px">Brand kit</div>
+          <div class="fd-row"><span style="font-family:Fraunces,serif;font-weight:700">Fraunces</span><span class="k">Headings</span></div>
+          <div class="fd-row on"><span>DM Sans</span><span class="k">Body ✓</span></div>
+          <div class="pk-h" style="padding:8px 8px 4px">All email-safe fonts</div>
+          <div class="fd-row"><span style="font-family:Georgia,serif">Georgia</span><span class="k">＋ Kit</span></div>
+          <div class="fd-row"><span style="font-family:Arial">Arial</span><span class="k">＋ Kit</span></div>
+          <div class="fd-row"><span style="font-family:'Trebuchet MS'">Trebuchet MS</span><span class="k">＋ Kit</span></div>
+        </div></div>
+        <div class="notes"><b>Font dropdown:</b> same idea. Brand fonts first, and "＋ Kit" on hover to add any other font.</div></div>
+
+      <div class="opt"><div class="stage dark"><div class="drawer" style="height:330px">
+        <div class="chat"><div><div class="who"><span class="av u">YA</span>You</div><div class="bubble-u">Make this rust colour our accent going forward</div></div>
+          <div class="bubble-ai"><div class="who"><span class="av ai">✦</span>Assistant</div>That changes the Brand kit for every project in Bean &amp; Brew, not just this email.
+            <div class="confirm-card"><span class="sw" style="background:#a8552f;width:14px;height:14px;border-radius:3px;display:inline-block"></span> Accent: #C79C6E → <b>#A8552F</b><div class="btns"><span class="b violet">Update Brand kit</span><span class="b">Just this email</span></div></div></div></div></div></div>
+        <div class="notes"><b>Assistant:</b> it can change the kit, but always asks first. "Just this email" applies the colour only here.</div></div>
+    </div>
+  </div>
+  <p class="opt"><span class="rec">My pick: A as the home, plus a small "Brand kit" link in the editor (the Using Brand kit line and the Assistant's empty-kit nudge) that opens it. "✦ Fill this in with the Assistant" covers asking in chat.</span></p>
+</section>
+
+<!-- ================= 9 · SAVE SECTION ================= -->
+<section class="surface" id="s9">
+  <div class="s-head"><div class="crumb">Surface 9</div><h2>Save section</h2>
+    <p>Any Section can be saved as a Saved component item for the Workspace (decision 3). Saving, and finding it again in Add component.</p></div>
+  <div class="opts two">
+    <div class="opt"><h3><span class="tag">A</span>"★ Save" in the Section toolbar, then name it<span class="tag picked-badge">Picked</span></h3>
+      <div class="stage canvas-bg" style="position:relative;min-height:440px"><div class="email" data-fill data-select="Products" data-tools="1" style="margin-top:10px"></div>
+        <div class="popover" style="top:260px;left:60px"><h5>Save to Workspace</h5><div class="lbl">Name</div><div class="in">3 bestsellers grid</div><div class="lbl">Category</div><div class="in">Ecommerce ▾</div><div class="btns"><span class="b">Cancel</span><span class="b violet">Save</span></div></div></div>
+      <div class="notes"><b>Good:</b> it's on the Section itself, the same place as duplicate and delete. The name and category make it findable.<br><b>Watch out:</b> another icon on an already busy toolbar.</div></div>
+
+    <div class="opt"><h3><span class="tag">B</span>One click, then a toast and "Saved" in Add component</h3>
+      <div class="stage split" style="grid-template-columns:240px 1fr;height:440px;position:relative">
+        <div class="drawer" style="height:440px"><div class="drawer-head"><h4>Add component</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+          <div class="saved-list"><div class="cat">Header</div><div class="cat">Banner</div><div class="cat">CTA</div><div class="cat">Footer</div><div class="cat">Content</div><div class="cat">Features</div><div class="cat">Ecommerce</div><div class="h">Your Workspace</div><div class="cat on">★ Saved · 4</div></div></div>
+        <div class="cv" style="padding-top:20px"><div class="saved-items" style="width:240px"><div class="it" data-n="3 bestsellers grid · just now"><div class="g"><i></i><i></i><i></i></div></div><div class="it" data-n="Holiday banner · Mara"></div><div class="it" data-n="Footer with socials"></div></div>
+          <div class="toast">Saved "Products" to your Workspace<u>Rename</u></div></div>
+      </div>
+      <div class="notes"><b>Good:</b> fastest. The name comes from the Section and you rename afterwards. Shows where saved items live: a "Saved" category under the 7 library ones, with who saved it.<br><b>Watch out:</b> auto names ("Products") get confusing once there are dozens.</div></div>
+  </div>
+  <p class="opt"><span class="rec">My pick: A's popover (naming at save time keeps the list usable) + B's "★ Saved" category in Add component. The Assistant can suggest the name ("3 bestsellers grid").</span></p>
+</section>
+
+<!-- ================= 10 · SUBJECT LINE ================= -->
+<section class="surface" id="s10">
+  <div class="s-head"><div class="crumb">Surface 10</div><h2>Subject line and Preview text</h2>
+    <p>A new Subject line field on the project, used by Export. The Assistant writes it with the Preview text and can suggest options (decision 18).</p></div>
+  <div class="opts">
+    <div class="opt"><h3><span class="tag">A</span>Inbox strip above the email</h3>
+      <div class="stage canvas-bg" style="flex-direction:column;align-items:center;gap:0;position:relative"><div class="inbox-strip"><div class="from"><span>Bean &amp; Brew</span><span>9:41</span></div><div class="subj-row"><div class="subj focus">Your first roast is on its way ☕</div><span class="sug">✦ Suggest</span></div><div class="pre">Welcome to the club. Here's what happens next…</div></div>
+        <div class="sug-list" style="top:102px;left:40px;right:40px"><div class="h">✦ Subject lines in your Voice</div><div class="on">Your first roast is on its way ☕</div><div>Welcome to the club (and to Monday)</div><div>Small batch. Big welcome.</div></div>
+        <div class="email attached" data-fill></div></div>
+      <div class="notes"><b>Good:</b> you see it the way the reader sees it, in an inbox. Edit in place. Always visible, so it never gets forgotten before Export.<br><b>Watch out:</b> takes some canvas height. Must not look like part of the email.</div></div>
+
+    <div class="opt"><h3><span class="tag">B</span>Fields in the Style drawer<span class="tag picked-badge">Picked</span></h3>
+      <div class="stage dark"><div class="drawer" style="height:400px"><div class="drawer-head"><h4>Style</h4><div class="icons"><span>◫</span><span>✕</span></div></div>
+        <div class="field-stack"><div><div class="lbl"><span>Subject line</span><u>✦ Suggest</u></div><div class="in">Your first roast is on its way ☕</div><div class="count">33 / 60</div></div>
+          <div><div class="lbl"><span>Preview text</span><u>✦ Suggest</u></div><div class="in">Welcome to the club. Here's what happens next…</div><div class="count">46 / 90</div></div>
+          <div style="border-top:1px solid var(--ink-900);padding-top:12px"><div class="lbl"><span>Layout</span></div><div class="in">Card</div></div>
+          <div><div class="lbl"><span>Background</span></div><div class="in"><span class="sw" style="background:#e1e6ed;display:inline-block;vertical-align:middle"></span> #E1E6ED</div></div></div></div></div>
+      <div class="notes"><b>Good:</b> lives with the other email-wide settings (Preview text already lives there). Character counts help.<br><b>Watch out:</b> out of sight, so it's easy to export without a real subject.</div></div>
+
+    <div class="opt"><h3><span class="tag">C</span>Confirmed at Export<span class="tag picked-badge">Picked</span></h3>
+      <div class="stage canvas-bg" style="background:#3a3d47;align-items:center;min-height:400px"><div class="export-modal"><h4>Export to Mailchimp</h4>
+        <div class="lbl" style="font-size:11px;color:var(--ink-300);margin-bottom:4px">Subject line</div><div class="row"><span>Your first roast is on its way ☕</span><span style="color:#c9a8f2;font-size:11px">✦ Suggest</span></div>
+        <div class="lbl" style="font-size:11px;color:var(--ink-300);margin:8px 0 4px">Preview text</div><div class="row"><span>Welcome to the club. Here's what…</span></div>
+        <div class="row" style="margin-top:14px"><span>Template name</span><span style="color:var(--ink-300)">Welcome email</span></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px"><span class="b" style="background:#5fa85a">Export</span></div></div></div>
+      <div class="notes"><b>Good:</b> it's checked at the moment it matters.<br><b>Watch out:</b> not a home on its own: the Assistant writes it long before Export. Best as a final check, combined with A or B.</div></div>
+  </div>
+  <p class="opt"><span class="rec">My pick: A, with C as a last check in the Export dialog (prefilled, editable).</span></p>
+</section>
+
+
+<script src="shell.js"></script>
+<script>
+  // "N changes" opens and closes the list of what that reply changed.
+  document.querySelectorAll(".linkish.toggle").forEach((b) => {
+    b.addEventListener("click", () => {
+      const list = b.closest(".bubble-ai").querySelector(".changes");
+      const open = list.classList.toggle("folded") === false;
+      b.textContent = b.textContent.replace(/[▸▾]/, open ? "▾" : "▸");
+    });
+  });
+
+  // Surface 4, A2: click a role label to flip it; ✕ removes the attachment.
+  document.querySelectorAll(".toggles .role").forEach((r) => {
+    r.addEventListener("click", () => {
+      const toRef = r.classList.contains("in");
+      r.classList.toggle("in", !toRef);
+      r.classList.toggle("ref", toRef);
+      r.textContent = toRef ? "Reference" : "In email";
+    });
+  });
+  document.querySelectorAll(".toggles .x").forEach((x) => x.addEventListener("click", () => x.closest(".att").remove()));
+
+  // Surface 6 mix: clicking the locked canvas shows why nothing happens.
+  document.querySelectorAll(".locked-cv").forEach((cv) => {
+    const tip = cv.querySelector(".lock-tip");
+    cv.addEventListener("click", (e) => {
+      const r = cv.getBoundingClientRect();
+      tip.style.left = e.clientX - r.left + "px";
+      tip.style.top = e.clientY - r.top + 14 + "px";
+      tip.classList.remove("show"); void tip.offsetWidth; tip.classList.add("show");
+      cv.querySelector(".status-pill").classList.remove("nudge"); void cv.offsetWidth;
+      cv.querySelector(".status-pill").classList.add("nudge");
+    });
+  });
+</script>
+</body>
+</html>

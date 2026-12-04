@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "drawberry-frontend",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vue-cli-service", "serve", "--port", "8090"],
+      "port": 8090
+    },
+    {
+      "name": "assistant-ui-mockups",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8091", "--bind", "127.0.0.1", "--directory", ".scratch/assistant/ui"],
+      "port": 8091
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+/* FLEX LAYOUT STYLE — Container settings of a Layout container.
+   Rows wrap instead of squeezing, so every control keeps a usable size at any panel width. */
+
+.flex__layout__style{
+    @apply flex flex-col;
+    row-gap: 8px;
+}
+
+.flex__layout__row{
+    @apply flex flex-wrap;
+    gap: 8px;
+}
+
+.flex__layout__direction{
+    @apply flex flex-none;
+    background: #353843;
+    border-radius: 4px;
+    padding: 2px;
+}
+
+.flex__layout__direction button{
+    @apply flex items-center justify-center;
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    color: #848F9F;
+    font-size: 16px;
+}
+
+.flex__layout__direction button.active{
+    @apply text-white;
+    background: #454856;
+}
+
+.flex__layout__gap{
+    @apply flex items-center;
+    flex: 1 1 96px;
+    min-width: 96px;
+    height: 40px;
+    column-gap: 6px;
+    padding: 0 12px;
+    background: #454856;
+    border-radius: 4px;
+    color: #848F9F;
+}
+
+.flex__layout__gap .canvas__input__number{
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    background: transparent;
+}
+
+.flex__layout__gap .canvas__input__number:focus{
+    border: none;
+    outline: none;
+}
+
+.flex__layout__gap:focus-within{
+    box-shadow: inset 0 0 0 1px #1873CD;
+}
+
+.flex__layout__gap__icon{
+    @apply flex-none;
+    width: 16px;
+    height: 16px;
+    fill: #848F9F;
+    stroke: #848F9F;
+    stroke-width: 1.5;
+}
+
+/* Stacked: the icon turns to show space between items above and below each other. */
+.flex__layout__gap__icon.column{
+    transform: rotate(90deg);
+}
+
+.flex__layout__unit{
+    font-size: 10px;
+    line-height: 13px;
+    letter-spacing: 0.04em;
+}
+
+.flex__layout__grid{
+    @apply grid flex-none;
+    grid-template-columns: repeat(3, 1fr);
+    width: 84px;
+    height: 84px;
+    padding: 4px;
+    background: #353843;
+    border-radius: 4px;
+}
+
+.flex__layout__square{
+    @apply flex items-center justify-center;
+    border-radius: 3px;
+}
+
+.flex__layout__square:hover{
+    background: #454856;
+}
+
+.flex__layout__square span{
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #848F9F;
+}
+
+.flex__layout__square.active span{
+    background: #1873CD;
+    border-radius: 2px;
+}
+
+/* The lit square hints at the flow: a bar along the direction. */
+.flex__layout__grid.row .flex__layout__square.active span{
+    width: 16px;
+    height: 6px;
+}
+
+.flex__layout__grid.column .flex__layout__square.active span{
+    width: 6px;
+    height: 16px;
+}
+
+.flex__layout__distribution{
+    @apply flex flex-col;
+    flex: 1 1 96px;
+    min-width: 96px;
+    row-gap: 4px;
+}
+
+.flex__layout__distribution button{
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: #353843;
+    color: #848F9F;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.flex__layout__distribution button.active{
+    @apply text-white;
+    background: #454856;
+}
+
+.flex__layout__custom{
+    font-size: 11px;
+    line-height: 14px;
+    color: #E3A33B;
+}

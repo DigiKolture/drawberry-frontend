@@ -16,7 +16,8 @@ export function modifiersUpdater(
     getTargetElement(props.childId, props.childIndex)
   );
 
-  // COMPONENT_STYLE updates are applied to all breakpoints (desktop and mobile stay in sync).
+  // COMPONENT_STYLE reads the breakpoint being edited. Writes go to that breakpoint only for
+  // BREAKPOINT_SCOPED_STYLES; every other style is kept in sync across breakpoints.
   const modifier = computed({
     get: () => {
       if (type === HistoryActionTypes.COMPONENT_STYLE) {

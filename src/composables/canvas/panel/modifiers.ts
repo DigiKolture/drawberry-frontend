@@ -2,21 +2,13 @@ import { computed } from "vue";
 import store from "@/store";
 import { history } from "@/composables/canvas/history";
 import { HistoryActionTypes } from "@/store/modules/history/types";
-import { CanvasBreakpoints } from "@/store/modules/canvas/types";
+import {
+  BREAKPOINT_SCOPED_STYLES,
+  CanvasBreakpoints,
+} from "@/store/modules/canvas/types";
 
 export function modifiers() {
   const { updateHistory } = history();
-  const breakpointScopedStyles = new Set([
-    "gap",
-    "padding",
-    "margin-bottom",
-    "margin-top",
-    "flex-direction",
-    "font-size",
-    "line-height",
-    "letter-spacing",
-    "font-weight",
-  ]);
 
   const focusedElement = computed(() => {
     return store.getters["canvas/focusedElement"];
@@ -38,12 +30,16 @@ export function modifiers() {
   const getTargetElement = (childId: string, childIndex: number) =>
     childId ? focusedChildrenElements.value[childIndex] : focusedElement.value;
 
+  /**
+   * @param historyGroup changes made with the same group are undone and redone together
+   */
   const updateStyle = (
     style: string,
     value: string | number,
-    childIndex = -1
+    childIndex = -1,
+    historyGroup?: string
   ) => {
-    const syncAcrossBreakpoints = !breakpointScopedStyles.has(style);
+    const syncAcrossBreakpoints = !BREAKPOINT_SCOPED_STYLES.has(style);
 
     if (childIndex === -1) {
       updateHistory({
@@ -56,6 +52,7 @@ export function modifiers() {
           focusedElement.value.attributes.style.value[style][breakpoint.value],
         value,
         breakpoint: breakpoint.value,
+        group: historyGroup,
       });
       if (syncAcrossBreakpoints) {
         Object.values(CanvasBreakpoints).forEach((bp) => {
@@ -79,6 +76,7 @@ export function modifiers() {
           ][breakpoint.value],
         value,
         breakpoint: breakpoint.value,
+        group: historyGroup,
       });
       if (syncAcrossBreakpoints) {
         Object.values(CanvasBreakpoints).forEach((bp) => {

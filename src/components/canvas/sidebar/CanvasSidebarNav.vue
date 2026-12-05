@@ -47,6 +47,11 @@ export default defineComponent({
 
     const sidebarNavTopIcons = [
       {
+        icon: "canvas/sidebar/nav/assistant",
+        name: "assistant",
+        label: "Assistant",
+      },
+      {
         icon: "canvas/sidebar/nav/add",
         name: "add_component",
         label: "Add component",

@@ -16,6 +16,7 @@ import { focus } from "@/composables/canvas/focus";
 import { project } from "@/composables/project/project";
 import { compile } from "@/composables/canvas/compile/compile";
 import store from "@/store";
+import { updateDom } from "@/composables/canvas/update_dom";
 
 const { undoStack } = history();
 const { updateComponentBorder, removeClasses } = canvas();
@@ -277,6 +278,36 @@ export const actions: ActionTree<CanvasState, RootState> = {
         resolve();
       });
     });
+  },
+
+  /**
+   * Re-read Sections from the backend after the Assistant changed them (all of them
+   * when no ids are given), keeping everything else on the Canvas as it is.
+   */
+  async reloadSections(
+    { state, commit },
+    sectionIds: string[] | null
+  ): Promise<void> {
+    const currentRoute: any = router.currentRoute;
+    const projectId = currentRoute._value.params.id;
+    const res: any = await AxiosClient.get(`/projects/${projectId}`);
+    // Rendered like any loaded Section: the template arranged with its elements.
+    const { updateComponentItemDom } = updateDom();
+    const fresh = formatProjectComponents(res.data.data.project.components).map(
+      (component) => updateComponentItemDom(component)
+    );
+    const components = sectionIds
+      ? state.workspaceComponents.map((component) =>
+          sectionIds.includes(component.id)
+            ? fresh.find((f) => f.id === component.id) ?? component
+            : component
+        )
+      : fresh;
+    commit("SET_WORKSPACE_COMPONENTS", {
+      components,
+      saveStatus: state.saveStatus,
+    });
+    commit("SET_HAS_WORKSPACE_COMPONENTS", components.length > 0);
   },
 
   prepareCanvas({ commit }): void {

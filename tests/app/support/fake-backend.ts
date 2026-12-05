@@ -1,6 +1,12 @@
 import { BrowserContext, Request, Route } from "@playwright/test";
 import { APP_ORIGIN, FAKE_API_URL } from "./env";
-import { fakeBrandKit, fakeGoogleFont, FakeProject, FakeUser } from "./data";
+import {
+  fakeBrandKit,
+  fakeConversation,
+  fakeGoogleFont,
+  FakeProject,
+  FakeUser,
+} from "./data";
 import { corsHeaders } from "./cors";
 import { SseEvent, SseStream, StreamServer } from "./sse";
 
@@ -174,6 +180,9 @@ export class FakeBackend {
       })
       .ok("GET", "/workspaces/:workspaceId/saved-component-items", {
         savedComponentItems: [],
+      })
+      .ok("GET", `/projects/${project.id}/conversation`, {
+        conversation: fakeConversation(),
       });
   }
 

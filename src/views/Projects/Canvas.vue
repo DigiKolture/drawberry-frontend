@@ -68,9 +68,16 @@ export default defineComponent({
       return store.getters["canvas/saveStatus"];
     });
 
+    // While the Assistant runs a Turn the backend owns the design: no autosave.
+    const assistantLocked = computed(() => store.getters["assistant/locked"]);
+
     const checkAndUpdate = async () => {
       //Prevent multiple API calls when the previous one is still in progress
-      if (saveStatus.value !== CanvasSaveStatus.SAVED && !isCallingApi) {
+      if (
+        saveStatus.value !== CanvasSaveStatus.SAVED &&
+        !isCallingApi &&
+        !assistantLocked.value
+      ) {
         isCallingApi = true;
         try {
           await store.dispatch("canvas/updateProjectComponentsAndStyles");
@@ -102,6 +109,7 @@ export default defineComponent({
         store
           .dispatch("workspace/fetchSavedComponentItems")
           .catch(() => undefined),
+        store.dispatch("assistant/open", projectId).catch(() => undefined),
       ]);
 
       //Set navigated from preview to false after navigation has been handled
@@ -117,6 +125,7 @@ export default defineComponent({
 
     onUnmounted(() => {
       store.commit("workspace/SET_BRAND_KIT_PANEL_OPEN", false);
+      store.dispatch("assistant/close");
       window.removeEventListener("keydown", handleKeyPress);
       clearInterval(intervalId);
     });
@@ -136,6 +145,7 @@ export default defineComponent({
     );
 
     const handleKeyPress = (event) => {
+      if (assistantLocked.value) return;
       if ((event.ctrlKey || event.metaKey) && event.key === "s") {
         store.commit("canvas/SET_SAVE_STATUS", CanvasSaveStatus.UPDATED);
         store.dispatch("canvas/updateProjectComponentsAndStyles");

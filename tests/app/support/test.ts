@@ -48,6 +48,13 @@ export const test = base.extend<AppFixtures & AppOptions>({
       "Requests nothing faked. Answer them with backend.on/ok/onExternal."
     ).toEqual([]);
   },
+
+  // Every page waits for the fake backend, so nothing it loads (a beforeEach's
+  // navigation included) reaches the real network before the fakes are in place.
+  page: async ({ page, backend }, use) => {
+    void backend;
+    await use(page);
+  },
 });
 
 export { expect };

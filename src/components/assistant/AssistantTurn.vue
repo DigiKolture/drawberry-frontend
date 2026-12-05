@@ -23,6 +23,9 @@
       <p v-if="turn.status === 'failed'" class="assistant__reply__failed">
         {{ turn.error }}
       </p>
+      <p v-if="turn.status === 'stopped'" class="assistant__reply__stopped">
+        {{ stoppedText }}
+      </p>
 
       <template v-if="turn.changes.length">
         <button
@@ -72,7 +75,15 @@ export default defineComponent({
       return `${count} ${count === 1 ? "change" : "changes"}`;
     });
 
-    return { showChanges, senderLabel, initials, changesLabel };
+    const stoppedText = computed(() => {
+      const count = props.turn.changes.length;
+      if (count === 0) return "Stopped. Nothing was changed.";
+      return count === 1
+        ? "Stopped. The change made before that is kept."
+        : `Stopped. The ${count} changes made before that are kept.`;
+    });
+
+    return { showChanges, senderLabel, initials, changesLabel, stoppedText };
   },
 });
 </script>

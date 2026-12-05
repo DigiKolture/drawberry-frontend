@@ -19,13 +19,26 @@
         class="assistant__input"
         rows="3"
         aria-label="Message the Assistant"
-        placeholder="Ask for a change…"
+        :placeholder="
+          stoppable ? 'Wait for the Assistant to finish…' : 'Ask for a change…'
+        "
         :disabled="!canSend"
         @keydown.enter.exact.prevent="send(draft)"
       />
       <div class="assistant__composer__bar">
-        <span v-if="working" class="assistant__working">✦ Working…</span>
+        <!-- The same Stop as the pill on the Canvas. -->
         <button
+          v-if="stoppable"
+          type="button"
+          class="assistant__stop"
+          :disabled="stopping"
+          @click="stop"
+        >
+          <span aria-hidden="true">■</span>
+          {{ stopping ? "Stopping…" : "Stop" }}
+        </button>
+        <button
+          v-else
           type="submit"
           class="assistant__send"
           aria-label="Send"
@@ -55,7 +68,12 @@ export default defineComponent({
     const runningTurn = computed<Turn | null>(
       () => store.getters["assistant/runningTurn"]
     );
-    const working = computed<boolean>(() => store.getters["assistant/working"]);
+    const stoppable = computed<boolean>(
+      () => !!store.getters["assistant/myRunningTurn"]
+    );
+    const stopping = computed<boolean>(
+      () => store.getters["assistant/stopping"]
+    );
     const canSend = computed<boolean>(() => store.getters["assistant/canSend"]);
     const busyMessage = computed<string>(
       () => store.getters["assistant/busyMessage"]
@@ -84,12 +102,16 @@ export default defineComponent({
       store.dispatch("assistant/send", text);
     };
 
+    const stop = () => store.dispatch("assistant/stop");
+
     return {
       draft,
       messages,
       turns,
       runningTurn,
-      working,
+      stoppable,
+      stopping,
+      stop,
       canSend,
       busyMessage,
       error,

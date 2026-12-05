@@ -3,11 +3,176 @@
     --canvas-sidebar-nav-content-width: 320px;
 }
 
-/* While my Turn runs, the Canvas and style panels are locked. */
-.canvas__container.assistant__locked .canvas__workspace,
+/* While a Turn runs, the Canvas and style panels are locked. Nothing on the Canvas takes
+   the pointer, so a click lands on the workspace itself, which says why (the note
+   below). The status pill stays clickable. `!important` beats the Canvas's own
+   `.editable { pointer-events: auto !important }`. */
+.canvas__container.assistant__locked .canvas__workspace {
+    cursor: not-allowed;
+}
+
+.canvas__container.assistant__locked .canvas__workspace *,
 .canvas__container.assistant__locked .canvas__panel,
 .canvas__container.assistant__locked .sidebar__nav__content__item.lockable {
-    pointer-events: none;
+    pointer-events: none !important;
+}
+
+.canvas__container.assistant__locked .canvas__workspace .assistant__pill,
+.canvas__container.assistant__locked .canvas__workspace .assistant__pill * {
+    pointer-events: auto !important;
+}
+
+/* The status pill: centred at the top of the Canvas, staying in view as it scrolls. */
+.assistant__status {
+    @apply flex justify-center sticky;
+    top: calc(var(--header-height) + 28px);
+    height: 0;
+    /* Above the sticky breakpoint bar (140), below the header (150). */
+    z-index: 145;
+}
+
+.assistant__pill {
+    @apply flex items-center whitespace-nowrap self-start;
+    column-gap: 10px;
+    padding: 6px 8px 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--color-grey-00);
+    background: var(--color-grey-60);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: default;
+}
+
+.assistant__pill.nudge {
+    animation: assistant-nudge 0.45s ease-out;
+}
+
+@keyframes assistant-nudge {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+.assistant__spinner {
+    @apply inline-block flex-shrink-0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    animation: assistant-spin 1s linear infinite;
+}
+
+@keyframes assistant-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.assistant__pill__stop,
+.assistant__stop {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-grey-60);
+    background: #fff;
+    cursor: pointer;
+}
+
+.assistant__pill__stop:focus-visible,
+.assistant__stop:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__pill__stop:disabled,
+.assistant__stop:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Why a click on the locked Canvas did nothing: by the click, then fading out. */
+.assistant__lock__note {
+    @apply fixed whitespace-nowrap pointer-events-none;
+    z-index: 160;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.3;
+    color: #fff;
+    background: var(--color-grey-60);
+    opacity: 0;
+    transform: translateX(-50%);
+    animation: assistant-note 1.8s ease-out forwards;
+}
+
+@keyframes assistant-note {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 4px);
+    }
+    12% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+    75% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* The Section the Assistant is writing glows, at full brightness. */
+.workspace__component__items__list.assistant__writing
+    > .workspace__component__items__list__item {
+    outline: 2px solid #9254de;
+    outline-offset: -2px;
+}
+
+.assistant__writing__label {
+    @apply absolute whitespace-nowrap pointer-events-none;
+    top: -18px;
+    left: 0;
+    z-index: 31;
+    padding: 2px 6px;
+    border-radius: 3px 3px 0 0;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    line-height: 14px;
+    color: #fff;
+    background: #9254de;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__pill.nudge {
+        animation: none;
+    }
+
+    .assistant__spinner {
+        animation-duration: 3s;
+    }
+
+    .assistant__lock__note {
+        animation-name: assistant-note-fade;
+    }
+
+    @keyframes assistant-note-fade {
+        0%,
+        75% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
 }
 
 .sidebar__nav__content__item.assistant__item {
@@ -163,12 +328,6 @@
     margin-top: 6px;
 }
 
-.assistant__working {
-    @apply mr-auto;
-    font-size: 12px;
-    color: #d3adf7;
-}
-
 .assistant__send {
     @apply grid place-items-center;
     width: 28px;
@@ -183,4 +342,9 @@
 .assistant__send:disabled {
     opacity: 0.4;
     cursor: default;
+}
+
+.assistant__reply__stopped {
+    margin-top: 6px;
+    color: var(--color-grey-20);
 }

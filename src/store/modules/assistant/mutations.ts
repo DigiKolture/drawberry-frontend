@@ -4,6 +4,7 @@ import {
   Conversation,
   Turn,
   TurnChange,
+  TurnProgress,
 } from "@/store/modules/assistant/types";
 import { initialState } from "@/store/modules/assistant/state";
 
@@ -28,7 +29,14 @@ export const mutations: MutationTree<AssistantState> = {
   /** The running Turn ended: it joins the Conversation. */
   FINISH_TURN(state: AssistantState, turn: Turn) {
     state.runningTurn = null;
+    state.progress = null;
     state.turns = [...state.turns.filter((t) => t.id !== turn.id), turn];
+  },
+  SET_PROGRESS(state: AssistantState, progress: TurnProgress | null) {
+    state.progress = progress;
+  },
+  SET_STOPPING(state: AssistantState, stopping: boolean) {
+    state.stopping = stopping;
   },
   SET_LOCKED(state: AssistantState, locked: boolean) {
     state.locked = locked;

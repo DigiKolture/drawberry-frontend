@@ -5,6 +5,7 @@
       <CanvasSidebarNavContent />
     </template>
     <template v-slot:workspace>
+      <AssistantCanvasStatus />
       <WorkspaceComponentItemsContainer />
     </template>
     <template v-slot:panel>
@@ -30,6 +31,7 @@ import CanvasPanel from "@/components/canvas/panel/CanvasPanel";
 import ShareProjectPreviewModal from "@/components/canvas/modals/ShareProjectPreviewModal";
 import UserInitialsDropdown from "@/components/header/dropdown/UserInitialsDropdown.vue";
 import BrandKitPanel from "@/components/brand-kit/BrandKitPanel.vue";
+import AssistantCanvasStatus from "@/components/assistant/AssistantCanvasStatus.vue";
 import ScreenSizeConstraint from "@/components/canvas/modals/ScreenSizeConstraint.vue";
 import {
   CanvasBreakpoints,
@@ -44,6 +46,7 @@ import router from "@/router";
 export default defineComponent({
   name: "CanvasPage",
   components: {
+    AssistantCanvasStatus,
     BrandKitPanel,
     EmailPreviewModal,
     ScreenSizeConstraint,

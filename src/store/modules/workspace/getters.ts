@@ -1,5 +1,9 @@
 import { GetterTree } from "vuex";
-import { BrandKit, WorkspaceState } from "@/store/modules/workspace/types";
+import {
+  BrandKit,
+  SavedComponentItem,
+  WorkspaceState,
+} from "@/store/modules/workspace/types";
 import { RootState } from "@/store/types";
 
 export const getters: GetterTree<WorkspaceState, RootState> = {
@@ -13,5 +17,8 @@ export const getters: GetterTree<WorkspaceState, RootState> = {
   },
   brandKitPanelOpen(state: WorkspaceState): boolean {
     return state.brandKitPanelOpen;
+  },
+  savedComponentItems(state: WorkspaceState): SavedComponentItem[] {
+    return state.savedComponentItems;
   },
 };

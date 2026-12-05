@@ -259,6 +259,100 @@
     transition: opacity 0.2s ease;
 }
 /**/
+.workspace__component__item__actions button.active svg path{
+    fill: var(--color-brand-blue);
+}
+
+/* "★ Save" popover: name the Section and pick a Category. Sits over the Section's
+   top-right corner, next to its toolbar. */
+.save-section{
+    @apply flex flex-col absolute;
+    top: 0;
+    right: 0;
+    z-index: 30;
+    width: 272px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--color-grey-40);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--color-grey-10);
+    cursor: default;
+}
+
+.save-section h5{
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--color-grey-00);
+}
+
+.save-section label{
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--color-grey-20);
+}
+
+.save-section input,
+.save-section select{
+    height: 36px;
+    margin-bottom: 12px;
+    padding: 0 10px;
+    border: 1px solid var(--color-grey-30);
+    border-radius: 6px;
+    background: var(--color-grey-50);
+    font: inherit;
+    color: var(--color-grey-00);
+    outline: none;
+}
+
+.save-section input:focus,
+.save-section select:focus{
+    border-color: var(--color-brand-blue);
+}
+
+.save-section__error{
+    margin: -4px 0 12px;
+    color: #ff8a8a;
+}
+
+.save-section__buttons{
+    @apply flex justify-end;
+    column-gap: 8px;
+}
+
+.save-section__buttons button{
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.save-section__cancel{
+    color: var(--color-grey-10);
+}
+
+.save-section__cancel:hover{
+    background: var(--color-grey-30);
+}
+
+.save-section__save{
+    background: var(--color-brand-blue);
+    color: var(--color-grey-00);
+}
+
+.save-section__save:hover:not(:disabled){
+    background: var(--color-brand-dark-blue);
+}
+
+.save-section__save:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Flex layout: marks the gaps between a Layout container's items while its gap is adjusted. */
 .layout-preview{
     position: absolute;

@@ -3,6 +3,14 @@
   <div class="workspace__component__item__actions" data-canvas-chrome>
     <div class="workspace__component__actions__top">
       <BaseButtonIcon
+        :class="{ active: saveOpen }"
+        @click="saveOpen = !saveOpen"
+        icon="canvas/workspace/save"
+        aria-label="Save section"
+        title="★ Save to Workspace"
+        :aria-expanded="saveOpen"
+      />
+      <BaseButtonIcon
         :disabled="disabledButton"
         @click="duplicateProjectComponent"
         icon="canvas/workspace/duplicate"
@@ -26,17 +34,23 @@
       />
     </div>
   </div>
+  <SaveSectionPopover
+    v-if="saveOpen"
+    :section="componentItem"
+    @close="saveOpen = false"
+  />
 </template>
 <script lang="ts">
 import { computed, defineComponent, ref } from "vue";
 import { drag_and_drop } from "@/composables/canvas/drag_and_drop";
 import BaseButtonIcon from "@/components/icon/BaseButtonIcon.vue";
+import SaveSectionPopover from "@/components/canvas/workspace/component-items/SaveSectionPopover.vue";
 import store from "@/store";
 import { modifiersProjectActions } from "@/composables/canvas/modifiers/modifiers-project-actions";
 
 export default defineComponent({
   name: "WorkspaceComponentItemsActions",
-  components: { BaseButtonIcon },
+  components: { BaseButtonIcon, SaveSectionPopover },
   props: {
     projectId: {
       type: String,
@@ -64,6 +78,7 @@ export default defineComponent({
     } = modifiersProjectActions();
 
     const disabledButton = ref(false);
+    const saveOpen = ref(false);
 
     const workspaceComponents = computed(() => {
       return store.getters["canvas/workspaceComponents"];
@@ -120,6 +135,7 @@ export default defineComponent({
 
     return {
       disabledButton,
+      saveOpen,
       modifyComponentPosition,
       moveComponentItemPosition,
       upsertComponentItem,

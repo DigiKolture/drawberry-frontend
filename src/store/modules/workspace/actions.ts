@@ -9,11 +9,15 @@ import {
   emptyBrandKit,
   nextBrandColorName,
   sameColor,
+  SavedComponentItem,
+  SaveSection,
   WorkspaceState,
 } from "@/store/modules/workspace/types";
 
 const brandKitUrl = (workspaceId: string) =>
   `/workspaces/${workspaceId}/brand-kit`;
+const savedComponentItemsUrl = (workspaceId: string) =>
+  `/workspaces/${workspaceId}/saved-component-items`;
 
 /** Surface the backend's message so the UI can show a clear error. */
 const toError = (err: any): Error =>
@@ -90,5 +94,33 @@ export const actions: ActionTree<WorkspaceState, RootState> = {
     { role, family }: { role: BrandFontRole; family: string }
   ): Promise<unknown> {
     return dispatch("updateBrandKit", { fonts: { [role]: family } });
+  },
+
+  fetchSavedComponentItems({ commit, getters }): Promise<SavedComponentItem[]> {
+    const workspaceId = getters.workspaceId;
+    if (!workspaceId) return Promise.reject(new Error("No Workspace"));
+    return AxiosClient.get(savedComponentItemsUrl(workspaceId))
+      .then((res: any) => {
+        const items: SavedComponentItem[] = res.data.data.savedComponentItems;
+        commit("SET_SAVED_COMPONENT_ITEMS", items);
+        return items;
+      })
+      .catch((err: any) => Promise.reject(toError(err)));
+  },
+
+  /** Save a Section to the Workspace as a Saved component item. */
+  saveSection(
+    { commit, getters },
+    section: SaveSection
+  ): Promise<SavedComponentItem> {
+    const workspaceId = getters.workspaceId;
+    if (!workspaceId) return Promise.reject(new Error("No Workspace"));
+    return AxiosClient.post(savedComponentItemsUrl(workspaceId), section)
+      .then((res: any) => {
+        const item: SavedComponentItem = res.data.data.savedComponentItem;
+        commit("ADD_SAVED_COMPONENT_ITEM", item);
+        return item;
+      })
+      .catch((err: any) => Promise.reject(toError(err)));
   },
 };

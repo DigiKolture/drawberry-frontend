@@ -22,9 +22,32 @@ export interface BrandKitUpdate {
   voice?: Partial<BrandKit["voice"]>;
 }
 
+// A Saved component item (see CONTEXT.md): a Section the Workspace saved for reuse.
+export interface SavedComponentItem {
+  id: string;
+  name: string;
+  /** The Category it's filed under. */
+  category: string;
+  /** The Component item template the Section was placed from. */
+  html: string;
+  /** The Section's elements as they were when saved. */
+  json: any[];
+  version: number;
+  savedBy: { id: string; firstName: string; lastName: string } | null;
+  createdAt: string;
+}
+
+export interface SaveSection {
+  name: string;
+  category: string;
+  html: string;
+  json: any[];
+}
+
 export interface WorkspaceState {
   brandKit: BrandKit | null;
   brandKitPanelOpen: boolean;
+  savedComponentItems: SavedComponentItem[];
 }
 
 export const emptyBrandKit = (): BrandKit => ({

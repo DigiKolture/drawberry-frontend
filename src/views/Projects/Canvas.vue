@@ -96,8 +96,12 @@ export default defineComponent({
             router.push("/projects");
           }),
         store.commit("projects/SET_PROJECT_ID", projectId),
-        // The editor works without a Brand kit, so a failed load isn't fatal.
+        // The editor works without a Brand kit or Saved component items, so a failed
+        // load isn't fatal.
         store.dispatch("workspace/fetchBrandKit").catch(() => undefined),
+        store
+          .dispatch("workspace/fetchSavedComponentItems")
+          .catch(() => undefined),
       ]);
 
       //Set navigated from preview to false after navigation has been handled

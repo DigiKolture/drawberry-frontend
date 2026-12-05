@@ -1,36 +1,25 @@
 <template>
   <PanelStyle :modifier="`general-${name}`" name="font" title="Font">
     <div class="font__style">
-      <select class="canvas__select" v-model="localValue" id="">
-        <option
-          :key="key"
-          v-for="(font, key) in googleFonts"
-          :value="font.family"
-        >
-          {{ font.family }}
-        </option>
-      </select>
+      <FontPicker v-model="localValue" />
     </div>
   </PanelStyle>
 </template>
 <script lang="ts">
-import { computed, defineComponent, ref, watch } from "vue";
+import { defineComponent, ref, watch } from "vue";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
+import FontPicker from "@/components/brand-kit/FontPicker.vue";
 import store from "@/store";
 import { fonts } from "@/composables/canvas/fonts";
 import { generalStyleUpdater } from "@/composables/canvas/modifiers/general-style-updater";
 
 export default defineComponent({
   name: "SidebarFontStyle",
-  components: { PanelStyle },
+  components: { PanelStyle, FontPicker },
 
   setup() {
     const name = "fontFamily";
     const { modifier } = generalStyleUpdater(name);
-
-    const googleFonts = computed(() => {
-      return store.getters["canvas/googleFonts"];
-    });
 
     const { extractFirstFontFamily, getFullFamily, getFont, getFontWeights } =
       fonts();
@@ -56,7 +45,7 @@ export default defineComponent({
       localValue.value = extractFirstFontFamily(newVal);
     });
 
-    return { localValue, googleFonts, name };
+    return { localValue, name };
   },
 });
 </script>

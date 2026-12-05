@@ -54,6 +54,39 @@
         />
       </div>
     </div>
+    <div v-if="brandKitLoaded" class="saved__colors brand__colors">
+      <h6>
+        Brand kit
+        <span class="brand__colors__scope">
+          · every project in this Workspace</span
+        >
+      </h6>
+      <div
+        v-if="brandColors.length"
+        class="vc-sketch-presets"
+        role="group"
+        aria-label="Brand kit colours"
+      >
+        <button
+          v-for="c in brandColors"
+          :key="`${c.name}${c.value}`"
+          type="button"
+          class="vc-sketch-presets-color"
+          :aria-label="`${c.name} ${c.value}`"
+          :title="`${c.name} ${c.value}`"
+          :style="{ background: c.value }"
+          @click="handlePreset(c.value)"
+        />
+      </div>
+      <button
+        v-if="!currentInBrandKit"
+        type="button"
+        class="brand__colors__add"
+        @click="addToBrandKit"
+      >
+        ＋ Add {{ currentHex }} to Brand kit
+      </button>
+    </div>
     <div class="saved__colors">
       <h6>Document Colors</h6>
       <div
@@ -118,6 +151,7 @@ import alpha from "@/packages/@ckpack/vue-color/src/components/alpha";
 import checkboard from "@/packages/@ckpack/vue-color/src/components/checkboard";
 import BaseIcon from "@/components/icon/BaseIcon";
 import store from "@/store";
+import { sameColor } from "@/store/modules/workspace/types";
 
 const presetColors = [
   "#FFFFFF",
@@ -181,6 +215,18 @@ export default {
       const saved = store.getters["canvas/savedColors"];
       return presetColors.concat(saved);
     },
+    brandKitLoaded() {
+      return !!store.getters["workspace/brandKit"];
+    },
+    brandColors() {
+      return store.getters["workspace/brandKit"]?.colors || [];
+    },
+    currentHex() {
+      return `#${this.hex.toUpperCase()}`;
+    },
+    currentInBrandKit() {
+      return this.brandColors.some((c) => sameColor(c.value, this.currentHex));
+    },
   },
   methods: {
     handlePreset(c) {
@@ -206,6 +252,11 @@ export default {
           source: "rgba",
         });
       }
+    },
+    addToBrandKit() {
+      store
+        .dispatch("workspace/addBrandColor", this.currentHex)
+        .catch(() => undefined);
     },
     addColor() {
       const saved = store.getters["canvas/savedColors"];

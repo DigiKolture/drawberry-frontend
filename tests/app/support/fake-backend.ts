@@ -1,6 +1,6 @@
 import { BrowserContext, Request, Route } from "@playwright/test";
 import { APP_ORIGIN, FAKE_API_URL } from "./env";
-import { FakeProject, FakeUser } from "./data";
+import { fakeBrandKit, FakeProject, FakeUser } from "./data";
 import { corsHeaders } from "./cors";
 import { SseEvent, SseStream, StreamServer } from "./sse";
 
@@ -167,7 +167,10 @@ export class FakeBackend {
       .ok("GET", "/relays/google/fonts", { fonts: [] })
       .ok("GET", "/connectors/catalog", { catalog: [] })
       .ok("GET", "/connectors", { connections: [] })
-      .ok("GET", `/projects/${project.id}`, { project });
+      .ok("GET", `/projects/${project.id}`, { project })
+      .ok("GET", "/workspaces/:workspaceId/brand-kit", {
+        brandKit: fakeBrandKit(),
+      });
   }
 
   // ----------------------------------------------------------------------------------

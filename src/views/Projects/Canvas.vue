@@ -15,6 +15,7 @@
       <EmailPreviewModal />
       <ScreenSizeConstraint />
       <UserInitialsDropdown :class="{ open: openUserInitials }" />
+      <BrandKitPanel v-if="brandKitPanelOpen" />
     </template>
   </CanvasLayout>
 </template>
@@ -28,6 +29,7 @@ import CanvasSidebarNavContent from "@/components/canvas/sidebar/CanvasSidebarNa
 import CanvasPanel from "@/components/canvas/panel/CanvasPanel";
 import ShareProjectPreviewModal from "@/components/canvas/modals/ShareProjectPreviewModal";
 import UserInitialsDropdown from "@/components/header/dropdown/UserInitialsDropdown.vue";
+import BrandKitPanel from "@/components/brand-kit/BrandKitPanel.vue";
 import ScreenSizeConstraint from "@/components/canvas/modals/ScreenSizeConstraint.vue";
 import {
   CanvasBreakpoints,
@@ -42,6 +44,7 @@ import router from "@/router";
 export default defineComponent({
   name: "CanvasPage",
   components: {
+    BrandKitPanel,
     EmailPreviewModal,
     ScreenSizeConstraint,
     UserInitialsDropdown,
@@ -93,6 +96,8 @@ export default defineComponent({
             router.push("/projects");
           }),
         store.commit("projects/SET_PROJECT_ID", projectId),
+        // The editor works without a Brand kit, so a failed load isn't fatal.
+        store.dispatch("workspace/fetchBrandKit").catch(() => undefined),
       ]);
 
       //Set navigated from preview to false after navigation has been handled
@@ -107,6 +112,7 @@ export default defineComponent({
     });
 
     onUnmounted(() => {
+      store.commit("workspace/SET_BRAND_KIT_PANEL_OPEN", false);
       window.removeEventListener("keydown", handleKeyPress);
       clearInterval(intervalId);
     });
@@ -120,6 +126,10 @@ export default defineComponent({
     const openUserInitials = computed(() => {
       return store.getters["modals/userInitials"];
     });
+
+    const brandKitPanelOpen = computed(
+      () => store.getters["workspace/brandKitPanelOpen"]
+    );
 
     const handleKeyPress = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "s") {
@@ -140,6 +150,7 @@ export default defineComponent({
     return {
       project,
       openUserInitials,
+      brandKitPanelOpen,
       selectedComponent,
     };
   },

@@ -1,6 +1,10 @@
 import { GetterTree } from "vuex";
 import { RootState } from "@/store/types";
-import { AssistantState, Turn } from "@/store/modules/assistant/types";
+import {
+  AssistantState,
+  Turn,
+  TurnProgress,
+} from "@/store/modules/assistant/types";
 
 export const getters: GetterTree<AssistantState, RootState> = {
   turns(state): Turn[] {
@@ -16,9 +20,19 @@ export const getters: GetterTree<AssistantState, RootState> = {
   locked(state): boolean {
     return state.locked || !!state.busyMessage;
   },
-  /** My own Turn is running. */
-  working(state): boolean {
-    return state.locked;
+  /** My running Turn, which I can Stop (not a teammate's). */
+  myRunningTurn(state): Turn | null {
+    return state.locked ? state.runningTurn : null;
+  },
+  progress(state): TurnProgress | null {
+    return state.locked ? state.progress : null;
+  },
+  /** The Section my running Turn is writing: it glows on the Canvas. */
+  writingSectionId(state): string | null {
+    return (state.locked && state.progress?.sectionId) || null;
+  },
+  stopping(state): boolean {
+    return state.stopping;
   },
   busyMessage(state): string {
     return state.busyMessage;

@@ -21,13 +21,16 @@ const parseBlock = (block: string): TurnEvent | null => {
   return { event, data: JSON.parse(data) } as TurnEvent;
 };
 
+/** Start a Turn. Aborting `signal` stops reading it (it rejects with an AbortError). */
 export async function streamTurn(
   projectId: string,
   message: string,
-  onEvent: (event: TurnEvent) => void
+  onEvent: (event: TurnEvent) => void,
+  { signal }: { signal?: AbortSignal } = {}
 ): Promise<TurnStreamResult> {
   const response = await fetch(`${baseURL}/projects/${projectId}/turns`, {
     method: "POST",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Accept: "text/event-stream",

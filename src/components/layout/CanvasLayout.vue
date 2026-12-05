@@ -20,7 +20,7 @@
         <section
           class="canvas__workspace"
           id="canvas-workspace"
-          @click="handleClickEmpty"
+          @click="handleWorkspaceClick"
         >
           <slot name="workspace" />
         </section>
@@ -47,6 +47,7 @@ import store from "@/store";
 import { canvas } from "@/composables/canvas/canvas";
 import { focus } from "@/composables/canvas/focus";
 import { PANEL_STYLE_TYPE_COLORS } from "@/store/modules/modals/types";
+import { showLockNote } from "@/composables/assistant/canvas-lock";
 
 export default defineComponent({
   name: "CanvasLayout",
@@ -111,6 +112,14 @@ export default defineComponent({
       }
     };
 
+    // While the Assistant works, the Canvas takes no clicks (see assistant.css): a click
+    // lands here and says why, unless it's on the status pill.
+    const handleWorkspaceClick = (e: MouseEvent) => {
+      if (!assistantLocked.value) return handleClickEmpty(e);
+      if ((e.target as Element).closest(".assistant__pill")) return;
+      showLockNote(e);
+    };
+
     return {
       sidebarNavContent,
       assistantLocked,
@@ -121,7 +130,7 @@ export default defineComponent({
       colorPicker,
       styles,
       hasWorkspaceComponent,
-      handleClickEmpty,
+      handleWorkspaceClick,
     };
   },
 });

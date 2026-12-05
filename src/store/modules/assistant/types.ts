@@ -30,6 +30,14 @@ export interface Turn {
   endedAt: string | null;
 }
 
+/** Where a running Turn is: "Adding the CTA · 3 of 5", and the Section it's writing. */
+export interface TurnProgress {
+  label: string;
+  step: number | null;
+  steps: number | null;
+  sectionId: string | null;
+}
+
 export interface Conversation {
   id: string | null;
   turns: Turn[];
@@ -37,10 +45,11 @@ export interface Conversation {
   runningTurn: Turn | null;
 }
 
-/** Events a Turn streams: `turn` first, then text and changes, then one `end`. */
+/** Events a Turn streams: `turn` first, then text, progress and changes, then one `end`. */
 export type TurnEvent =
   | { event: "turn"; data: { turn: Turn } }
   | { event: "text"; data: { delta: string } }
+  | { event: "progress"; data: { progress: TurnProgress } }
   | { event: "change"; data: { change: TurnChange; element: any } }
   | { event: "end"; data: { turn: Turn } };
 
@@ -52,6 +61,10 @@ export interface AssistantState {
   runningTurn: Turn | null;
   /** True while my own Turn runs. */
   locked: boolean;
+  /** How far along my running Turn is, once it has said. */
+  progress: TurnProgress | null;
+  /** Stop was pressed and hasn't been answered yet. */
+  stopping: boolean;
   /** "Alice is using the Assistant…" while someone else's Turn runs. */
   busyMessage: string;
   error: string;

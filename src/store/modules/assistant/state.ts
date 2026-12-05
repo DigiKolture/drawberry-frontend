@@ -5,6 +5,8 @@ export const initialState = (): AssistantState => ({
   turns: [],
   runningTurn: null,
   locked: false,
+  progress: null,
+  stopping: false,
   busyMessage: "",
   error: "",
 });

@@ -16,6 +16,34 @@ export const BUSY_POLL_MS = 3000;
 
 let busyPoll: ReturnType<typeof setTimeout> | null = null;
 
+/** What Stop needs to know about my running Turn. */
+interface MyTurn {
+  /** Its stream, which Stop ends here once the backend has stopped the Turn. */
+  stream: AbortController;
+  /** The Turn as Stop's answer left it: it ends the Turn if the stream hasn't yet. */
+  stopped: Turn | null;
+  /** Stop was pressed before the backend named the Turn: send it once it does. */
+  stopWhenNamed: boolean;
+}
+
+let myTurn: MyTurn | null = null;
+
+/**
+ * How a stopped Turn ended. Stop can answer before the backend saved what the Turn did
+ * (it ran on another server, say): what streamed here is then the better record.
+ */
+const stoppedEnding = (answer: Turn, streamed: Turn | null): Turn => {
+  if (!streamed) return answer;
+  return {
+    ...answer,
+    reply: answer.reply || streamed.reply,
+    changes:
+      answer.changes.length >= streamed.changes.length
+        ? answer.changes
+        : streamed.changes,
+  };
+};
+
 const stopBusyPoll = () => {
   if (busyPoll) clearTimeout(busyPoll);
   busyPoll = null;
@@ -124,6 +152,12 @@ export const actions: ActionTree<AssistantState, RootState> = {
     }
 
     commit("SET_LOCKED", true);
+    const turnNow: MyTurn = {
+      stream: new AbortController(),
+      stopped: null,
+      stopWhenNamed: false,
+    };
+    myTurn = turnNow;
     // The backend owns the design until the Turn ends: an undo reaching back past it
     // would send the old design over its changes.
     commit("history/RESET_HISTORY_STACK", {}, { root: true });
@@ -143,9 +177,17 @@ export const actions: ActionTree<AssistantState, RootState> = {
           switch (event.event) {
             case "turn":
               commit("SET_RUNNING_TURN", { ...event.data.turn });
+              if (turnNow.stopWhenNamed) {
+                turnNow.stopWhenNamed = false;
+                commit("SET_STOPPING", false);
+                dispatch("stop");
+              }
               break;
             case "text":
               commit("APPEND_REPLY", event.data.delta);
+              break;
+            case "progress":
+              commit("SET_PROGRESS", event.data.progress);
               break;
             case "change":
               commit("ADD_CHANGE", event.data.change);
@@ -164,7 +206,8 @@ export const actions: ActionTree<AssistantState, RootState> = {
               commit("FINISH_TURN", event.data.turn);
               break;
           }
-        }
+        },
+        { signal: turnNow.stream.signal }
       );
       if (result.ok === false) {
         commit("SET_RUNNING_TURN", null);
@@ -175,11 +218,19 @@ export const actions: ActionTree<AssistantState, RootState> = {
         } else if (result.message) {
           commit("SET_ERROR", result.message);
         }
-      } else if (!ended) {
+      } else if (!ended && !turnNow.stopped) {
         lost = true;
       }
     } catch {
-      lost = true;
+      // Stop ends the stream here on purpose; anything else lost touch.
+      if (!turnNow.stopped) lost = true;
+    }
+
+    if (turnNow.stopped && !ended) {
+      // Stopped: the backend's answer is how the Turn ended.
+      const turn = stoppedEnding(turnNow.stopped, state.runningTurn);
+      commit("FINISH_TURN", turn);
+      turn.changes.forEach((change) => changedSections.add(change.sectionId));
     }
 
     try {
@@ -208,7 +259,39 @@ export const actions: ActionTree<AssistantState, RootState> = {
         "The Assistant's changes are saved, but the email couldn't be recompiled. It will be on your next save."
       );
     } finally {
+      myTurn = null;
+      commit("SET_PROGRESS", null);
+      commit("SET_STOPPING", false);
       commit("SET_LOCKED", false);
+    }
+  },
+
+  /**
+   * Stop my running Turn (the pill's Stop and the composer's do the same). The backend
+   * keeps what it already applied; once it answers, the Turn ends here and the Canvas
+   * unlocks after the usual reload and recompile.
+   */
+  async stop({ state, commit }): Promise<void> {
+    const turn = state.runningTurn;
+    const running = myTurn;
+    if (!running || !turn || state.stopping) return;
+    commit("SET_STOPPING", true);
+    commit("SET_ERROR", "");
+    if (!turn.id) {
+      running.stopWhenNamed = true;
+      return;
+    }
+    try {
+      const res = await AxiosClient.post(
+        `/projects/${state.projectId}/turns/${turn.id}/stop`
+      );
+      if (running !== myTurn) return; // that Turn already ended
+      running.stopped = res.data.data.turn;
+      running.stream.abort();
+    } catch {
+      if (running !== myTurn) return;
+      commit("SET_STOPPING", false);
+      commit("SET_ERROR", "The Assistant couldn't be stopped. Try again.");
     }
   },
 };

@@ -2,7 +2,9 @@
   <div
     id="workspace__component__items__list"
     class="workspace__component__items__list"
+    :class="{ assistant__writing: writing }"
   >
+    <span v-if="writing" class="assistant__writing__label">✦ Writing…</span>
     <WorkspaceComponentDropIndicator v-if="dropIndex === itemIndex" />
     <WorkspaceComponentDropSkeleton v-if="dropLoadingIndex === itemIndex" />
     <div
@@ -168,6 +170,12 @@ export default defineComponent({
       return store.getters["canvas/currentHoverElement"];
     });
 
+    // The Assistant is writing this Section right now.
+    const writing = computed(
+      () =>
+        store.getters["assistant/writingSectionId"] === props.componentItem.id
+    );
+
     const showActions = computed(() => {
       if (focusedIndex.value == null || focusedIndex.value != props.itemIndex)
         return false;
@@ -270,6 +278,7 @@ export default defineComponent({
       focusedIndex,
       currentHoverElement,
       showActions,
+      writing,
       clickEvent,
       handleKeyUp,
       dbClickEvent,

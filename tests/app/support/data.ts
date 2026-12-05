@@ -196,3 +196,67 @@ export const fakeProject = ({
     components: sections.map((s) => ({ ...s, project: id })),
   };
 };
+
+export interface FakeCategory {
+  id: string;
+  _id: string;
+  name: string;
+  description: string;
+  status: boolean;
+  items: { id: string; _id: string; name: string; component: string }[];
+}
+
+// A Category of the Component library, as GET /components lists it.
+export const fakeCategory = (
+  name: string,
+  items: { id: string; name: string }[] = []
+): FakeCategory => {
+  const id = fakeId("k");
+  return {
+    id,
+    _id: id,
+    name,
+    description: name,
+    status: true,
+    items: items.map((item) => ({ ...item, _id: item.id, component: id })),
+  };
+};
+
+export interface FakeSavedComponentItem {
+  id: string;
+  name: string;
+  category: string;
+  html: string;
+  json: unknown[];
+  version: number;
+  savedBy: { id: string; firstName: string; lastName: string } | null;
+  createdAt: string;
+}
+
+// A Saved component item, as GET /workspaces/:id/saved-component-items lists it. Its design
+// is a stock Section's (Banner 2 by default).
+export const fakeSavedComponentItem = ({
+  from = "Banner 2",
+  savedBy = fakeUser(),
+  ...overrides
+}: Partial<Omit<FakeSavedComponentItem, "savedBy">> & {
+  from?: string;
+  savedBy?: Pick<FakeUser, "id" | "firstName" | "lastName"> | null;
+} = {}): FakeSavedComponentItem => {
+  const { html, json } = section(from);
+  return {
+    id: fakeId("s"),
+    name: from,
+    category: fakeId("k"),
+    html,
+    json,
+    version: 1,
+    savedBy: savedBy && {
+      id: savedBy.id,
+      firstName: savedBy.firstName,
+      lastName: savedBy.lastName,
+    },
+    createdAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+  };
+};

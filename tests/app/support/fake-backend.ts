@@ -1,6 +1,6 @@
 import { BrowserContext, Request, Route } from "@playwright/test";
 import { APP_ORIGIN, FAKE_API_URL } from "./env";
-import { fakeBrandKit, FakeProject, FakeUser } from "./data";
+import { fakeBrandKit, fakeGoogleFont, FakeProject, FakeUser } from "./data";
 import { corsHeaders } from "./cors";
 import { SseEvent, SseStream, StreamServer } from "./sse";
 
@@ -161,15 +161,19 @@ export class FakeBackend {
     return this.ok("GET", "/auth/user", { user });
   }
 
-  // Everything the editor loads on open, for this project.
+  // Everything the editor loads on open, for this project. The stock Sections use DM Sans,
+  // and the Canvas needs a font it uses in the list to load its weights.
   project(project: FakeProject): this {
     return this.ok("GET", "/components", { components: [] })
-      .ok("GET", "/relays/google/fonts", { fonts: [] })
+      .ok("GET", "/relays/google/fonts", { fonts: [fakeGoogleFont("DM Sans")] })
       .ok("GET", "/connectors/catalog", { catalog: [] })
       .ok("GET", "/connectors", { connections: [] })
       .ok("GET", `/projects/${project.id}`, { project })
       .ok("GET", "/workspaces/:workspaceId/brand-kit", {
         brandKit: fakeBrandKit(),
+      })
+      .ok("GET", "/workspaces/:workspaceId/saved-component-items", {
+        savedComponentItems: [],
       });
   }
 

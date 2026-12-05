@@ -2,6 +2,7 @@
   <PanelStyle :modifier="`general-${name}`" title="BACKGROUND COLOR">
     <ColorPickerStyle
       :type="ColorPickerTypes.GENERAL_STYLE_BG_COLOR"
+      label="Background colour"
       v-model="color"
     />
   </PanelStyle>

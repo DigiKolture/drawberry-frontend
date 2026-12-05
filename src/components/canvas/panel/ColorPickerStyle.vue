@@ -5,6 +5,7 @@
       <h5>{{ hex8ToHex(localColor.hex8) }}</h5>
       <button
         id="modals-trigger"
+        :aria-label="label || undefined"
         @click="toggle"
         class="selected__color"
         :style="{ background: localColor.hex8 }"
@@ -44,6 +45,11 @@ const props = defineProps({
   title: {
     type: String,
     default: "HEX",
+  },
+  // The swatch button's accessible name, e.g. "Background colour".
+  label: {
+    type: String,
+    default: "",
   },
   modelValue: {
     type: Object,

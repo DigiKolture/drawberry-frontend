@@ -1,5 +1,6 @@
 <template>
   <div class="sidebar__styles__container">
+    <SidebarBrandKitRow />
     <SidebarSubjectLineStyle />
     <SidebarPreviewTextStyle />
     <SidebarLayoutStyle />
@@ -17,10 +18,12 @@ import SidebarFontStyle from "@/components/canvas/sidebar/styles/items/SidebarFo
 import SidebarBackgroundImageStyle from "@/components/canvas/sidebar/styles/items/SidebarBackgroundImageStyle.vue";
 import SidebarSubjectLineStyle from "@/components/canvas/sidebar/styles/items/SidebarSubjectLineStyle.vue";
 import SidebarPreviewTextStyle from "@/components/canvas/sidebar/styles/items/SidebarPreviewTextStyle.vue";
+import SidebarBrandKitRow from "@/components/canvas/sidebar/styles/items/SidebarBrandKitRow.vue";
 
 export default defineComponent({
   name: "StylesContainer",
   components: {
+    SidebarBrandKitRow,
     SidebarSubjectLineStyle,
     SidebarPreviewTextStyle,
     SidebarBackgroundImageStyle,

@@ -29,7 +29,11 @@ export interface FakeUser {
   lastName: string;
   email: string;
   verified: boolean;
+  // The user's Workspace (still `company` on the backend).
+  company: string;
 }
+
+export const WORKSPACE_ID = "a00000000000000workspace";
 
 export const fakeUser = (overrides: Partial<FakeUser> = {}): FakeUser => ({
   id: "a0000000000000000000user",
@@ -37,7 +41,55 @@ export const fakeUser = (overrides: Partial<FakeUser> = {}): FakeUser => ({
   lastName: "User",
   email: "test.user@example.test",
   verified: true,
+  company: WORKSPACE_ID,
   ...overrides,
+});
+
+export interface FakeBrandKit {
+  logo: string;
+  colors: { name: string; value: string }[];
+  fonts: { heading: string; body: string };
+  voice: { tone: string[]; do: string[]; dont: string[]; example: string };
+}
+
+// A Workspace's Brand kit as GET /workspaces/:id/brand-kit returns it. Empty by default,
+// as for a Workspace that never set one.
+export const fakeBrandKit = (
+  overrides: Partial<FakeBrandKit> = {}
+): FakeBrandKit => ({
+  logo: "",
+  colors: [],
+  fonts: { heading: "", body: "" },
+  voice: { tone: [], do: [], dont: [], example: "" },
+  ...overrides,
+});
+
+// A fuller kit, for a coffee brand.
+export const BEAN_AND_BREW_KIT = fakeBrandKit({
+  logo: "https://res.cloudinary.test/bean-and-brew/logo.png",
+  colors: [
+    { name: "Primary", value: "#6B4226" },
+    { name: "Text", value: "#2B211B" },
+    { name: "Accent", value: "#C79C6E" },
+  ],
+  fonts: { heading: "Fraunces", body: "DM Sans" },
+  voice: {
+    tone: ["warm", "playful"],
+    do: ["Short sentences"],
+    dont: ["Exclamation overload"],
+    example: "Small-batch, roasted Tuesday, at your door by Friday.",
+  },
+});
+
+// Google Fonts as GET /relays/google/fonts lists them.
+export const fakeGoogleFont = (
+  family: string,
+  category = "sans-serif"
+): { family: string; category: string; variants: string[]; files: object } => ({
+  family,
+  category,
+  variants: ["regular", "700"],
+  files: {},
 });
 
 export interface FakeConnection {

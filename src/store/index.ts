@@ -13,6 +13,7 @@ import toast from "@/store/modules/toast";
 import history from "@/store/modules/history";
 import element from "@/store/modules/element";
 import workspace from "@/store/modules/workspace";
+import assistant from "@/store/modules/assistant";
 import createPersistedState from "vuex-persistedstate";
 
 export default createStore({
@@ -37,6 +38,7 @@ export default createStore({
     history,
     element,
     workspace,
+    assistant,
   },
   plugins: [
     createPersistedState({

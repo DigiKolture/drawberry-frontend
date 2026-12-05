@@ -1,0 +1,78 @@
+<template>
+  <article
+    class="assistant__turn"
+    :class="{ running }"
+    :aria-busy="running ? 'true' : 'false'"
+    data-test="assistant-turn"
+  >
+    <div class="assistant__message">
+      <div class="assistant__who">
+        <span class="assistant__avatar" aria-hidden="true">{{ initials }}</span>
+        <span data-test="assistant-sender">{{ senderLabel }}</span>
+      </div>
+      <p class="assistant__bubble">{{ turn.message }}</p>
+    </div>
+
+    <div class="assistant__reply">
+      <div class="assistant__who">
+        <span class="assistant__avatar ai" aria-hidden="true">✦</span>
+        <span>Assistant</span>
+      </div>
+      <p v-if="turn.reply" class="assistant__reply__text">{{ turn.reply }}</p>
+      <p v-else-if="running" class="assistant__reply__working">Working…</p>
+      <p v-if="turn.status === 'failed'" class="assistant__reply__failed">
+        {{ turn.error }}
+      </p>
+
+      <template v-if="turn.changes.length">
+        <button
+          type="button"
+          class="assistant__changes__toggle"
+          :aria-expanded="showChanges ? 'true' : 'false'"
+          @click="showChanges = !showChanges"
+        >
+          {{ changesLabel }} {{ showChanges ? "▾" : "▸" }}
+        </button>
+        <ul v-if="showChanges" class="assistant__changes">
+          <li v-for="(change, index) in turn.changes" :key="index">
+            {{ change.description }}
+          </li>
+        </ul>
+      </template>
+    </div>
+  </article>
+</template>
+
+<script lang="ts">
+import { computed, defineComponent, PropType, ref } from "vue";
+import store from "@/store";
+import { Turn } from "@/store/modules/assistant/types";
+import { senderInitials, senderName } from "@/composables/assistant/sender";
+
+export default defineComponent({
+  name: "AssistantTurn",
+  props: {
+    turn: { type: Object as PropType<Turn>, required: true },
+    running: { type: Boolean, default: false },
+  },
+  setup(props) {
+    const showChanges = ref(false);
+    const me = computed(() => store.getters["auth/authUser"]);
+
+    const senderLabel = computed(() => {
+      const sender = props.turn.sender;
+      if (sender && me.value && sender.id === me.value.id) return "You";
+      return senderName(sender);
+    });
+
+    const initials = computed(() => senderInitials(props.turn.sender));
+
+    const changesLabel = computed(() => {
+      const count = props.turn.changes.length;
+      return `${count} ${count === 1 ? "change" : "changes"}`;
+    });
+
+    return { showChanges, senderLabel, initials, changesLabel };
+  },
+});
+</script>

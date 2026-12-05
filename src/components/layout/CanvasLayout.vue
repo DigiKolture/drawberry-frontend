@@ -7,6 +7,8 @@
           {
             nav__content__docked: docked,
             has__right__panel: hasWorkspaceComponent && canvasLoaded,
+            assistant__open: sidebarNavContent === 'assistant',
+            assistant__locked: assistantLocked,
           },
         ]"
       >
@@ -85,6 +87,8 @@ export default defineComponent({
       return store.getters["canvas/style"];
     });
 
+    const assistantLocked = computed(() => store.getters["assistant/locked"]);
+
     const docked = computed(() => {
       return sidebarDock.value && sidebarNavContent.value !== null;
     });
@@ -108,6 +112,8 @@ export default defineComponent({
     };
 
     return {
+      sidebarNavContent,
+      assistantLocked,
       sidebarDock,
       canvasLoaded,
       docked,

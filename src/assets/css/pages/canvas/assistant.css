@@ -1,0 +1,186 @@
+/* The Assistant drawer: the first drawer in the left bar, 320px wide. */
+.canvas__container.assistant__open {
+    --canvas-sidebar-nav-content-width: 320px;
+}
+
+/* While my Turn runs, the Canvas and style panels are locked. */
+.canvas__container.assistant__locked .canvas__workspace,
+.canvas__container.assistant__locked .canvas__panel,
+.canvas__container.assistant__locked .sidebar__nav__content__item.lockable {
+    pointer-events: none;
+}
+
+.sidebar__nav__content__item.assistant__item {
+    height: 100%;
+}
+
+.assistant {
+    @apply flex flex-col h-full;
+    color: var(--color-grey-10);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.assistant__messages {
+    @apply flex flex-col flex-1 overflow-y-auto;
+    row-gap: 14px;
+    padding: 14px 12px;
+}
+
+.assistant__empty {
+    color: var(--color-grey-20);
+}
+
+.assistant__turn {
+    @apply flex flex-col;
+    row-gap: 10px;
+}
+
+.assistant__who {
+    @apply flex items-center;
+    column-gap: 6px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--color-grey-20);
+}
+
+.assistant__avatar {
+    @apply inline-grid place-items-center flex-shrink-0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--color-grey-00);
+    background: var(--color-brand-green);
+}
+
+.assistant__avatar.ai {
+    font-size: 10px;
+    background: #9254de;
+}
+
+.assistant__bubble {
+    @apply whitespace-pre-line;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--color-grey-00);
+    background: var(--color-grey-30);
+    overflow-wrap: anywhere;
+}
+
+.assistant__reply__text {
+    @apply whitespace-pre-line;
+    overflow-wrap: anywhere;
+}
+
+.assistant__reply__working {
+    color: var(--color-grey-20);
+}
+
+.assistant__reply__failed {
+    margin-top: 6px;
+    color: #ff9c9c;
+}
+
+.assistant__changes__toggle {
+    margin-top: 6px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-brand-light-blue);
+    background: transparent;
+    cursor: pointer;
+}
+
+.assistant__changes__toggle:hover {
+    text-decoration: underline;
+}
+
+.assistant__changes {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--color-grey-60);
+}
+
+.assistant__changes li {
+    @apply flex;
+    column-gap: 6px;
+    padding: 2px 0;
+    overflow-wrap: anywhere;
+}
+
+.assistant__changes li::before {
+    content: "•";
+    color: #b37feb;
+}
+
+.assistant__notice {
+    margin: 0 10px 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--color-grey-40);
+}
+
+.assistant__notice.error {
+    color: #ffd6d6;
+    background: #5c2b30;
+}
+
+.assistant__composer {
+    padding: 10px;
+    border-top: 1px solid var(--color-grey-60);
+}
+
+.assistant__input {
+    @apply w-full resize-none;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--color-grey-00);
+    background: var(--color-grey-30);
+    outline: none;
+}
+
+.assistant__input::placeholder {
+    color: var(--color-grey-20);
+}
+
+.assistant__input:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__input:disabled {
+    opacity: 0.6;
+}
+
+.assistant__composer__bar {
+    @apply flex items-center justify-end;
+    column-gap: 8px;
+    margin-top: 6px;
+}
+
+.assistant__working {
+    @apply mr-auto;
+    font-size: 12px;
+    color: #d3adf7;
+}
+
+.assistant__send {
+    @apply grid place-items-center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--color-grey-00);
+    background: #9254de;
+    cursor: pointer;
+}
+
+.assistant__send:disabled {
+    opacity: 0.4;
+    cursor: default;
+}

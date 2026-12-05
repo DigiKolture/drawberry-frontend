@@ -260,3 +260,97 @@ export const fakeSavedComponentItem = ({
     ...overrides,
   };
 };
+
+// --- The Assistant --------------------------------------------------------------------
+
+export interface FakeTurn {
+  id: string;
+  status: "running" | "done" | "stopped" | "failed" | "reverted";
+  message: string;
+  reply: string;
+  changes: {
+    kind: string;
+    sectionId: string;
+    elementId: string;
+    description: string;
+  }[];
+  followUps: string[];
+  error: string;
+  usage: { inputTokens: number; outputTokens: number };
+  sender: { id: string; firstName: string; lastName: string } | null;
+  createdAt: string;
+  endedAt: string | null;
+}
+
+// A Turn as GET /projects/:id/conversation lists it, sent by the signed-in user.
+export const fakeTurn = ({
+  sender = fakeUser(),
+  ...overrides
+}: Partial<Omit<FakeTurn, "sender">> & {
+  sender?: Pick<FakeUser, "id" | "firstName" | "lastName">;
+} = {}): FakeTurn => ({
+  id: fakeId("t"),
+  status: "done",
+  message: "Make the headline warmer",
+  reply: "Warmer now.",
+  changes: [],
+  followUps: [],
+  error: "",
+  usage: { inputTokens: 100, outputTokens: 20 },
+  sender: {
+    id: sender.id,
+    firstName: sender.firstName,
+    lastName: sender.lastName,
+  },
+  createdAt: "2026-01-01T00:00:00.000Z",
+  endedAt: "2026-01-01T00:00:10.000Z",
+  ...overrides,
+});
+
+export interface FakeConversation {
+  id: string | null;
+  turns: FakeTurn[];
+  hasMore: boolean;
+  runningTurn: FakeTurn | null;
+}
+
+export const fakeConversation = (
+  overrides: Partial<FakeConversation> = {}
+): FakeConversation => ({
+  id: overrides.turns?.length || overrides.runningTurn ? fakeId("v") : null,
+  turns: [],
+  hasMore: false,
+  runningTurn: null,
+  ...overrides,
+});
+
+interface StreamExample {
+  message: string;
+  events: { event: string; data: unknown }[];
+}
+
+// The shared stream examples (kept identical in the backend's tests, which check the real
+// stream matches them). Placeholders are filled from the faked project.
+const STREAM_EXAMPLES: { examples: Record<string, StreamExample> } = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "turn-stream-examples.json"), "utf8")
+);
+
+export const streamExample = (
+  name: string,
+  vars: { sectionId: string; turnId?: string; user?: FakeUser }
+): StreamExample => {
+  const example = STREAM_EXAMPLES.examples[name];
+  if (!example) throw new Error(`No stream example "${name}"`);
+  const user = vars.user ?? fakeUser();
+  const values: Record<string, string> = {
+    sectionId: vars.sectionId,
+    turnId: vars.turnId ?? fakeId("t"),
+    userId: user.id,
+    now: "2026-01-01T00:00:00.000Z",
+  };
+  return JSON.parse(
+    JSON.stringify(example).replace(/\$(\w+)/g, (match, name) =>
+      name in values ? values[name] : match
+    )
+  );
+};

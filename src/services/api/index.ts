@@ -8,7 +8,7 @@ if (env === "local") {
   baseDomain = "http://localhost:4000";
 }
 
-const baseURL = `${baseDomain}/api/v1`;
+export const baseURL = `${baseDomain}/api/v1`;
 
 const httpClient = axios.create({
   baseURL,

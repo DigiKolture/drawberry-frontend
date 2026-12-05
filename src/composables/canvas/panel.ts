@@ -270,7 +270,14 @@ export function panel() {
       if (hasAttr) return true;
     }
 
+    // PROTOTYPE: the Layout tab also opens for a Layout container (display: flex).
+    const focusedIsFlex =
+      focusedElement.value?.attributes?.style?.value?.display?.[
+        store.getters["canvas/breakpoint"]
+      ] === "flex";
+
     return (
+      (tab.hasVisibility && focusedIsFlex) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
       (tab.hasVisibility &&
         hasChildOrParentContent("visibility") &&

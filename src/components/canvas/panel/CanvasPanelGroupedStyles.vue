@@ -12,6 +12,8 @@
         <VisibilityStyle
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
+        <!-- PROTOTYPE: Flex layout variants (?variant=A|B|C) -->
+        <FlexLayoutPrototype />
         <!--        <HorizontalAlignStyle v-if="hasOwnAttribute('align')" />-->
         <!--        <template v-for="(child, idx) in focusedElement.children">-->
         <!--          <HorizontalAlignStyle-->
@@ -287,10 +289,12 @@ import MarginBottomStyle from "@/components/canvas/panel/styles/spacing/MarginBo
 import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
 import BorderTopStyle from "@/components/canvas/panel/styles/BorderTopStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
+import FlexLayoutPrototype from "@/components/canvas/panel/styles/layout/flex-prototype/FlexLayoutPrototype.vue";
 
 export default defineComponent({
   name: "CanvasPanelGroupedStyles",
   components: {
+    FlexLayoutPrototype,
     VisibilityStyle,
     BorderTopStyle,
     BackgroundImageAttribute,

@@ -7,6 +7,8 @@
         v-for="(button, key) in sidebarNavTopIcons"
         @click="changeSidebarNavContent(button.name)"
         :icon="button.icon"
+        :aria-label="button.label"
+        :title="button.label"
         :class="{ active: activeContent(button.name) }"
       />
     </div>
@@ -44,9 +46,13 @@ export default defineComponent({
     const { canvasLoading } = canvas();
 
     const sidebarNavTopIcons = [
-      { icon: "canvas/sidebar/nav/add", name: "add_component" },
-      { icon: "canvas/sidebar/nav/style", name: "style" },
-      { icon: "canvas/sidebar/nav/layer", name: "layers" },
+      {
+        icon: "canvas/sidebar/nav/add",
+        name: "add_component",
+        label: "Add component",
+      },
+      { icon: "canvas/sidebar/nav/style", name: "style", label: "Style" },
+      { icon: "canvas/sidebar/nav/layer", name: "layers", label: "Layers" },
     ];
 
     const sidebarNavBottomIcons: any = [

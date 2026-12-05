@@ -14,6 +14,11 @@ export const mutations: MutationTree<ProjectState> = {
     state.project = data;
     return state.project;
   },
+  SET_SUBJECT_LINE(state: ProjectState, subjectLine: string) {
+    if (state.project) {
+      state.project = { ...state.project, subjectLine };
+    }
+  },
   SET_PROJECT_ID(state: ProjectState, data: string) {
     state.projectId = data;
     return state.project;

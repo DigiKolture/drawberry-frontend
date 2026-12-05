@@ -80,6 +80,16 @@ export const actions: ActionTree<ProjectState, RootState> = {
         }
       });
   },
+  // Saves only the Subject line; the local copy is already updated as the user types.
+  saveSubjectLine(_ctx, { id, subjectLine }): Promise<void> {
+    return AxiosClient.put(`${baseUrl}/${id}`, { subjectLine })
+      .then(() => undefined)
+      .catch((err: any): any => {
+        if (err instanceof Error) {
+          return Promise.reject(new Error(err.message));
+        }
+      });
+  },
   updateProjectName({ dispatch }, { data, id }): Promise<void> {
     return AxiosClient.put(`${baseUrl}/${id}`, data)
       .then((res: any) => {

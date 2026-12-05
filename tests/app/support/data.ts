@@ -40,6 +40,23 @@ export const fakeUser = (overrides: Partial<FakeUser> = {}): FakeUser => ({
   ...overrides,
 });
 
+export interface FakeConnection {
+  id: string;
+  connectorKey: string;
+  accountEmail: string;
+}
+
+// A connected app, as GET /connectors lists it.
+export const fakeConnection = (
+  connectorKey: string,
+  overrides: Partial<FakeConnection> = {}
+): FakeConnection => ({
+  id: `conn-${connectorKey}`,
+  connectorKey,
+  accountEmail: "me@brand.test",
+  ...overrides,
+});
+
 export interface FakeSection {
   id: string;
   project: string;
@@ -84,6 +101,7 @@ export interface FakeProject {
   user: string;
   projectFolder: string | null;
   active: boolean;
+  subjectLine: string;
   components: FakeSection[];
   style: {
     layout: string;
@@ -111,6 +129,7 @@ export const fakeProject = ({
     user: fakeUser().id,
     projectFolder: null,
     active: true,
+    subjectLine: "",
     style: {
       layout: "collapsed",
       backgroundColor: "#FFFFFF",

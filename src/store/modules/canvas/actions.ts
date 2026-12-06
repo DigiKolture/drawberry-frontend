@@ -146,6 +146,10 @@ export const actions: ActionTree<CanvasState, RootState> = {
           defaultHtml: workspaceComponent.defaultHtml,
           componentItemHistoryId: workspaceComponent.componentItemHistory,
           version: workspaceComponent.version,
+          // A Section the Assistant wrote has no Component item: it keeps its own name.
+          ...(workspaceComponent.componentItem
+            ? {}
+            : { name: workspaceComponent.componentItemName }),
         };
       }
     );
@@ -298,13 +302,14 @@ export const actions: ActionTree<CanvasState, RootState> = {
    * when no ids are given), keeping everything else on the Canvas as it is.
    */
   async reloadSections(
-    { state, commit },
+    { state, commit, dispatch },
     sectionIds: string[] | null
   ): Promise<void> {
     const currentRoute: any = router.currentRoute;
     const projectId = currentRoute._value.params.id;
     const res: any = await AxiosClient.get(`/projects/${projectId}`);
-    const fresh = renderSections(res.data.data.project.components);
+    const project = res.data.data.project;
+    const fresh = renderSections(project.components);
     const components = sectionIds
       ? state.workspaceComponents.map((component) =>
           sectionIds.includes(component.id)
@@ -317,6 +322,60 @@ export const actions: ActionTree<CanvasState, RootState> = {
       saveStatus: state.saveStatus,
     });
     commit("SET_HAS_WORKSPACE_COMPONENTS", components.length > 0);
+    if (!sectionIds) {
+      // The whole design: an Assistant Turn may have changed its style and Subject line.
+      dispatch("applyAssistantProject", {
+        style: project.style,
+        subjectLine: project.subjectLine ?? "",
+      });
+    }
+  },
+
+  /**
+   * Land an Assistant change to Sections as it streams in: the Sections it added or
+   * changed (as the project reads back), in their new order (a removed one is left out).
+   * The backend already saved them, so the save status stays.
+   */
+  applyAssistantSections(
+    { state, commit },
+    { sections = [], order }: { sections?: any[]; order?: string[] }
+  ): void {
+    const fresh = renderSections(JSON.parse(JSON.stringify(sections)));
+    let components = state.workspaceComponents.map(
+      (component) => fresh.find((f) => f.id === component.id) ?? component
+    );
+    for (const section of fresh) {
+      if (!components.some((component) => component.id === section.id)) {
+        components.push(section);
+      }
+    }
+    if (order) {
+      components = order
+        .map((id) => components.find((component) => component.id === id))
+        .filter(Boolean);
+    }
+    commit("SET_WORKSPACE_COMPONENTS", {
+      components,
+      saveStatus: state.saveStatus,
+    });
+    commit("SET_HAS_WORKSPACE_COMPONENTS", components.length > 0);
+  },
+
+  /** Land an Assistant change to the email as a whole: its style or Subject line. */
+  applyAssistantProject(
+    { state, commit },
+    { style, subjectLine }: { style?: ProjectStyle; subjectLine?: string }
+  ): void {
+    if (style) {
+      commit("SET_STYLE", {
+        style: { ...style },
+        saveStatus: state.saveStatus,
+      });
+      commit("SET_GENERAL_STYLE", { ...style });
+    }
+    if (subjectLine !== undefined) {
+      commit("projects/SET_SUBJECT_LINE", subjectLine, { root: true });
+    }
   },
 
   /**

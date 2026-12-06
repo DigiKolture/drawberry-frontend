@@ -308,6 +308,39 @@
     opacity: 0.5;
 }
 
+/* Follow-ups: one-click next steps, as ghost chips beside Revert. */
+.assistant__follow-up {
+    padding: 2px 9px;
+    border: 1px solid var(--color-grey-30);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-grey-10);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.assistant__follow-up:hover:not(:disabled) {
+    border-color: var(--color-grey-20);
+    color: var(--color-grey-00);
+}
+
+.assistant__follow-up:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__follow-up:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.assistant__turn__actions .assistant__follow-up {
+    margin-top: 4px;
+}
+
 .assistant__previewing {
     padding: 1px 8px;
     border: 1px solid var(--assistant-amber);

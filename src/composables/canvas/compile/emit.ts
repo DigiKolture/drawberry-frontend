@@ -98,6 +98,10 @@ const borderPairs = (
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** Measured text as HTML: escaped, with each line break (a <br> on the Canvas) kept. */
+const textHtml = (text: string): string =>
+  escapeHtml(text).replace(/\n/g, "<br>");
+
 const escapeAttr = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
@@ -189,7 +193,7 @@ const emitButton = (
   attrs: string = idAttr(node.id)
 ): string => {
   const href = node.href ? escapeAttr(node.href) : "";
-  const text = escapeHtml(node.text || "");
+  const text = textHtml(node.text || "");
   const width = round(node.rect.width);
   const height = round(node.rect.height);
   // VML wants hex (rgb() falls back to black in Outlook); the CSS fallback keeps rgb().
@@ -368,7 +372,7 @@ const emitLeaf = (
     }
     case "text":
     default: {
-      const content = escapeHtml(node.text || "");
+      const content = textHtml(node.text || "");
       const wrapPairs: StylePairs = isSingleLine(node)
         ? [["white-space", "nowrap"]]
         : [];
@@ -837,10 +841,10 @@ const emitContainer = (
     mobilePx: number | undefined
   ): string[] => {
     if (mobilePx === undefined) return [];
+    // The same small gap on both (a 4px margin) is a real gap, not rows touching.
+    if (round(mobilePx) === round(desktopPx)) return [];
     if (mobilePx <= ROW_TOLERANCE) return ["display:none"];
-    return round(mobilePx) !== round(desktopPx)
-      ? [`height:${round(mobilePx)}px`]
-      : [];
+    return [`height:${round(mobilePx)}px`];
   };
   const wrapDecls: string[][] = rows.map(() => []);
   const gapRows: string[] = rows.map(() => "");

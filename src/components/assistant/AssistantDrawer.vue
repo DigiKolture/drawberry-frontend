@@ -4,7 +4,13 @@
       <p v-if="!turns.length && !runningTurn" class="assistant__empty">
         Ask for a change, like “Make the headline warmer, and bigger”.
       </p>
-      <AssistantTurn v-for="turn in turns" :key="turn.id" :turn="turn" />
+      <AssistantTurn
+        v-for="(turn, index) in turns"
+        :key="turn.id"
+        :turn="turn"
+        :latest="!runningTurn && index === turns.length - 1"
+        @follow-up="sendFollowUp"
+      />
       <AssistantTurn v-if="runningTurn" :turn="runningTurn" running />
     </div>
 
@@ -95,6 +101,10 @@ export default defineComponent({
     );
     scrollToEnd();
 
+    // A follow-up chip sends its words as they are, leaving anything typed in the composer.
+    const sendFollowUp = (message: string) =>
+      store.dispatch("assistant/send", message);
+
     const send = (message: string) => {
       const text = message.trim();
       if (!text || !canSend.value) return;
@@ -116,6 +126,7 @@ export default defineComponent({
       busyMessage,
       error,
       send,
+      sendFollowUp,
     };
   },
 });

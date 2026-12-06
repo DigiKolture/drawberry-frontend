@@ -7,6 +7,7 @@ import {
   Conversation,
   RevertPreview,
   Turn,
+  TurnChangeKind,
   TurnEvent,
 } from "@/store/modules/assistant/types";
 import { CanvasSaveStatus } from "@/store/modules/canvas/types";
@@ -14,6 +15,19 @@ import { streamTurn } from "@/composables/assistant/turn-stream";
 import { senderName } from "@/composables/assistant/sender";
 import { focus } from "@/composables/canvas/focus";
 import { subjectLineEditor } from "@/composables/project/subject-line";
+
+/**
+ * Changes after which the whole design reloads, not just the Sections they name: Sections
+ * added, moved or removed, and project styles that reach into every Section (the font).
+ */
+const WHOLE_DESIGN_CHANGES: TurnChangeKind[] = [
+  "section-insert",
+  "section-write",
+  "section-remove",
+  "section-move",
+  "section-duplicate",
+  "project-style",
+];
 
 /** How often to check whether someone else's Turn has ended. */
 export const BUSY_POLL_MS = 3000;
@@ -204,6 +218,8 @@ export const actions: ActionTree<AssistantState, RootState> = {
     );
 
     const changedSections = new Set<string>();
+    // See WHOLE_DESIGN_CHANGES.
+    let wholeDesign = false;
     let finished: Turn | null = null;
     let ended = false;
     let lost = false;
@@ -227,18 +243,36 @@ export const actions: ActionTree<AssistantState, RootState> = {
             case "progress":
               commit("SET_PROGRESS", event.data.progress);
               break;
-            case "change":
-              commit("ADD_CHANGE", event.data.change);
-              commit(
-                "canvas/APPLY_ASSISTANT_CHANGE",
-                {
-                  sectionId: event.data.change.sectionId,
-                  element: event.data.element,
-                },
-                { root: true }
-              );
-              changedSections.add(event.data.change.sectionId);
+            case "change": {
+              const { change, element, sections, order, style, subjectLine } =
+                event.data;
+              commit("ADD_CHANGE", change);
+              if (element) {
+                commit(
+                  "canvas/APPLY_ASSISTANT_CHANGE",
+                  { sectionId: change.sectionId, element },
+                  { root: true }
+                );
+              }
+              if (sections || order) {
+                dispatch(
+                  "canvas/applyAssistantSections",
+                  { sections, order },
+                  { root: true }
+                );
+              }
+              if (style || subjectLine !== undefined) {
+                dispatch(
+                  "canvas/applyAssistantProject",
+                  { style, subjectLine },
+                  { root: true }
+                );
+              }
+              if (change.sectionId) changedSections.add(change.sectionId);
+              if (WHOLE_DESIGN_CHANGES.includes(change.kind))
+                wholeDesign = true;
               break;
+            }
             case "end":
               ended = true;
               finished = event.data.turn;
@@ -270,7 +304,10 @@ export const actions: ActionTree<AssistantState, RootState> = {
       const turn = stoppedEnding(turnNow.stopped, state.runningTurn);
       finished = turn;
       commit("FINISH_TURN", turn);
-      turn.changes.forEach((change) => changedSections.add(change.sectionId));
+      turn.changes.forEach((change) => {
+        if (change.sectionId) changedSections.add(change.sectionId);
+        if (WHOLE_DESIGN_CHANGES.includes(change.kind)) wholeDesign = true;
+      });
     }
 
     try {
@@ -286,10 +323,12 @@ export const actions: ActionTree<AssistantState, RootState> = {
         await dispatch("canvas/reloadSections", null, { root: true });
         await afterRender();
         await dispatch("canvas/recompileAndStore", null, { root: true });
-      } else if (changedSections.size > 0) {
-        await dispatch("canvas/reloadSections", [...changedSections], {
-          root: true,
-        });
+      } else if (wholeDesign || changedSections.size > 0) {
+        await dispatch(
+          "canvas/reloadSections",
+          wholeDesign ? null : [...changedSections],
+          { root: true }
+        );
         await afterRender();
         await dispatch("canvas/recompileAndStore", null, { root: true });
       }

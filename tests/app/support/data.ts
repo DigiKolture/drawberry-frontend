@@ -337,7 +337,13 @@ const STREAM_EXAMPLES: { examples: Record<string, StreamExample> } = JSON.parse(
 
 export const streamExample = (
   name: string,
-  vars: { sectionId: string; turnId?: string; user?: FakeUser }
+  vars: {
+    sectionId: string;
+    turnId?: string;
+    user?: FakeUser;
+    /** The other placeholders an example uses ($projectId, $newSection1…). */
+    more?: Record<string, string>;
+  }
 ): StreamExample => {
   const example = STREAM_EXAMPLES.examples[name];
   if (!example) throw new Error(`No stream example "${name}"`);
@@ -347,10 +353,14 @@ export const streamExample = (
     turnId: vars.turnId ?? fakeId("t"),
     userId: user.id,
     now: "2026-01-01T00:00:00.000Z",
+    ...vars.more,
   };
+  // Longest names first, as one may run into the text after it ("$writtenPrefix_title").
+  const names = Object.keys(values).sort((a, b) => b.length - a.length);
   return JSON.parse(
-    JSON.stringify(example).replace(/\$(\w+)/g, (match, name) =>
-      name in values ? values[name] : match
+    JSON.stringify(example).replace(
+      new RegExp(`\\$(${names.join("|")})`, "g"),
+      (match, key) => values[key]
     )
   );
 };

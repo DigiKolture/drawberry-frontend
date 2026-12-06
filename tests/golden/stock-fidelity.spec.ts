@@ -15,12 +15,20 @@ import * as cheerio from "cheerio";
 //
 // Fixture: tests/golden/fixtures/stock-components.json — regenerate from a project's stored
 // `project-components` (defaultHtml + json) when the catalog changes.
+//
+// The same checks run on Sections the Assistant writes (ADR-0008): a multi-column grid, an
+// image beside text and a button row, with mobile values. Their fixture,
+// tests/golden/fixtures/assistant-sections.json, is written by the backend's Section writer
+// (drawberry-backend test/assistant/written-sections.test.ts keeps it in step).
 
 test.setTimeout(90_000); // three page loads with remote fonts/images per mobile pass
 
 const FE = path.resolve(__dirname, "../..");
 const COMPILE_DIR = path.join(FE, "src/composables/canvas/compile");
-const FIXTURE = path.join(__dirname, "fixtures/stock-components.json");
+const SUITES = [
+  { label: "stock components", file: "stock-components.json" },
+  { label: "Assistant-written Sections", file: "assistant-sections.json" },
+];
 
 const transpile = (file: string): string =>
   ts.transpileModule(fs.readFileSync(path.join(COMPILE_DIR, file), "utf8"), {
@@ -116,7 +124,6 @@ interface Fixture {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   json: any[];
 }
-const fixtures: Fixture[] = JSON.parse(fs.readFileSync(FIXTURE, "utf8"));
 
 const fontLinks = (html: string): string => {
   const families = [
@@ -135,7 +142,7 @@ const fontLinks = (html: string): string => {
 };
 
 /** The Canvas as it renders at a breakpoint: preflight + the container structure + fonts. */
-const canvasDoc = (bp: Breakpoint): string => {
+const canvasDoc = (fixtures: Fixture[], bp: Breakpoint): string => {
   const width = bp === "desktop" ? DESKTOP_WIDTH : MOBILE_WIDTH;
   const items = fixtures
     .map(
@@ -293,135 +300,143 @@ const load = async (page: Page, html: string): Promise<void> => {
   await page.waitForTimeout(500);
 };
 
-const FONTS = fontLinks(fixtures.map((f) => f.defaultHtml).join(""));
-
-test("stock components: the desktop compile matches the Canvas", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 900, height: 1400 });
-  await load(page, canvasDoc("desktop"));
-  await page.addScriptTag({ content: BUNDLE });
-  const canvas = await page.evaluate(measure);
-  const body: string = await page.evaluate(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const c = (window as any).__compile;
-    return c.emit(c.measureCanvas());
-  });
-  await load(page, tablesDoc(body, "", DESKTOP_WIDTH, FONTS));
-  const tables = await page.evaluate(measure);
-  const issues = compare(canvas, tables);
-  expect(issues, `desktop mismatches:\n${issues.join("\n")}`).toEqual([]);
-});
-
-test("stock components: the mobile compile matches the Canvas at the mobile breakpoint", async ({
-  page,
-}) => {
-  // Desktop tree, exactly as compile.ts measures it first…
-  await page.setViewportSize({ width: 900, height: 1400 });
-  await load(page, canvasDoc("desktop"));
-  await page.addScriptTag({ content: BUNDLE });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const desktopTree = await page.evaluate(() =>
-    (window as any).__compile.measureCanvas()
+for (const suite of SUITES) {
+  const fixtures: Fixture[] = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "fixtures", suite.file), "utf8")
   );
-  // …then the Canvas re-rendered at the mobile breakpoint (json mobile values, 367px).
-  await load(page, canvasDoc("mobile"));
-  await page.addScriptTag({ content: BUNDLE });
-  const canvasMobile = await page.evaluate(measure);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const mobileTree = await page.evaluate(() =>
-    (window as any).__compile.measureCanvas()
+  // Fonts set in the json (as written Sections set them) as well as in the template.
+  const FONTS = fontLinks(
+    fixtures.map((f) => applyJson(f.defaultHtml, f.json, "desktop")).join("")
   );
-  const { body, media } = await page.evaluate(
-    ([d, m]) => {
+
+  test(`${suite.label}: the desktop compile matches the Canvas`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 900, height: 1400 });
+    await load(page, canvasDoc(fixtures, "desktop"));
+    await page.addScriptTag({ content: BUNDLE });
+    const canvas = await page.evaluate(measure);
+    const body: string = await page.evaluate(() => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const c = (window as any).__compile;
-      return {
-        body: c.emit(d, m) as string,
-        media: c.collectMediaQuery(d, m) as string,
-      };
-    },
-    [desktopTree, mobileTree]
-  );
-  // A phone-width viewport so the email's own @media selects the mobile copy.
-  await page.setViewportSize({ width: 375, height: 1400 });
-  await load(page, tablesDoc(body, media, MOBILE_WIDTH, FONTS));
-  const tables = await page.evaluate(measure);
-  const issues = compare(canvasMobile, tables);
-  expect(issues, `mobile mismatches:\n${issues.join("\n")}`).toEqual([]);
-});
-
-test("stock components: the mobile copy survives the chrome's narrower width without wrapping", async ({
-  page,
-}) => {
-  // The chrome's gutters give the mobile copy 355px on a 375px phone, not the 367px it was
-  // measured at (and phones go down to 320). A squeezed row shrinks every cell a few percent;
-  // nothing that was ONE line on the Canvas may wrap for that (buttons, labels, titles).
-  // Height is the tell: an extra line doubles it. Paragraphs may reflow; they aren't checked.
-  await page.setViewportSize({ width: 900, height: 1400 });
-  await load(page, canvasDoc("desktop"));
-  await page.addScriptTag({ content: BUNDLE });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const desktopTree = await page.evaluate(() =>
-    (window as any).__compile.measureCanvas()
-  );
-  await load(page, canvasDoc("mobile"));
-  await page.addScriptTag({ content: BUNDLE });
-  const canvasMobile = await page.evaluate(measure);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const mobileTree = await page.evaluate(() =>
-    (window as any).__compile.measureCanvas()
-  );
-  const { body, media } = await page.evaluate(
-    ([d, m]) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const c = (window as any).__compile;
-      return {
-        body: c.emit(d, m) as string,
-        media: c.collectMediaQuery(d, m) as string,
-      };
-    },
-    [desktopTree, mobileTree]
-  );
-  // Three phone classes: a 375 iPhone, a 360 Android, a 320 iPhone SE — each minus the
-  // chrome's 20px of gutters. If the mobile copy survives 300px it survives everything above.
-  for (const [phone, width] of [
-    [375, CHROME_MOBILE_WIDTH],
-    [360, 340],
-    [320, 300],
-  ] as const) {
-    await page.setViewportSize({ width: phone, height: 1400 });
-    await load(page, tablesDoc(body, media, width, FONTS));
+      return c.emit(c.measureCanvas());
+    });
+    await load(page, tablesDoc(body, "", DESKTOP_WIDTH, FONTS));
     const tables = await page.evaluate(measure);
-    const broken: string[] = [];
-    for (const [id, c] of Object.entries(canvasMobile)) {
-      const t = tables[id];
-      if (!t) continue;
-      // An image must shrink proportionally, never warp: with only a height attribute a
-      // squeezed logo kept its 40px height and collapsed to a sliver.
-      if (c.tag === "IMG" && c.w > 0 && c.h > 0) {
-        const ratio = c.h / c.w;
-        const got = t.w > 0 ? t.h / t.w : Infinity;
-        if (t.w === 0 || Math.abs(got - ratio) > ratio * 0.05) {
-          broken.push(`${id}: image ${c.w}x${c.h} -> ${t.w}x${t.h}`);
+    const issues = compare(canvas, tables);
+    expect(issues, `desktop mismatches:\n${issues.join("\n")}`).toEqual([]);
+  });
+
+  test(`${suite.label}: the mobile compile matches the Canvas at the mobile breakpoint`, async ({
+    page,
+  }) => {
+    // Desktop tree, exactly as compile.ts measures it first…
+    await page.setViewportSize({ width: 900, height: 1400 });
+    await load(page, canvasDoc(fixtures, "desktop"));
+    await page.addScriptTag({ content: BUNDLE });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const desktopTree = await page.evaluate(() =>
+      (window as any).__compile.measureCanvas()
+    );
+    // …then the Canvas re-rendered at the mobile breakpoint (json mobile values, 367px).
+    await load(page, canvasDoc(fixtures, "mobile"));
+    await page.addScriptTag({ content: BUNDLE });
+    const canvasMobile = await page.evaluate(measure);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mobileTree = await page.evaluate(() =>
+      (window as any).__compile.measureCanvas()
+    );
+    const { body, media } = await page.evaluate(
+      ([d, m]) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const c = (window as any).__compile;
+        return {
+          body: c.emit(d, m) as string,
+          media: c.collectMediaQuery(d, m) as string,
+        };
+      },
+      [desktopTree, mobileTree]
+    );
+    // A phone-width viewport so the email's own @media selects the mobile copy.
+    await page.setViewportSize({ width: 375, height: 1400 });
+    await load(page, tablesDoc(body, media, MOBILE_WIDTH, FONTS));
+    const tables = await page.evaluate(measure);
+    const issues = compare(canvasMobile, tables);
+    expect(issues, `mobile mismatches:\n${issues.join("\n")}`).toEqual([]);
+  });
+
+  test(`${suite.label}: the mobile copy survives the chrome's narrower width without wrapping`, async ({
+    page,
+  }) => {
+    // The chrome's gutters give the mobile copy 355px on a 375px phone, not the 367px it was
+    // measured at (and phones go down to 320). A squeezed row shrinks every cell a few percent;
+    // nothing that was ONE line on the Canvas may wrap for that (buttons, labels, titles).
+    // Height is the tell: an extra line doubles it. Paragraphs may reflow; they aren't checked.
+    await page.setViewportSize({ width: 900, height: 1400 });
+    await load(page, canvasDoc(fixtures, "desktop"));
+    await page.addScriptTag({ content: BUNDLE });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const desktopTree = await page.evaluate(() =>
+      (window as any).__compile.measureCanvas()
+    );
+    await load(page, canvasDoc(fixtures, "mobile"));
+    await page.addScriptTag({ content: BUNDLE });
+    const canvasMobile = await page.evaluate(measure);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mobileTree = await page.evaluate(() =>
+      (window as any).__compile.measureCanvas()
+    );
+    const { body, media } = await page.evaluate(
+      ([d, m]) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const c = (window as any).__compile;
+        return {
+          body: c.emit(d, m) as string,
+          media: c.collectMediaQuery(d, m) as string,
+        };
+      },
+      [desktopTree, mobileTree]
+    );
+    // Three phone classes: a 375 iPhone, a 360 Android, a 320 iPhone SE — each minus the
+    // chrome's 20px of gutters. If the mobile copy survives 300px it survives everything above.
+    for (const [phone, width] of [
+      [375, CHROME_MOBILE_WIDTH],
+      [360, 340],
+      [320, 300],
+    ] as const) {
+      await page.setViewportSize({ width: phone, height: 1400 });
+      await load(page, tablesDoc(body, media, width, FONTS));
+      const tables = await page.evaluate(measure);
+      const broken: string[] = [];
+      for (const [id, c] of Object.entries(canvasMobile)) {
+        const t = tables[id];
+        if (!t) continue;
+        // An image must shrink proportionally, never warp: with only a height attribute a
+        // squeezed logo kept its 40px height and collapsed to a sliver.
+        if (c.tag === "IMG" && c.w > 0 && c.h > 0) {
+          const ratio = c.h / c.w;
+          const got = t.w > 0 ? t.h / t.w : Infinity;
+          if (t.w === 0 || Math.abs(got - ratio) > ratio * 0.05) {
+            broken.push(`${id}: image ${c.w}x${c.h} -> ${t.w}x${t.h}`);
+          }
+          continue;
         }
-        continue;
+        // A button's Canvas node is a wrapper (not a leaf) while its emitted <a> is a leaf, so
+        // accept either side as the text carrier; a single Canvas line is height <= line-height.
+        const text = c.text || t.text;
+        if (!text) continue;
+        const lineHeight = parseFloat(c.lh);
+        const singleLine = !Number.isNaN(lineHeight) && c.h <= lineHeight + 4;
+        if (singleLine && t.h > c.h + 4) {
+          broken.push(`${id} "${text}": h ${c.h}->${t.h}`);
+        }
       }
-      // A button's Canvas node is a wrapper (not a leaf) while its emitted <a> is a leaf, so
-      // accept either side as the text carrier; a single Canvas line is height <= line-height.
-      const text = c.text || t.text;
-      if (!text) continue;
-      const lineHeight = parseFloat(c.lh);
-      const singleLine = !Number.isNaN(lineHeight) && c.h <= lineHeight + 4;
-      if (singleLine && t.h > c.h + 4) {
-        broken.push(`${id} "${text}": h ${c.h}->${t.h}`);
-      }
+      expect(
+        broken,
+        `broken when squeezed to ${width}px (a ${phone}px phone):\n${broken.join(
+          "\n"
+        )}`
+      ).toEqual([]);
     }
-    expect(
-      broken,
-      `broken when squeezed to ${width}px (a ${phone}px phone):\n${broken.join(
-        "\n"
-      )}`
-    ).toEqual([]);
-  }
-});
+  });
+}

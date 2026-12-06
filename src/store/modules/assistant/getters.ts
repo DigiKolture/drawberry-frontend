@@ -2,6 +2,7 @@ import { GetterTree } from "vuex";
 import { RootState } from "@/store/types";
 import {
   AssistantState,
+  RevertPreview,
   Turn,
   TurnProgress,
 } from "@/store/modules/assistant/types";
@@ -18,7 +19,32 @@ export const getters: GetterTree<AssistantState, RootState> = {
    * (and autosave paused) because the backend owns the design until it ends.
    */
   locked(state): boolean {
-    return state.locked || !!state.busyMessage;
+    return (
+      state.locked || !!state.busyMessage || !!state.preview || state.reverting
+    );
+  },
+  /** The Revert being previewed: the Canvas shows the design before that Turn. */
+  preview(state): RevertPreview | null {
+    return state.preview;
+  },
+  reverting(state): boolean {
+    return state.reverting;
+  },
+  /** Nothing is running, previewed or reverting: a message or a Revert can start. */
+  idle(state): boolean {
+    return (
+      !state.locked &&
+      !state.busyMessage &&
+      !state.runningTurn &&
+      !state.preview &&
+      !state.reverting
+    );
+  },
+  canRevert(_state, getters): boolean {
+    return getters.idle;
+  },
+  undoableTurnId(state): string | null {
+    return state.undoableTurnId;
   },
   /** My running Turn, which I can Stop (not a teammate's). */
   myRunningTurn(state): Turn | null {
@@ -41,7 +67,7 @@ export const getters: GetterTree<AssistantState, RootState> = {
     return state.error;
   },
   /** Whether a new message can be sent right now. */
-  canSend(state): boolean {
-    return !state.locked && !state.busyMessage && !state.runningTurn;
+  canSend(_state, getters): boolean {
+    return getters.idle;
   },
 };

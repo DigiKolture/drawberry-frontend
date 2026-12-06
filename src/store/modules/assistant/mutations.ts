@@ -2,6 +2,7 @@ import { MutationTree } from "vuex";
 import {
   AssistantState,
   Conversation,
+  RevertPreview,
   Turn,
   TurnChange,
   TurnProgress,
@@ -16,6 +17,8 @@ export const mutations: MutationTree<AssistantState> = {
     state.turns = conversation.turns;
     if (!state.locked) state.runningTurn = conversation.runningTurn;
     if (!conversation.runningTurn) state.busyMessage = "";
+    const latest = conversation.turns[conversation.turns.length - 1];
+    if (latest?.id !== state.undoableTurnId) state.undoableTurnId = null;
   },
   SET_RUNNING_TURN(state: AssistantState, turn: Turn | null) {
     state.runningTurn = turn;
@@ -46,5 +49,14 @@ export const mutations: MutationTree<AssistantState> = {
   },
   SET_ERROR(state: AssistantState, error: string) {
     state.error = error;
+  },
+  SET_PREVIEW(state: AssistantState, preview: RevertPreview | null) {
+    state.preview = preview;
+  },
+  SET_REVERTING(state: AssistantState, reverting: boolean) {
+    state.reverting = reverting;
+  },
+  SET_UNDOABLE_TURN(state: AssistantState, turnId: string | null) {
+    state.undoableTurnId = turnId;
   },
 };

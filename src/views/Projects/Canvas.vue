@@ -6,6 +6,7 @@
     </template>
     <template v-slot:workspace>
       <AssistantCanvasStatus />
+      <AssistantRevertBanner />
       <WorkspaceComponentItemsContainer />
     </template>
     <template v-slot:panel>
@@ -21,7 +22,14 @@
   </CanvasLayout>
 </template>
 <script>
-import { computed, defineComponent, onMounted, onUnmounted, ref } from "vue";
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from "vue";
 import store from "@/store";
 import CanvasLayout from "@/components/layout/CanvasLayout";
 import WorkspaceComponentItemsContainer from "@/components/canvas/workspace/component-items/WorkspaceComponentItemsContainer";
@@ -32,6 +40,7 @@ import ShareProjectPreviewModal from "@/components/canvas/modals/ShareProjectPre
 import UserInitialsDropdown from "@/components/header/dropdown/UserInitialsDropdown.vue";
 import BrandKitPanel from "@/components/brand-kit/BrandKitPanel.vue";
 import AssistantCanvasStatus from "@/components/assistant/AssistantCanvasStatus.vue";
+import AssistantRevertBanner from "@/components/assistant/AssistantRevertBanner.vue";
 import ScreenSizeConstraint from "@/components/canvas/modals/ScreenSizeConstraint.vue";
 import {
   CanvasBreakpoints,
@@ -47,6 +56,7 @@ export default defineComponent({
   name: "CanvasPage",
   components: {
     AssistantCanvasStatus,
+    AssistantRevertBanner,
     BrandKitPanel,
     EmailPreviewModal,
     ScreenSizeConstraint,
@@ -65,7 +75,7 @@ export default defineComponent({
     const route = useRoute();
     const projectId = route.params.id;
 
-    const { undo, redo } = history();
+    const { undo, redo, canUndo } = history();
 
     const saveStatus = computed(() => {
       return store.getters["canvas/saveStatus"];
@@ -147,6 +157,29 @@ export default defineComponent({
       () => store.getters["workspace/brandKitPanelOpen"]
     );
 
+    // Right after my Turn, Cmd+Z reverts it. Any edit since (one that can be undone, an
+    // unsaved change, or the Subject line) makes Cmd+Z an ordinary undo again.
+    watch(
+      () => [
+        canUndo.value,
+        saveStatus.value === CanvasSaveStatus.UPDATED,
+        project.value?.subjectLine,
+      ],
+      () => {
+        // A Revert preview swaps the design in and out: that isn't an edit.
+        if (assistantLocked.value) return;
+        if (store.getters["assistant/undoableTurnId"]) {
+          store.commit("assistant/SET_UNDOABLE_TURN", null);
+        }
+      },
+      { flush: "sync" }
+    );
+
+    const isTyping = (target) =>
+      !!target &&
+      (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+        target.isContentEditable);
+
     const handleKeyPress = (event) => {
       if (assistantLocked.value) return;
       if ((event.ctrlKey || event.metaKey) && event.key === "s") {
@@ -157,6 +190,14 @@ export default defineComponent({
         if (event.shiftKey) {
           // CMD/CTRL + SHIFT + Z for redo
           redo();
+        } else if (
+          !canUndo.value &&
+          store.getters["assistant/undoableTurnId"] &&
+          !isTyping(event.target)
+        ) {
+          // Nothing edited since my Turn: undo it whole, through the backend.
+          event.preventDefault();
+          store.dispatch("assistant/revertLatest");
         } else {
           // CMD/CTRL + Z for undo
           undo();

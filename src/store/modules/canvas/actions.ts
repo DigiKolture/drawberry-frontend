@@ -29,6 +29,14 @@ const { copyObject } = helpers();
 const { updateHistory } = history();
 const { scrollTo } = focus();
 
+/** Sections as the project reads back, rendered like any loaded Section. */
+const renderSections = (components: any[]) => {
+  const { updateComponentItemDom } = updateDom();
+  return formatProjectComponents(components).map((component) =>
+    updateComponentItemDom(component)
+  );
+};
+
 export const actions: ActionTree<CanvasState, RootState> = {
   getProjectComponentItems(
     { state, commit, getters, dispatch },
@@ -119,6 +127,11 @@ export const actions: ActionTree<CanvasState, RootState> = {
     // if (!hasProjectChanged()) {
     //   return;
     // }
+    // A Revert preview shows an old design that isn't the project's: never save it
+    // (Export, Preview and the like recompile-and-store through here).
+    if (store.getters["assistant/preview"]) {
+      throw new Error("Finish the Revert preview first: Cancel it, or Revert.");
+    }
     const currentRoute: any = router.currentRoute;
     const projectId = currentRoute._value.params.id;
 
@@ -291,11 +304,7 @@ export const actions: ActionTree<CanvasState, RootState> = {
     const currentRoute: any = router.currentRoute;
     const projectId = currentRoute._value.params.id;
     const res: any = await AxiosClient.get(`/projects/${projectId}`);
-    // Rendered like any loaded Section: the template arranged with its elements.
-    const { updateComponentItemDom } = updateDom();
-    const fresh = formatProjectComponents(res.data.data.project.components).map(
-      (component) => updateComponentItemDom(component)
-    );
+    const fresh = renderSections(res.data.data.project.components);
     const components = sectionIds
       ? state.workspaceComponents.map((component) =>
           sectionIds.includes(component.id)
@@ -308,6 +317,32 @@ export const actions: ActionTree<CanvasState, RootState> = {
       saveStatus: state.saveStatus,
     });
     commit("SET_HAS_WORKSPACE_COMPONENTS", components.length > 0);
+  },
+
+  /**
+   * Show a whole design on the Canvas: Sections as the project reads back, the project
+   * style and the Subject line. Revert uses it for its preview and once it has landed.
+   */
+  showDesign(
+    { state, commit },
+    {
+      components,
+      style,
+      subjectLine,
+      saveStatus = state.saveStatus,
+    }: {
+      components: any[];
+      style: ProjectStyle;
+      subjectLine: string;
+      saveStatus?: CanvasSaveStatus;
+    }
+  ): void {
+    const rendered = renderSections(components);
+    commit("SET_WORKSPACE_COMPONENTS", { components: rendered, saveStatus });
+    commit("SET_HAS_WORKSPACE_COMPONENTS", rendered.length > 0);
+    commit("SET_STYLE", { style: { ...style }, saveStatus });
+    commit("SET_GENERAL_STYLE", { ...style });
+    commit("projects/SET_SUBJECT_LINE", subjectLine ?? "", { root: true });
   },
 
   prepareCanvas({ commit }): void {

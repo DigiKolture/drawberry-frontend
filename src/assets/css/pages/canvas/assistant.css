@@ -3,6 +3,10 @@
     --canvas-sidebar-nav-content-width: 320px;
 }
 
+:root {
+    --assistant-amber: #e8a44c;
+}
+
 /* While a Turn runs, the Canvas and style panels are locked. Nothing on the Canvas takes
    the pointer, so a click lands on the workspace itself, which says why (the note
    below). The status pill stays clickable. `!important` beats the Canvas's own
@@ -18,7 +22,9 @@
 }
 
 .canvas__container.assistant__locked .canvas__workspace .assistant__pill,
-.canvas__container.assistant__locked .canvas__workspace .assistant__pill * {
+.canvas__container.assistant__locked .canvas__workspace .assistant__pill *,
+.canvas__container.assistant__locked .canvas__workspace .assistant__revert__banner,
+.canvas__container.assistant__locked .canvas__workspace .assistant__revert__banner * {
     pointer-events: auto !important;
 }
 
@@ -29,6 +35,11 @@
     height: 0;
     /* Above the sticky breakpoint bar (140), below the header (150). */
     z-index: 145;
+}
+
+/* The drawer floats over the Canvas unless docked: centre in what's left visible. */
+.canvas__container.assistant__open:not(.nav__content__docked) .assistant__status {
+    padding-left: var(--canvas-sidebar-nav-content-width);
 }
 
 .assistant__pill {
@@ -260,6 +271,128 @@
 
 .assistant__changes__toggle:hover {
     text-decoration: underline;
+}
+
+/* A reply's actions: "N changes ▸", then Revert (or where the reply stands). */
+.assistant__turn__actions {
+    @apply flex items-center flex-wrap;
+    column-gap: 12px;
+    margin-top: 6px;
+}
+
+.assistant__turn__actions .assistant__changes__toggle {
+    margin-top: 0;
+}
+
+.assistant__revert {
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-grey-20);
+    background: transparent;
+    cursor: pointer;
+}
+
+.assistant__revert:hover:not(:disabled) {
+    color: var(--color-grey-00);
+    text-decoration: underline;
+}
+
+.assistant__revert:focus-visible {
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__revert:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.assistant__previewing {
+    padding: 1px 8px;
+    border: 1px solid var(--assistant-amber);
+    border-radius: 999px;
+    font-size: 11px;
+    color: #f4c58f;
+}
+
+.assistant__reverted__label {
+    font-size: 12px;
+    color: var(--color-grey-20);
+}
+
+/* Replies a previewed Revert would drop fade out; reverted ones stay faded. */
+.assistant__turn.fading,
+.assistant__turn.reverted {
+    opacity: 0.38;
+}
+
+.assistant__turn.fading .assistant__bubble,
+.assistant__turn.fading .assistant__reply__text,
+.assistant__turn.reverted .assistant__bubble,
+.assistant__turn.reverted .assistant__reply__text {
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+}
+
+.assistant__turn.fading {
+    transition: opacity 0.2s ease-out;
+}
+
+/* The Revert preview's banner, at the top of the Canvas while it shows the old design. */
+.assistant__revert__banner {
+    @apply flex items-center self-start;
+    column-gap: 16px;
+    max-width: min(720px, calc(100% - 32px));
+    padding: 8px 8px 8px 14px;
+    border-radius: 8px;
+    border-bottom: 2px solid var(--assistant-amber);
+    font-size: 12px;
+    color: var(--color-grey-00);
+    background: #2d3039;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: default;
+}
+
+.assistant__revert__banner__buttons {
+    @apply flex flex-shrink-0;
+    column-gap: 6px;
+}
+
+.assistant__revert__banner__cancel,
+.assistant__revert__banner__confirm {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.assistant__revert__banner__cancel {
+    color: var(--color-grey-00);
+    background: var(--color-grey-40);
+}
+
+.assistant__revert__banner__confirm {
+    color: #fff;
+    background: #c4453d;
+}
+
+.assistant__revert__banner__cancel:focus-visible,
+.assistant__revert__banner__confirm:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__revert__banner__cancel:disabled,
+.assistant__revert__banner__confirm:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__turn.fading {
+        transition: none;
+    }
 }
 
 .assistant__changes {

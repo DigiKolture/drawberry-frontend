@@ -113,9 +113,11 @@ export default defineComponent({
     };
 
     // While the Assistant works, the Canvas takes no clicks (see assistant.css): a click
-    // lands here and says why, unless it's on the status pill.
+    // lands here and says why, unless it's on the status pill. A Revert preview is
+    // read-only too, and its banner already says why.
     const handleWorkspaceClick = (e: MouseEvent) => {
       if (!assistantLocked.value) return handleClickEmpty(e);
+      if (store.getters["assistant/preview"]) return;
       if ((e.target as Element).closest(".assistant__pill")) return;
       showLockNote(e);
     };

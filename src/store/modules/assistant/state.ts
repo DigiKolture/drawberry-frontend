@@ -9,4 +9,7 @@ export const initialState = (): AssistantState => ({
   stopping: false,
   busyMessage: "",
   error: "",
+  preview: null,
+  reverting: false,
+  undoableTurnId: null,
 });

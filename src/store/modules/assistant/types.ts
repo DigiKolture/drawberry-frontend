@@ -45,6 +45,25 @@ export interface Conversation {
   runningTurn: Turn | null;
 }
 
+/** What reverting a Turn would put back and drop (ADR-0007). */
+export interface RevertPreview {
+  turnId: string;
+  /** The design as it was before the Turn, shaped like the project reads back. */
+  design: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    components: any[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    style: any;
+    subjectLine: string;
+  };
+  drops: {
+    laterTurns: number;
+    laterTurnIds: string[];
+    /** Someone edited the design by hand since the Turn started. */
+    manualEdits: boolean;
+  };
+}
+
 /** Events a Turn streams: `turn` first, then text, progress and changes, then one `end`. */
 export type TurnEvent =
   | { event: "turn"; data: { turn: Turn } }
@@ -68,4 +87,10 @@ export interface AssistantState {
   /** "Alice is using the Assistant…" while someone else's Turn runs. */
   busyMessage: string;
   error: string;
+  /** Previewing the design before a Turn: the Canvas shows it, read-only. */
+  preview: RevertPreview | null;
+  /** The previewed Revert was confirmed and hasn't finished yet. */
+  reverting: boolean;
+  /** My Turn that just ended, with nothing edited since: Cmd+Z reverts it. */
+  undoableTurnId: string | null;
 }

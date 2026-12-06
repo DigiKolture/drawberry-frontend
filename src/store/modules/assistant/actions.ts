@@ -5,11 +5,15 @@ import AxiosClient from "@/services/api";
 import {
   AssistantState,
   Conversation,
+  RevertPreview,
   Turn,
   TurnEvent,
 } from "@/store/modules/assistant/types";
+import { CanvasSaveStatus } from "@/store/modules/canvas/types";
 import { streamTurn } from "@/composables/assistant/turn-stream";
 import { senderName } from "@/composables/assistant/sender";
+import { focus } from "@/composables/canvas/focus";
+import { subjectLineEditor } from "@/composables/project/subject-line";
 
 /** How often to check whether someone else's Turn has ended. */
 export const BUSY_POLL_MS = 3000;
@@ -27,6 +31,37 @@ interface MyTurn {
 }
 
 let myTurn: MyTurn | null = null;
+
+/** The Canvas as it was before a Revert preview replaced it, for Cancel to put back. */
+interface BeforePreview {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  components: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  style: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  generalStyle: any;
+  subjectLine: string;
+  saveStatus: CanvasSaveStatus;
+  hasWorkspaceComponent: boolean;
+}
+
+let beforePreview: BeforePreview | null = null;
+
+const REVERT_FAILED = "That reply couldn't be reverted. Try again.";
+
+const readRevertPreview = async (
+  projectId: string,
+  turnId: string
+): Promise<RevertPreview> =>
+  (
+    await AxiosClient.get(
+      `/projects/${projectId}/turns/${turnId}/revert-preview`
+    )
+  ).data.data;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const messageOf = (err: any, fallback: string): string =>
+  err?.response?.data?.message || fallback;
 
 /**
  * How a stopped Turn ended. Stop can answer before the backend saved what the Turn did
@@ -89,6 +124,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
 
   close({ commit }): void {
     stopBusyPoll();
+    beforePreview = null;
     commit("RESET", null);
   },
 
@@ -138,6 +174,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
     const projectId = state.projectId;
     if (!projectId || !getters.canSend || !message.trim()) return;
     commit("SET_ERROR", "");
+    commit("SET_UNDOABLE_TURN", null);
 
     try {
       await dispatch("canvas/updateProjectComponentsAndStyles", null, {
@@ -167,6 +204,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
     );
 
     const changedSections = new Set<string>();
+    let finished: Turn | null = null;
     let ended = false;
     let lost = false;
     try {
@@ -203,6 +241,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
               break;
             case "end":
               ended = true;
+              finished = event.data.turn;
               commit("FINISH_TURN", event.data.turn);
               break;
           }
@@ -229,6 +268,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
     if (turnNow.stopped && !ended) {
       // Stopped: the backend's answer is how the Turn ended.
       const turn = stoppedEnding(turnNow.stopped, state.runningTurn);
+      finished = turn;
       commit("FINISH_TURN", turn);
       turn.changes.forEach((change) => changedSections.add(change.sectionId));
     }
@@ -253,6 +293,10 @@ export const actions: ActionTree<AssistantState, RootState> = {
         await afterRender();
         await dispatch("canvas/recompileAndStore", null, { root: true });
       }
+      // Until anything else is edited, Cmd+Z takes the whole Turn back.
+      if (!lost && finished?.id && finished.changes.length > 0) {
+        commit("SET_UNDOABLE_TURN", finished.id);
+      }
     } catch {
       commit(
         "SET_ERROR",
@@ -263,6 +307,165 @@ export const actions: ActionTree<AssistantState, RootState> = {
       commit("SET_PROGRESS", null);
       commit("SET_STOPPING", false);
       commit("SET_LOCKED", false);
+    }
+  },
+
+  /**
+   * Preview reverting a Turn: the Canvas shows the design as it was before it, read-only,
+   * until Cancel or Revert. Pending edits are saved first, so what Revert would drop is
+   * told right.
+   */
+  async previewRevert(
+    { state, commit, dispatch, getters, rootState },
+    turnId: string
+  ): Promise<void> {
+    const projectId = state.projectId;
+    if (!projectId || !getters.canRevert) return;
+    commit("SET_ERROR", "");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const canvas = (rootState as any).canvas;
+
+    let preview: RevertPreview;
+    try {
+      await subjectLineEditor().flush();
+      if (canvas.saveStatus !== CanvasSaveStatus.SAVED) {
+        await dispatch("canvas/updateProjectComponentsAndStyles", null, {
+          root: true,
+        });
+      }
+      preview = await readRevertPreview(projectId, turnId);
+    } catch (err) {
+      commit("SET_ERROR", messageOf(err, REVERT_FAILED));
+      return;
+    }
+    if (projectId !== state.projectId || !getters.canRevert) return;
+    await dispatch("showPreview", preview);
+  },
+
+  /** Put the Canvas into the read-only preview of the design before a Turn. */
+  async showPreview(
+    { commit, dispatch, rootState, rootGetters },
+    preview: RevertPreview
+  ): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const canvas = (rootState as any).canvas;
+    const { removeFocus, removeCurrentFocus } = focus();
+    removeCurrentFocus();
+    removeFocus();
+    beforePreview = {
+      components: canvas.workspaceComponents,
+      style: canvas.style,
+      generalStyle: canvas.generalStyle,
+      subjectLine: rootGetters["projects/project"]?.subjectLine ?? "",
+      saveStatus: canvas.saveStatus,
+      hasWorkspaceComponent: canvas.hasWorkspaceComponent,
+    };
+    commit("SET_PREVIEW", preview);
+    await dispatch("canvas/showDesign", preview.design, { root: true });
+  },
+
+  /** Leave the preview: the Canvas is back exactly as it was, and nothing was sent. */
+  cancelRevert({ commit }): void {
+    const before = beforePreview;
+    beforePreview = null;
+    if (before) {
+      const { saveStatus } = before;
+      commit(
+        "canvas/SET_WORKSPACE_COMPONENTS",
+        { components: before.components, saveStatus },
+        { root: true }
+      );
+      commit(
+        "canvas/SET_HAS_WORKSPACE_COMPONENTS",
+        before.hasWorkspaceComponent,
+        { root: true }
+      );
+      commit(
+        "canvas/SET_STYLE",
+        { style: before.style, saveStatus },
+        { root: true }
+      );
+      commit("canvas/SET_GENERAL_STYLE", before.generalStyle, { root: true });
+      commit("projects/SET_SUBJECT_LINE", before.subjectLine, { root: true });
+    }
+    commit("SET_PREVIEW", null);
+  },
+
+  /** Revert the previewed Turn. If the backend refuses, the preview closes and says why. */
+  async confirmRevert({ state, commit, dispatch }): Promise<void> {
+    const preview = state.preview;
+    if (!preview || state.reverting) return;
+    commit("SET_REVERTING", true);
+    try {
+      await dispatch("landRevert", preview.turnId);
+    } catch (err) {
+      dispatch("cancelRevert");
+      commit("SET_ERROR", messageOf(err, REVERT_FAILED));
+    } finally {
+      commit("SET_REVERTING", false);
+    }
+  },
+
+  /**
+   * Cmd+Z right after my Turn: revert it in one step. If the backend says it would drop
+   * more than that Turn (a teammate's Turn or edits since), show the preview instead.
+   */
+  async revertLatest({ state, commit, dispatch, getters }): Promise<void> {
+    const projectId = state.projectId;
+    const turnId = state.undoableTurnId;
+    if (!projectId || !turnId || !getters.canRevert) return;
+    commit("SET_ERROR", "");
+    commit("SET_REVERTING", true);
+    try {
+      const preview = await readRevertPreview(projectId, turnId);
+      const { laterTurns, manualEdits } = preview.drops;
+      if (laterTurns > 0 || manualEdits) {
+        commit("SET_UNDOABLE_TURN", null);
+        commit("SET_REVERTING", false);
+        await dispatch("showPreview", preview);
+        return;
+      }
+      await dispatch("landRevert", turnId);
+    } catch (err) {
+      commit("SET_ERROR", messageOf(err, REVERT_FAILED));
+    } finally {
+      commit("SET_REVERTING", false);
+    }
+  },
+
+  /**
+   * Revert a Turn on the backend, then show the design as it now is and recompile it.
+   * Throws if the backend refuses, with nothing changed here.
+   */
+  async landRevert({ state, commit, dispatch }, turnId: string): Promise<void> {
+    const projectId = state.projectId;
+    await AxiosClient.post(`/projects/${projectId}/turns/${turnId}/revert`);
+    beforePreview = null;
+    commit("SET_PREVIEW", null);
+    commit("SET_UNDOABLE_TURN", null);
+    // The undo stack holds edits the Revert just dropped.
+    commit("history/RESET_HISTORY_STACK", {}, { root: true });
+    try {
+      const project = (await AxiosClient.get(`/projects/${projectId}`)).data
+        .data.project;
+      await dispatch(
+        "canvas/showDesign",
+        {
+          components: project.components,
+          style: project.style,
+          subjectLine: project.subjectLine,
+          saveStatus: CanvasSaveStatus.SAVED,
+        },
+        { root: true }
+      );
+      await dispatch("refresh").catch(() => undefined);
+      await afterRender();
+      await dispatch("canvas/recompileAndStore", null, { root: true });
+    } catch {
+      commit(
+        "SET_ERROR",
+        "Reverted, but the email couldn't be reloaded. Reopen the project to see it."
+      );
     }
   },
 

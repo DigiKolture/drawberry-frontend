@@ -1,7 +1,7 @@
 <template>
   <article
     class="assistant__turn"
-    :class="{ running }"
+    :class="{ running, fading, reverted }"
     :aria-busy="running ? 'true' : 'false'"
     data-test="assistant-turn"
   >
@@ -27,8 +27,12 @@
         {{ stoppedText }}
       </p>
 
-      <template v-if="turn.changes.length">
+      <div
+        v-if="turn.changes.length || !running"
+        class="assistant__turn__actions"
+      >
         <button
+          v-if="turn.changes.length"
           type="button"
           class="assistant__changes__toggle"
           :aria-expanded="showChanges ? 'true' : 'false'"
@@ -36,12 +40,29 @@
         >
           {{ changesLabel }} {{ showChanges ? "▾" : "▸" }}
         </button>
-        <ul v-if="showChanges" class="assistant__changes">
-          <li v-for="(change, index) in turn.changes" :key="index">
-            {{ change.description }}
-          </li>
-        </ul>
-      </template>
+        <template v-if="!running">
+          <span v-if="previewing" class="assistant__previewing">
+            Previewing <span aria-hidden="true">●</span>
+          </span>
+          <span v-else-if="reverted" class="assistant__reverted__label">
+            Reverted
+          </span>
+          <button
+            v-else-if="!fading"
+            type="button"
+            class="assistant__revert"
+            :disabled="!canRevert"
+            @click="revert"
+          >
+            Revert
+          </button>
+        </template>
+      </div>
+      <ul v-if="showChanges" class="assistant__changes">
+        <li v-for="(change, index) in turn.changes" :key="index">
+          {{ change.description }}
+        </li>
+      </ul>
     </div>
   </article>
 </template>
@@ -49,7 +70,7 @@
 <script lang="ts">
 import { computed, defineComponent, PropType, ref } from "vue";
 import store from "@/store";
-import { Turn } from "@/store/modules/assistant/types";
+import { RevertPreview, Turn } from "@/store/modules/assistant/types";
 import { senderInitials, senderName } from "@/composables/assistant/sender";
 
 export default defineComponent({
@@ -83,7 +104,33 @@ export default defineComponent({
         : `Stopped. The ${count} changes made before that are kept.`;
     });
 
-    return { showChanges, senderLabel, initials, changesLabel, stoppedText };
+    const preview = computed<RevertPreview | null>(
+      () => store.getters["assistant/preview"]
+    );
+    const previewing = computed(() => preview.value?.turnId === props.turn.id);
+    // A later reply the previewed Revert would drop.
+    const fading = computed(
+      () => !!preview.value?.drops.laterTurnIds.includes(props.turn.id)
+    );
+    const reverted = computed(() => props.turn.status === "reverted");
+    const canRevert = computed<boolean>(
+      () => store.getters["assistant/canRevert"]
+    );
+    const revert = () =>
+      store.dispatch("assistant/previewRevert", props.turn.id);
+
+    return {
+      showChanges,
+      senderLabel,
+      initials,
+      changesLabel,
+      stoppedText,
+      previewing,
+      fading,
+      reverted,
+      canRevert,
+      revert,
+    };
   },
 });
 </script>

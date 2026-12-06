@@ -2,12 +2,47 @@
 
 export type TurnStatus = "running" | "done" | "stopped" | "failed" | "reverted";
 
+/** What a change did: to an element, a Section, or the email as a whole. */
+export type TurnChangeKind =
+  | "text"
+  | "style"
+  | "attribute"
+  | "element-duplicate"
+  | "element-move"
+  | "section-insert"
+  | "section-write"
+  | "section-remove"
+  | "section-move"
+  | "section-duplicate"
+  | "project-style"
+  | "subject-line"
+  | "preview-text";
+
 /** One entry of a Turn's "N changes" list. */
 export interface TurnChange {
-  kind: "text" | "style";
+  kind: TurnChangeKind;
+  /** The Section it changed ("" for a change to the email as a whole). */
   sectionId: string;
+  /** The element it changed ("" for a Section- or project-level change). */
   elementId: string;
   description: string;
+}
+
+/** What one applied change streams: the change, and what the Canvas needs to show it. */
+export interface TurnChangeData {
+  change: TurnChange;
+  /** An element-level change: the element as it now is. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  element?: any;
+  /** Sections added or changed, as the project reads back. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  sections?: any[];
+  /** The Sections' ids in order, when that changed (a removed one is left out). */
+  order?: string[];
+  /** The project style, when it changed. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  style?: any;
+  subjectLine?: string;
 }
 
 export interface TurnSender {
@@ -69,7 +104,7 @@ export type TurnEvent =
   | { event: "turn"; data: { turn: Turn } }
   | { event: "text"; data: { delta: string } }
   | { event: "progress"; data: { progress: TurnProgress } }
-  | { event: "change"; data: { change: TurnChange; element: any } }
+  | { event: "change"; data: TurnChangeData }
   | { event: "end"; data: { turn: Turn } };
 
 export interface AssistantState {

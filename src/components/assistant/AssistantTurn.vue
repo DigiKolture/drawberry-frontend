@@ -56,6 +56,19 @@
           >
             Revert
           </button>
+          <template v-if="showFollowUps">
+            <button
+              v-for="followUp in turn.followUps"
+              :key="followUp"
+              type="button"
+              class="assistant__follow-up"
+              data-test="assistant-follow-up"
+              :disabled="!canSend"
+              @click="$emit('follow-up', followUp)"
+            >
+              {{ followUp }}
+            </button>
+          </template>
         </template>
       </div>
       <ul v-if="showChanges" class="assistant__changes">
@@ -78,7 +91,10 @@ export default defineComponent({
   props: {
     turn: { type: Object as PropType<Turn>, required: true },
     running: { type: Boolean, default: false },
+    /** The latest reply: its follow-ups show as one-click chips. */
+    latest: { type: Boolean, default: false },
   },
+  emits: ["follow-up"],
   setup(props) {
     const showChanges = ref(false);
     const me = computed(() => store.getters["auth/authUser"]);
@@ -119,6 +135,15 @@ export default defineComponent({
     const revert = () =>
       store.dispatch("assistant/previewRevert", props.turn.id);
 
+    const canSend = computed<boolean>(() => store.getters["assistant/canSend"]);
+    const showFollowUps = computed(
+      () =>
+        props.latest &&
+        props.turn.followUps.length > 0 &&
+        ["done", "stopped"].includes(props.turn.status) &&
+        !preview.value
+    );
+
     return {
       showChanges,
       senderLabel,
@@ -130,6 +155,8 @@ export default defineComponent({
       reverted,
       canRevert,
       revert,
+      canSend,
+      showFollowUps,
     };
   },
 });

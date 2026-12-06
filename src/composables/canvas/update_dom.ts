@@ -18,7 +18,7 @@ export function updateDom() {
 
   const attributesSettings: any = {
     td: ["valign", "align", "background", "height"],
-    img: ["src"],
+    img: ["src", "alt"],
     a: ["href"],
   };
 
@@ -67,7 +67,10 @@ export function updateDom() {
         // if (!elementJson.attributes[attribute]) {
         //   continue;
         // }
-        el.attr(attribute, elementJson.attributes[attribute].value);
+        // Templates carry attributes their json may not (an image's alt).
+        const value = elementJson.attributes[attribute]?.value;
+        if (value === undefined) continue;
+        el.attr(attribute, value);
       }
     }
 

@@ -17,7 +17,7 @@ UI: surface 2, option B.
   - "Using Brand kit [swatches] <Workspace> · change" (opens the Brand kit panel), or a nudge to set one up when it's empty
   - "or start from components" (opens Add component)
 - [x] On send the prompt moves into the Assistant drawer, which stays open, and the build streams in.
-- [x] The Assistant drawer opens automatically on empty projects.
+- [x] The Assistant drawer opens by itself on empty projects: on send from the Canvas prompt, and on opening one whose Conversation has started.
 - [x] The AI receives the Brand kit (logo, colours, fonts, Voice) as grounding when there is one, and builds a sensible neutral design when there isn't.
 - [x] A first build sets Subject line, Preview text and mobile values.
 - [x] A vague prompt gets one short clarifying question (the Turn ends with no changes), and the answer builds.
@@ -34,7 +34,7 @@ UI: surface 2, option B.
   - "Add images or a reference" is drawn disabled until ticket 12.
   - The prompt shows only once the Conversation has loaded, while it has no Turns and nothing is running.
   - On send, the Assistant drawer opens and the message is its first Turn. The typed text stays on the Canvas until the Turn has started, so a failed save loses nothing.
-- **Drawer auto-open (needs a decision):** the ticket says the drawer opens automatically on empty projects. The picked mockup (surface 2, option B) shows the drawer closed, and option A ("drawer opens by itself") was turned down. Built: a brand-new project opens on the Canvas prompt with the drawer closed. An empty project whose Conversation has started (its first prompt got a question back) opens on the Assistant drawer. Change `Canvas.vue` if the drawer should also open next to the Canvas prompt.
+- **Drawer auto-open (decided):** a brand-new project opens on the Canvas prompt with the drawer closed, as in the picked mockup (surface 2, option B), so there's one composer on screen. An empty project whose Conversation has started (its first prompt got a question back) opens on the Assistant drawer. Decision #20, user story 11 and the spec's Frontend section are reworded to match.
 - **Workspace name:** `GET /workspaces/:id/brand-kit` now also returns `workspace: { name }`, for the Brand kit line.
 - **Brand kit grounding** (`prompt.ts`): the system prompt gets the Workspace's kit part by part (logo, named colours, heading and body fonts with a fallback hint, Voice tone, do, don't and example), after the building blocks and before the design. With no kit, it's told to build a neutral design (white and light grey, near-black text, one accent, Helvetica/Arial, a text header). New build rules: a whole email from an empty design, Subject line under 60 characters, Preview text under 100, mobile values from the start, and progress before each Section.
 - **Clarifying question:** new tool `ask_clarifying_question`. The question becomes the reply text. The Turn ends after that model call, with status done and no changes, and follow-up chips can offer likely answers.

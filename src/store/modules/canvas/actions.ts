@@ -367,11 +367,10 @@ export const actions: ActionTree<CanvasState, RootState> = {
     { style, subjectLine }: { style?: ProjectStyle; subjectLine?: string }
   ): void {
     if (style) {
-      commit("SET_STYLE", {
-        style: { ...style },
-        saveStatus: state.saveStatus,
-      });
-      commit("SET_GENERAL_STYLE", { ...style });
+      // Over what's there: a part the stored style lacks keeps the Canvas's value.
+      const merged = { ...state.style, ...style };
+      commit("SET_STYLE", { style: merged, saveStatus: state.saveStatus });
+      commit("SET_GENERAL_STYLE", { ...merged });
     }
     if (subjectLine !== undefined) {
       commit("projects/SET_SUBJECT_LINE", subjectLine, { root: true });

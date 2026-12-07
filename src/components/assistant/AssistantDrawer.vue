@@ -2,7 +2,11 @@
   <section class="assistant" aria-label="Assistant">
     <div ref="messages" class="assistant__messages" aria-live="polite">
       <p v-if="!turns.length && !runningTurn" class="assistant__empty">
-        Ask for a change, like “Make the headline warmer, and bigger”.
+        {{
+          designEmpty
+            ? "Describe the email you want, and I'll build it on the Canvas."
+            : "Ask for a change, like “Make the headline warmer, and bigger”."
+        }}
       </p>
       <AssistantTurn
         v-for="(turn, index) in turns"
@@ -85,6 +89,9 @@ export default defineComponent({
       () => store.getters["assistant/busyMessage"]
     );
     const error = computed<string>(() => store.getters["assistant/error"]);
+    const designEmpty = computed<boolean>(
+      () => store.getters["canvas/designEmpty"]
+    );
 
     const scrollToEnd = async () => {
       await nextTick();
@@ -125,6 +132,7 @@ export default defineComponent({
       canSend,
       busyMessage,
       error,
+      designEmpty,
       send,
       sendFollowUp,
     };

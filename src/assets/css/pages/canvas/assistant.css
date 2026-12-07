@@ -514,3 +514,171 @@
     margin-top: 6px;
     color: var(--color-grey-20);
 }
+
+/* An empty project's first step: a big prompt centred on the Canvas, which moves into
+   the drawer on send. It sits on the Canvas's light background. */
+.assistant__start {
+    @apply flex flex-col items-center text-center;
+    width: 100%;
+    max-width: 560px;
+    padding: 72px 16px 64px;
+    color: var(--color-grey-60);
+    animation: assistant-start-in 200ms ease-out;
+}
+
+@keyframes assistant-start-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__start { animation: none; }
+}
+
+.assistant__start__title {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+    text-wrap: balance;
+}
+
+.assistant__start__sub {
+    font-size: 14px;
+    color: #5b6170;
+    margin-bottom: 18px;
+}
+
+.assistant__start__box {
+    @apply w-full text-left;
+    padding: 14px 14px 10px;
+    border: 1px solid #d5dbe4;
+    border-radius: 12px;
+    background: var(--color-grey-00);
+    box-shadow: 0 8px 30px rgba(30, 31, 38, 0.12);
+}
+
+.assistant__start__box:focus-within {
+    border-color: #9254de;
+}
+
+.assistant__start__input {
+    @apply w-full resize-none;
+    min-height: 56px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-grey-60);
+    background: transparent;
+    outline: none;
+}
+
+.assistant__start__input::placeholder {
+    color: var(--color-grey-20);
+}
+
+.assistant__start__input:disabled {
+    opacity: 0.6;
+}
+
+.assistant__start__bar {
+    @apply flex items-center justify-between;
+    margin-top: 6px;
+}
+
+.assistant__start__attach {
+    font-size: 12px;
+    color: #5b6170;
+}
+
+.assistant__start__attach:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.assistant__start__send {
+    @apply grid place-items-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 15px;
+    color: var(--color-grey-00);
+    background: #9254de;
+    cursor: pointer;
+}
+
+.assistant__start__send:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.assistant__start__send:focus-visible,
+.assistant__start__starter:focus-visible,
+.assistant__start__link:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+}
+
+.assistant__start__starters {
+    @apply flex flex-wrap justify-center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.assistant__start__starter {
+    padding: 6px 12px;
+    border: 1px solid #d5dbe4;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #2d3039;
+    background: var(--color-grey-00);
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.assistant__start__starter:hover {
+    border-color: #9254de;
+    background: #f7f2fd;
+}
+
+.assistant__start__brand {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5b6170;
+}
+
+.assistant__start__brand b {
+    color: var(--color-grey-60);
+}
+
+.assistant__start__swatches {
+    @apply inline-flex;
+    gap: 3px;
+    margin: 0 4px;
+    vertical-align: middle;
+}
+
+.assistant__start__swatches i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.assistant__start__link {
+    font-weight: 500;
+    color: var(--color-brand-blue);
+    cursor: pointer;
+}
+
+.assistant__start__link:hover {
+    text-decoration: underline;
+}
+
+.assistant__start__or {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: #5b6170;
+}

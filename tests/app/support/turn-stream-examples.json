@@ -1,5 +1,5 @@
 {
-  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
+  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
   "section": "Banner 2",
   "examples": {
     "simple-edit": {
@@ -1876,6 +1876,1215 @@
               "usage": {
                 "inputTokens": 8300,
                 "outputTokens": 485
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": "$now"
+            }
+          }
+        }
+      ]
+    },
+    "build": {
+      "message": "Welcome email for new coffee subscribers, warm and a bit playful",
+      "project": "empty",
+      "brandKit": {
+        "logo": "https://res.cloudinary.test/bean-and-brew/logo.png",
+        "colors": [
+          {
+            "name": "Primary",
+            "value": "#6B4226"
+          },
+          {
+            "name": "Text",
+            "value": "#2B211B"
+          },
+          {
+            "name": "Surface",
+            "value": "#F3E9DC"
+          }
+        ],
+        "fonts": {
+          "heading": "Fraunces",
+          "body": "DM Sans"
+        },
+        "voice": {
+          "tone": [
+            "warm",
+            "playful"
+          ],
+          "do": [
+            "Short sentences"
+          ],
+          "dont": [
+            "Exclamation overload"
+          ],
+          "example": "Small-batch, roasted Tuesday, at your door by Friday."
+        }
+      },
+      "ai": [
+        {
+          "text": [
+            "Building your welcome email."
+          ],
+          "toolCalls": [
+            {
+              "name": "report_progress",
+              "input": {
+                "label": "Writing the welcome",
+                "step": 1,
+                "steps": 3
+              }
+            },
+            {
+              "name": "write_section",
+              "input": {
+                "name": "Welcome",
+                "position": 0,
+                "root": {
+                  "kind": "box",
+                  "styles": {
+                    "background-color": "#F3E9DC",
+                    "padding": {
+                      "desktop": "40px",
+                      "mobile": "28px 20px"
+                    },
+                    "align-items": "center"
+                  },
+                  "children": [
+                    {
+                      "kind": "image",
+                      "name": "logo",
+                      "src": "https://res.cloudinary.test/bean-and-brew/logo.png",
+                      "alt": "Bean & Brew",
+                      "align": "center",
+                      "styles": {
+                        "width": {
+                          "desktop": "120px",
+                          "mobile": "96px"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "text",
+                      "name": "title",
+                      "text": "Welcome to the club",
+                      "styles": {
+                        "font-family": "Fraunces, Georgia, serif",
+                        "font-size": {
+                          "desktop": "40px",
+                          "mobile": "30px"
+                        },
+                        "line-height": {
+                          "desktop": "48px",
+                          "mobile": "38px"
+                        },
+                        "font-weight": "700",
+                        "color": "#6B4226",
+                        "text-align": "center",
+                        "margin-top": {
+                          "desktop": "24px",
+                          "mobile": "16px"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "text",
+                      "name": "body",
+                      "text": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
+                      "styles": {
+                        "font-family": "'DM Sans', Helvetica, Arial, sans-serif",
+                        "color": "#2B211B",
+                        "text-align": "center",
+                        "margin-top": "12px"
+                      }
+                    },
+                    {
+                      "kind": "button",
+                      "name": "cta",
+                      "text": "Pick your first roast",
+                      "href": "https://example.com/roasts",
+                      "align": "center",
+                      "styles": {
+                        "background-color": "#6B4226",
+                        "margin-top": {
+                          "desktop": "24px",
+                          "mobile": "20px"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "report_progress",
+              "input": {
+                "label": "Adding the footer",
+                "step": 2,
+                "steps": 3
+              }
+            },
+            {
+              "name": "insert_section",
+              "input": {
+                "component_item_id": "$componentItemId"
+              }
+            },
+            {
+              "name": "report_progress",
+              "input": {
+                "label": "Writing the subject line",
+                "step": 3,
+                "steps": 3
+              }
+            },
+            {
+              "name": "set_subject_line",
+              "input": {
+                "text": "Welcome to Bean & Brew ☕"
+              }
+            },
+            {
+              "name": "set_preview_text",
+              "input": {
+                "text": "Your first small-batch roast ships Tuesday."
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 3200,
+            "outputTokens": 900
+          }
+        },
+        {
+          "text": [
+            "Your welcome email is ready: a warm hello with a button to pick a roast, and a footer."
+          ],
+          "toolCalls": [
+            {
+              "name": "suggest_follow_ups",
+              "input": {
+                "suggestions": [
+                  "Add a bestsellers row",
+                  "Make it more playful"
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 3900,
+            "outputTokens": 60
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 4000,
+            "outputTokens": 5
+          }
+        }
+      ],
+      "events": [
+        {
+          "event": "turn",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "running",
+              "message": "Welcome email for new coffee subscribers, warm and a bit playful",
+              "reply": "",
+              "changes": [],
+              "followUps": [],
+              "error": "",
+              "usage": {
+                "inputTokens": 0,
+                "outputTokens": 0
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": null
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "Building your welcome email."
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Writing the welcome",
+              "step": 1,
+              "steps": 3,
+              "sectionId": null
+            }
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Writing the welcome",
+              "step": 1,
+              "steps": 3,
+              "sectionId": "$newSection1"
+            }
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "section-write",
+              "sectionId": "$newSection1",
+              "elementId": "",
+              "description": "Wrote Welcome"
+            },
+            "sections": [
+              {
+                "id": "$newSection1",
+                "project": "$projectId",
+                "componentItem": {
+                  "id": null,
+                  "name": "Welcome"
+                },
+                "json": [
+                  {
+                    "id": "$writtenPrefix_background",
+                    "wrapperId": null,
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "flex-direction": {
+                            "desktop": "column",
+                            "mobile": "column"
+                          },
+                          "align-items": {
+                            "desktop": "center",
+                            "mobile": "center"
+                          },
+                          "background-color": {
+                            "desktop": "#F3E9DC",
+                            "mobile": "#F3E9DC"
+                          },
+                          "padding": {
+                            "desktop": "40px",
+                            "mobile": "28px 20px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_logo",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.test/bean-and-brew/logo.png",
+                        "disabled": false
+                      },
+                      "alt": {
+                        "value": "Bean & Brew",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "120px",
+                            "mobile": "96px"
+                          },
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_title",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Welcome to the club",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "Fraunces, Georgia, serif",
+                            "mobile": "Fraunces, Georgia, serif"
+                          },
+                          "font-size": {
+                            "desktop": "40px",
+                            "mobile": "30px"
+                          },
+                          "line-height": {
+                            "desktop": "48px",
+                            "mobile": "38px"
+                          },
+                          "font-weight": {
+                            "desktop": "700",
+                            "mobile": "700"
+                          },
+                          "color": {
+                            "desktop": "#6B4226",
+                            "mobile": "#6B4226"
+                          },
+                          "text-align": {
+                            "desktop": "center",
+                            "mobile": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "24px",
+                            "mobile": "16px"
+                          },
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_body",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
+                            "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "16px",
+                            "mobile": "16px"
+                          },
+                          "line-height": {
+                            "desktop": "24px",
+                            "mobile": "24px"
+                          },
+                          "font-weight": {
+                            "desktop": "400",
+                            "mobile": "400"
+                          },
+                          "color": {
+                            "desktop": "#2B211B",
+                            "mobile": "#2B211B"
+                          },
+                          "text-align": {
+                            "desktop": "center",
+                            "mobile": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "12px",
+                            "mobile": "12px"
+                          },
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_ctaButton",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [
+                      "$writtenPrefix_ctaButtonLink"
+                    ],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          },
+                          "background-color": {
+                            "desktop": "#6B4226",
+                            "mobile": "#6B4226"
+                          },
+                          "border-radius": {
+                            "desktop": "6px",
+                            "mobile": "6px"
+                          },
+                          "padding": {
+                            "desktop": "12px 24px",
+                            "mobile": "12px 24px"
+                          },
+                          "margin-top": {
+                            "desktop": "24px",
+                            "mobile": "20px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_ctaButtonLink",
+                    "wrapperId": null,
+                    "blockId": "$writtenPrefix_ctaButton",
+                    "visibility": "show",
+                    "parent": "$writtenPrefix_ctaButton",
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Pick your first roast",
+                    "tag": {
+                      "name": "a"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "Helvetica, Arial, sans-serif",
+                            "mobile": "Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "16px",
+                            "mobile": "16px"
+                          },
+                          "line-height": {
+                            "desktop": "24px",
+                            "mobile": "24px"
+                          },
+                          "font-weight": {
+                            "desktop": "600",
+                            "mobile": "600"
+                          },
+                          "color": {
+                            "desktop": "#FFFFFF",
+                            "mobile": "#FFFFFF"
+                          }
+                        },
+                        "disabled": false
+                      },
+                      "href": {
+                        "value": "https://example.com/roasts",
+                        "disabled": false
+                      }
+                    }
+                  }
+                ],
+                "html": "<div component=\"Welcome\" id=\"$writtenPrefix\"><div id=\"$writtenPrefix_background\" class=\"editable\" style=\"width:100%;box-sizing:border-box;display:flex;\"><img id=\"$writtenPrefix_logo\" class=\"editable\" src=\"https://res.cloudinary.test/bean-and-brew/logo.png\" alt=\"Bean &amp; Brew\" style=\"display:block;max-width:100%;height:auto;border:0;outline:0;align-self:center;\"><div id=\"$writtenPrefix_title\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Welcome to the club</div><div id=\"$writtenPrefix_body\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.</div><div id=\"$writtenPrefix_ctaButton\" block=\"\" class=\"editable\" style=\"align-self:center;text-align:center;\"><a id=\"$writtenPrefix_ctaButtonLink\" parent=\"$writtenPrefix_ctaButton\" class=\"editable text\" href=\"https://example.com/roasts\" style=\"display:block;text-decoration:none;word-break:break-word;\">Pick your first roast</a></div></div></div>",
+                "defaultJson": [
+                  {
+                    "id": "$writtenPrefix_background",
+                    "wrapperId": null,
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "flex-direction": {
+                            "desktop": "column",
+                            "mobile": "column"
+                          },
+                          "align-items": {
+                            "desktop": "center",
+                            "mobile": "center"
+                          },
+                          "background-color": {
+                            "desktop": "#F3E9DC",
+                            "mobile": "#F3E9DC"
+                          },
+                          "padding": {
+                            "desktop": "40px",
+                            "mobile": "28px 20px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_logo",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.test/bean-and-brew/logo.png",
+                        "disabled": false
+                      },
+                      "alt": {
+                        "value": "Bean & Brew",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "120px",
+                            "mobile": "96px"
+                          },
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_title",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Welcome to the club",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "Fraunces, Georgia, serif",
+                            "mobile": "Fraunces, Georgia, serif"
+                          },
+                          "font-size": {
+                            "desktop": "40px",
+                            "mobile": "30px"
+                          },
+                          "line-height": {
+                            "desktop": "48px",
+                            "mobile": "38px"
+                          },
+                          "font-weight": {
+                            "desktop": "700",
+                            "mobile": "700"
+                          },
+                          "color": {
+                            "desktop": "#6B4226",
+                            "mobile": "#6B4226"
+                          },
+                          "text-align": {
+                            "desktop": "center",
+                            "mobile": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "24px",
+                            "mobile": "16px"
+                          },
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_body",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
+                            "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "16px",
+                            "mobile": "16px"
+                          },
+                          "line-height": {
+                            "desktop": "24px",
+                            "mobile": "24px"
+                          },
+                          "font-weight": {
+                            "desktop": "400",
+                            "mobile": "400"
+                          },
+                          "color": {
+                            "desktop": "#2B211B",
+                            "mobile": "#2B211B"
+                          },
+                          "text-align": {
+                            "desktop": "center",
+                            "mobile": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "12px",
+                            "mobile": "12px"
+                          },
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_ctaButton",
+                    "wrapperId": "$writtenPrefix_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [
+                      "$writtenPrefix_ctaButtonLink"
+                    ],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "flex": {
+                            "desktop": "0 0 auto",
+                            "mobile": "0 0 auto"
+                          },
+                          "background-color": {
+                            "desktop": "#6B4226",
+                            "mobile": "#6B4226"
+                          },
+                          "border-radius": {
+                            "desktop": "6px",
+                            "mobile": "6px"
+                          },
+                          "padding": {
+                            "desktop": "12px 24px",
+                            "mobile": "12px 24px"
+                          },
+                          "margin-top": {
+                            "desktop": "24px",
+                            "mobile": "20px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "$writtenPrefix_ctaButtonLink",
+                    "wrapperId": null,
+                    "blockId": "$writtenPrefix_ctaButton",
+                    "visibility": "show",
+                    "parent": "$writtenPrefix_ctaButton",
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Pick your first roast",
+                    "tag": {
+                      "name": "a"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "Helvetica, Arial, sans-serif",
+                            "mobile": "Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "16px",
+                            "mobile": "16px"
+                          },
+                          "line-height": {
+                            "desktop": "24px",
+                            "mobile": "24px"
+                          },
+                          "font-weight": {
+                            "desktop": "600",
+                            "mobile": "600"
+                          },
+                          "color": {
+                            "desktop": "#FFFFFF",
+                            "mobile": "#FFFFFF"
+                          }
+                        },
+                        "disabled": false
+                      },
+                      "href": {
+                        "value": "https://example.com/roasts",
+                        "disabled": false
+                      }
+                    }
+                  }
+                ],
+                "defaultHtml": "<div component=\"Welcome\" id=\"$writtenPrefix\"><div id=\"$writtenPrefix_background\" class=\"editable\" style=\"width:100%;box-sizing:border-box;display:flex;\"><img id=\"$writtenPrefix_logo\" class=\"editable\" src=\"https://res.cloudinary.test/bean-and-brew/logo.png\" alt=\"Bean &amp; Brew\" style=\"display:block;max-width:100%;height:auto;border:0;outline:0;align-self:center;\"><div id=\"$writtenPrefix_title\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Welcome to the club</div><div id=\"$writtenPrefix_body\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.</div><div id=\"$writtenPrefix_ctaButton\" block=\"\" class=\"editable\" style=\"align-self:center;text-align:center;\"><a id=\"$writtenPrefix_ctaButtonLink\" parent=\"$writtenPrefix_ctaButton\" class=\"editable text\" href=\"https://example.com/roasts\" style=\"display:block;text-decoration:none;word-break:break-word;\">Pick your first roast</a></div></div></div>",
+                "version": 1,
+                "componentItemHistory": null
+              }
+            ],
+            "order": [
+              "$newSection1"
+            ]
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Adding the footer",
+              "step": 2,
+              "steps": 3,
+              "sectionId": null
+            }
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Adding the footer",
+              "step": 2,
+              "steps": 3,
+              "sectionId": "$newSection2"
+            }
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "section-insert",
+              "sectionId": "$newSection2",
+              "elementId": "",
+              "description": "Added Footer 5"
+            },
+            "sections": [
+              {
+                "id": "$newSection2",
+                "project": "$projectId",
+                "componentItem": {
+                  "id": "$componentItemId",
+                  "name": "Footer 5"
+                },
+                "json": [
+                  {
+                    "id": "footer5_background",
+                    "wrapperId": null,
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "background-color": {
+                            "desktop": "#1D1E20",
+                            "mobile": "#1D1E20"
+                          },
+                          "padding": {
+                            "desktop": "24px 40px",
+                            "mobile": "20px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "footer5_text",
+                    "wrapperId": "footer5_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Bean &amp; Brew · Unsubscribe",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "color": {
+                            "desktop": "#FFFFFF",
+                            "mobile": "#FFFFFF"
+                          },
+                          "font-size": {
+                            "desktop": "12px",
+                            "mobile": "12px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  }
+                ],
+                "html": "<div component=\"Footer 5\" id=\"footer5\"><div id=\"footer5_background\" class=\"editable\" style=\"display:flex;flex-direction:column;align-items:center;padding:24px 40px;background-color:#1D1E20;width:100%;box-sizing:border-box;\"><div id=\"footer5_text\" block=\"\" class=\"editable text\" style=\"font-family:Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#FFFFFF;text-align:center;\">Bean &amp; Brew · Unsubscribe</div></div></div>",
+                "defaultJson": [
+                  {
+                    "id": "footer5_background",
+                    "wrapperId": null,
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "background-color": {
+                            "desktop": "#1D1E20",
+                            "mobile": "#1D1E20"
+                          },
+                          "padding": {
+                            "desktop": "24px 40px",
+                            "mobile": "20px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "footer5_text",
+                    "wrapperId": "footer5_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text"
+                    ],
+                    "textContent": "Bean &amp; Brew · Unsubscribe",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "color": {
+                            "desktop": "#FFFFFF",
+                            "mobile": "#FFFFFF"
+                          },
+                          "font-size": {
+                            "desktop": "12px",
+                            "mobile": "12px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  }
+                ],
+                "defaultHtml": "<div component=\"Footer 5\" id=\"footer5\"><div id=\"footer5_background\" class=\"editable\" style=\"display:flex;flex-direction:column;align-items:center;padding:24px 40px;background-color:#1D1E20;width:100%;box-sizing:border-box;\"><div id=\"footer5_text\" block=\"\" class=\"editable text\" style=\"font-family:Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#FFFFFF;text-align:center;\">Bean &amp; Brew · Unsubscribe</div></div></div>",
+                "version": 1,
+                "componentItemHistory": null
+              }
+            ],
+            "order": [
+              "$newSection1",
+              "$newSection2"
+            ]
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Writing the subject line",
+              "step": 3,
+              "steps": 3,
+              "sectionId": null
+            }
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "subject-line",
+              "sectionId": "",
+              "elementId": "",
+              "description": "Subject line: “Welcome to Bean & Brew ☕”"
+            },
+            "subjectLine": "Welcome to Bean & Brew ☕"
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "preview-text",
+              "sectionId": "",
+              "elementId": "",
+              "description": "Preview text: “Your first small-batch roast ships Tuesday.”"
+            },
+            "style": {
+              "layout": "collapsed",
+              "backgroundColor": "#FFFFFF",
+              "fontFamily": "'DM Sans', Helvetica, Arial, sans-serif",
+              "buttonColor": "",
+              "backgroundImage": "",
+              "previewText": "Your first small-batch roast ships Tuesday."
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "\n\nYour welcome email is ready: a warm hello with a button to pick a roast, and a footer."
+          }
+        },
+        {
+          "event": "end",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "done",
+              "message": "Welcome email for new coffee subscribers, warm and a bit playful",
+              "reply": "Building your welcome email.\n\nYour welcome email is ready: a warm hello with a button to pick a roast, and a footer.",
+              "changes": [
+                {
+                  "kind": "section-write",
+                  "sectionId": "$newSection1",
+                  "elementId": "",
+                  "description": "Wrote Welcome"
+                },
+                {
+                  "kind": "section-insert",
+                  "sectionId": "$newSection2",
+                  "elementId": "",
+                  "description": "Added Footer 5"
+                },
+                {
+                  "kind": "subject-line",
+                  "sectionId": "",
+                  "elementId": "",
+                  "description": "Subject line: “Welcome to Bean & Brew ☕”"
+                },
+                {
+                  "kind": "preview-text",
+                  "sectionId": "",
+                  "elementId": "",
+                  "description": "Preview text: “Your first small-batch roast ships Tuesday.”"
+                }
+              ],
+              "followUps": [
+                "Add a bestsellers row",
+                "Make it more playful"
+              ],
+              "error": "",
+              "usage": {
+                "inputTokens": 11100,
+                "outputTokens": 965
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": "$now"
+            }
+          }
+        }
+      ]
+    },
+    "clarifying-question": {
+      "message": "Make an email",
+      "project": "empty",
+      "ai": [
+        {
+          "toolCalls": [
+            {
+              "name": "ask_clarifying_question",
+              "input": {
+                "question": "Happy to! What's it for, and who's getting it?"
+              }
+            },
+            {
+              "name": "suggest_follow_ups",
+              "input": {
+                "suggestions": [
+                  "A welcome email for new subscribers",
+                  "A product launch"
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 1800,
+            "outputTokens": 40
+          }
+        }
+      ],
+      "events": [
+        {
+          "event": "turn",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "running",
+              "message": "Make an email",
+              "reply": "",
+              "changes": [],
+              "followUps": [],
+              "error": "",
+              "usage": {
+                "inputTokens": 0,
+                "outputTokens": 0
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": null
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "Happy to! What's it for, and who's getting it?"
+          }
+        },
+        {
+          "event": "end",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "done",
+              "message": "Make an email",
+              "reply": "Happy to! What's it for, and who's getting it?",
+              "changes": [],
+              "followUps": [
+                "A welcome email for new subscribers",
+                "A product launch"
+              ],
+              "error": "",
+              "usage": {
+                "inputTokens": 1800,
+                "outputTokens": 40
               },
               "sender": {
                 "id": "$userId",

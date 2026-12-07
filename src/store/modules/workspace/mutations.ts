@@ -6,6 +6,9 @@ import {
 } from "@/store/modules/workspace/types";
 
 export const mutations: MutationTree<WorkspaceState> = {
+  SET_WORKSPACE_NAME(state: WorkspaceState, name: string) {
+    state.workspaceName = name;
+  },
   SET_BRAND_KIT(state: WorkspaceState, brandKit: BrandKit | null) {
     state.brandKit = brandKit;
   },

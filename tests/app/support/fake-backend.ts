@@ -177,6 +177,7 @@ export class FakeBackend {
       .ok("GET", `/projects/${project.id}`, { project })
       .ok("GET", "/workspaces/:workspaceId/brand-kit", {
         brandKit: fakeBrandKit(),
+        workspace: { name: "Test Workspace" },
       })
       .ok("GET", "/workspaces/:workspaceId/saved-component-items", {
         savedComponentItems: [],

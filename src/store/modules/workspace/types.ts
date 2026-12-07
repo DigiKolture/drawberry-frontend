@@ -45,6 +45,8 @@ export interface SaveSection {
 }
 
 export interface WorkspaceState {
+  /** The Workspace's name, read with its Brand kit ("Using Brand kit… Bean & Brew"). */
+  workspaceName: string;
   brandKit: BrandKit | null;
   brandKitPanelOpen: boolean;
   savedComponentItems: SavedComponentItem[];
@@ -56,6 +58,22 @@ export const emptyBrandKit = (): BrandKit => ({
   fonts: { heading: "", body: "" },
   voice: { tone: [], do: [], dont: [], example: "" },
 });
+
+/** Whether a Brand kit has nothing set: no logo, colours, fonts or Voice. */
+export const isEmptyBrandKit = ({
+  logo,
+  colors,
+  fonts,
+  voice,
+}: BrandKit): boolean =>
+  !logo &&
+  colors.length === 0 &&
+  !fonts.heading &&
+  !fonts.body &&
+  voice.tone.length === 0 &&
+  voice.do.length === 0 &&
+  voice.dont.length === 0 &&
+  !voice.example;
 
 // Suggested names for new colours, in order; after these, "Colour 6", "Colour 7", …
 export const BRAND_COLOR_NAMES = [

@@ -128,6 +128,16 @@ export default defineComponent({
       //Set navigated from preview to false after navigation has been handled
       store.commit("canvas/SET_NAVIGATED_FROM_PREVIEW", false);
 
+      // An empty project whose Conversation has begun (its first prompt got a question
+      // back, say) opens on the Assistant drawer. One that hasn't opens on the
+      // Assistant's prompt on the Canvas, which moves into the drawer on send.
+      if (
+        store.getters["canvas/designEmpty"] &&
+        store.getters["assistant/started"]
+      ) {
+        store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "assistant");
+      }
+
       // Close all right panels and mark as mounted
       store.commit("modals/CLOSE_ALL_RIGHT_PANELS");
       store.commit("canvas/SET_LOAD_STATE", CanvasLoadingState.SUCCESS);

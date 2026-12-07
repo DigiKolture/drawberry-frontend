@@ -34,6 +34,10 @@ export const getters: GetterTree<CanvasState, RootState> = {
   workspaceComponents(state: CanvasState): object[] | null {
     return state.workspaceComponents;
   },
+  /** The email has no Sections yet. */
+  designEmpty(state: CanvasState): boolean {
+    return !state.workspaceComponents?.length;
+  },
   saveStatus(state: CanvasState): string {
     return state.saveStatus;
   },

@@ -109,6 +109,8 @@ export type TurnEvent =
 
 export interface AssistantState {
   projectId: string | null;
+  /** The Conversation has been read since the project opened. */
+  loaded: boolean;
   /** Finished Turns, oldest first. */
   turns: Turn[];
   /** The Turn running now, mine or a teammate's, as far as it has got. */

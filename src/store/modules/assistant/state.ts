@@ -2,6 +2,7 @@ import { AssistantState } from "@/store/modules/assistant/types";
 
 export const initialState = (): AssistantState => ({
   projectId: null,
+  loaded: false,
   turns: [],
   runningTurn: null,
   locked: false,

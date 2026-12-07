@@ -14,6 +14,14 @@ export const getters: GetterTree<AssistantState, RootState> = {
   runningTurn(state): Turn | null {
     return state.runningTurn;
   },
+  /** The Conversation has been read since the project opened. */
+  loaded(state): boolean {
+    return state.loaded;
+  },
+  /** The Conversation has begun: a Turn has run, or is running. */
+  started(state): boolean {
+    return state.turns.length > 0 || !!state.runningTurn;
+  },
   /**
    * A Turn is running, mine or a teammate's: the Canvas and style panels are locked
    * (and autosave paused) because the backend owns the design until it ends.

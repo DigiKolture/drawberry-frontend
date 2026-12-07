@@ -12,6 +12,9 @@ export const getters: GetterTree<WorkspaceState, RootState> = {
     const company = rootGetters["auth/authUser"]?.company;
     return (company?._id ?? company?.id ?? company) || null;
   },
+  workspaceName(state: WorkspaceState): string {
+    return state.workspaceName;
+  },
   brandKit(state: WorkspaceState): BrandKit | null {
     return state.brandKit;
   },

@@ -14,6 +14,7 @@ export const mutations: MutationTree<AssistantState> = {
     Object.assign(state, initialState(), { projectId });
   },
   SET_CONVERSATION(state: AssistantState, conversation: Conversation) {
+    state.loaded = true;
     state.turns = conversation.turns;
     if (!state.locked) state.runningTurn = conversation.runningTurn;
     if (!conversation.runningTurn) state.busyMessage = "";

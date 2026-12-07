@@ -38,6 +38,7 @@ export const actions: ActionTree<WorkspaceState, RootState> = {
       .then((res: any) => {
         const brandKit: BrandKit = res.data.data.brandKit;
         commit("SET_BRAND_KIT", brandKit);
+        commit("SET_WORKSPACE_NAME", res.data.data.workspace?.name ?? "");
         return brandKit;
       })
       .catch((err: any) => Promise.reject(toError(err)));

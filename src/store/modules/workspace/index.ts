@@ -6,6 +6,7 @@ import { actions } from "@/store/modules/workspace/actions";
 import { WorkspaceState } from "@/store/modules/workspace/types";
 
 const state: WorkspaceState = {
+  workspaceName: "",
   brandKit: null,
   brandKitPanelOpen: false,
   savedComponentItems: [],

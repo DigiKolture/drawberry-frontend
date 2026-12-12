@@ -1,5 +1,5 @@
 {
-  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example may carry a \"scope\" and a \"quickAction\", sent with the message (a Quick action has no message). An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
+  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example may carry a \"scope\" and a \"quickAction\", sent with the message (a Quick action has no message). An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Brand kit proposals a Turn makes are $proposal1, $proposal2… in order; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
   "section": "Banner 2",
   "examples": {
     "simple-edit": {
@@ -86,6 +86,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -363,6 +364,7 @@
                 "Do the same for the button",
                 "Make the subtitle match"
               ],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 4300,
@@ -420,6 +422,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -539,6 +542,7 @@
                 }
               ],
               "followUps": [],
+              "proposals": [],
               "error": "The Assistant hit a problem and stopped. The 1 change it made before that is kept.",
               "usage": {
                 "inputTokens": 1100,
@@ -618,6 +622,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -747,6 +752,7 @@
                 }
               ],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -930,6 +936,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -1896,6 +1903,7 @@
                 "Add product photos to the bestsellers",
                 "Write the preview text"
               ],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 8300,
@@ -2126,6 +2134,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -3021,6 +3030,7 @@
                 "Add a bestsellers row",
                 "Make it more playful"
               ],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 11100,
@@ -3080,6 +3090,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -3117,6 +3128,7 @@
                 "A welcome email for new subscribers",
                 "A product launch"
               ],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 1800,
@@ -3219,6 +3231,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -3422,6 +3435,7 @@
               "followUps": [
                 "Make every button the same brown"
               ],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 4350,
@@ -3498,6 +3512,7 @@
               "reply": "",
               "changes": [],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 0,
@@ -3625,10 +3640,143 @@
                 }
               ],
               "followUps": [],
+              "proposals": [],
               "error": "",
               "usage": {
                 "inputTokens": 2300,
                 "outputTokens": 68
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": "$now"
+            }
+          }
+        }
+      ]
+    },
+    "brand-kit-proposal": {
+      "message": "Make this rust colour our accent going forward",
+      "brandKit": {
+        "colors": [
+          {
+            "name": "Primary",
+            "value": "#6B4226"
+          },
+          {
+            "name": "Accent",
+            "value": "#5C9919"
+          }
+        ]
+      },
+      "ai": [
+        {
+          "text": [
+            "That changes the Brand kit for every project in your Workspace, not just this email."
+          ],
+          "toolCalls": [
+            {
+              "name": "propose_brand_kit_change",
+              "input": {
+                "part": "color",
+                "name": "Accent",
+                "value": "#A8552F"
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 1100,
+            "outputTokens": 80
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 1200,
+            "outputTokens": 5
+          }
+        }
+      ],
+      "events": [
+        {
+          "event": "turn",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "running",
+              "message": "Make this rust colour our accent going forward",
+              "scope": null,
+              "quickAction": null,
+              "attachments": [],
+              "reply": "",
+              "changes": [],
+              "followUps": [],
+              "proposals": [],
+              "error": "",
+              "usage": {
+                "inputTokens": 0,
+                "outputTokens": 0
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": null
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "That changes the Brand kit for every project in your Workspace, not just this email."
+          }
+        },
+        {
+          "event": "proposal",
+          "data": {
+            "proposal": {
+              "id": "$proposal1",
+              "part": "color",
+              "name": "Accent",
+              "before": "#5C9919",
+              "after": "#A8552F",
+              "thisEmail": true,
+              "status": "pending"
+            }
+          }
+        },
+        {
+          "event": "end",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "done",
+              "message": "Make this rust colour our accent going forward",
+              "scope": null,
+              "quickAction": null,
+              "attachments": [],
+              "reply": "That changes the Brand kit for every project in your Workspace, not just this email.",
+              "changes": [],
+              "followUps": [],
+              "proposals": [
+                {
+                  "id": "$proposal1",
+                  "part": "color",
+                  "name": "Accent",
+                  "before": "#5C9919",
+                  "after": "#A8552F",
+                  "thisEmail": true,
+                  "status": "pending"
+                }
+              ],
+              "error": "",
+              "usage": {
+                "inputTokens": 2300,
+                "outputTokens": 85
               },
               "sender": {
                 "id": "$userId",

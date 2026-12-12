@@ -23,14 +23,22 @@
         :limit="SUBJECT_LINE_LIMIT"
         :maxlength="SUBJECT_LINE_MAX"
         placeholder="Add a subject line..."
-      />
+      >
+        <template #action>
+          <AssistantSuggest field="subjectLine" @pick="subjectLine = $event" />
+        </template>
+      </CountedTextField>
       <CountedTextField
         label="Preview text"
         v-model="previewText"
         :limit="PREVIEW_TEXT_LIMIT"
         multiline
         placeholder="Add email preview text..."
-      />
+      >
+        <template #action>
+          <AssistantSuggest field="previewText" @pick="previewText = $event" />
+        </template>
+      </CountedTextField>
     </div>
     <div class="export__confirm__footer">
       <BaseButton
@@ -50,6 +58,7 @@ import store from "@/store";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
 import BaseButton from "@/components/layout/BaseButton.vue";
 import CountedTextField from "@/components/canvas/fields/CountedTextField.vue";
+import AssistantSuggest from "@/components/assistant/AssistantSuggest.vue";
 import { generalStyleUpdater } from "@/composables/canvas/modifiers/general-style-updater";
 import {
   PREVIEW_TEXT_LIMIT,
@@ -64,7 +73,7 @@ import { helpers } from "@/composables/helpers";
 // export goes out, so the export carries them.
 export default defineComponent({
   name: "ExportConfirm",
-  components: { BaseButton, BaseIcon, CountedTextField },
+  components: { AssistantSuggest, BaseButton, BaseIcon, CountedTextField },
   props: {
     connector: { type: String, required: true },
   },

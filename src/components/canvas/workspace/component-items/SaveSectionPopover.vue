@@ -17,7 +17,12 @@
       type="text"
       maxlength="80"
       autocomplete="off"
+      :aria-describedby="naming ? `${uid}-naming` : undefined"
+      @input="edited = true"
     />
+    <p v-if="naming" :id="`${uid}-naming`" class="save-section__naming">
+      <span aria-hidden="true">✦</span> Suggesting a name…
+    </p>
     <label :for="`${uid}-category`">Category</label>
     <select :id="`${uid}-category`" v-model="category">
       <option v-for="option in categories" :key="option.id" :value="option.id">
@@ -36,10 +41,11 @@
   </form>
 </template>
 <script lang="ts">
-import { computed, defineComponent, onMounted, ref } from "vue";
+import { computed, defineComponent, nextTick, onMounted, ref } from "vue";
 import store from "@/store";
 import { canvas } from "@/composables/canvas/canvas";
 import { sectionCategory } from "@/composables/workspace/saved-component-items";
+import { suggest } from "@/composables/assistant/suggest";
 
 // "★ Save" from the Section toolbar: name the Section and pick a Category, then save it
 // to the Workspace as a Saved component item.
@@ -61,8 +67,11 @@ export default defineComponent({
       () => store.getters["components/components"] || []
     );
 
-    // Prefilled with the Section's own label until the Assistant suggests names.
+    // Prefilled with the Section's own label, then the Assistant's suggested name, unless
+    // the user has typed by then. If the suggestion fails, the label stays.
     const name = ref<string>(props.section.componentItemName || "");
+    const edited = ref(false);
+    const naming = ref(true);
     const category = ref<string>(
       sectionCategory(
         props.section.componentItem,
@@ -78,7 +87,23 @@ export default defineComponent({
       () => !saving.value && !!name.value.trim() && !!category.value
     );
 
-    onMounted(() => nameInput.value?.select());
+    onMounted(async () => {
+      nameInput.value?.select();
+      try {
+        const [suggested] = await suggest("sectionName", props.section.id);
+        if (suggested && !edited.value) {
+          name.value = suggested;
+          // Still untouched: keep it selected, so typing replaces it.
+          await nextTick();
+          if (document.activeElement === nameInput.value)
+            nameInput.value?.select();
+        }
+      } catch {
+        // No suggestion: the Section's label stays.
+      } finally {
+        naming.value = false;
+      }
+    });
 
     const close = () => emit("close");
 
@@ -115,6 +140,8 @@ export default defineComponent({
       uid,
       categories,
       name,
+      edited,
+      naming,
       category,
       saving,
       error,

@@ -1,6 +1,10 @@
 <template>
   <div class="counted__field">
-    <label :for="id" class="counted__field__label">{{ label }}</label>
+    <div class="counted__field__head">
+      <label :for="id" class="counted__field__label">{{ label }}</label>
+      <!-- Beside the label: "✦ Suggest", say. -->
+      <slot name="action" />
+    </div>
     <textarea
       v-if="multiline"
       :id="id"

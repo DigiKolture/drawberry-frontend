@@ -92,6 +92,29 @@ export interface Attachment {
   role: AttachmentRole;
 }
 
+/**
+ * A Brand kit change the Assistant proposed (CONTEXT.md: Brand kit). Nothing changes until
+ * someone picks "Update Brand kit" (the kit, and this email where it used the old value)
+ * or "Just this email" (this design only).
+ */
+export interface BrandKitProposal {
+  id: string;
+  part: "color" | "font" | "logo" | "tone";
+  /** The kit colour it changes or adds (colour only). */
+  name?: string;
+  /** Which kit font (font only). */
+  role?: "heading" | "body";
+  /** The kit's value when proposed: "" (or []) when it had none. */
+  before: string | string[];
+  after: string | string[];
+  /** "Just this email" can apply it. */
+  thisEmail: boolean;
+  status: "pending" | "brand-kit" | "this-email";
+}
+
+/** Where a confirmed proposal goes. */
+export type ProposalTarget = "brand-kit" | "this-email";
+
 /** What sending a message takes: the message (or a Quick action), a Scope and images. */
 export interface SendRequest {
   message?: string;
@@ -110,6 +133,7 @@ export interface Turn {
   reply: string;
   changes: TurnChange[];
   followUps: string[];
+  proposals: BrandKitProposal[];
   error: string;
   usage: { inputTokens: number; outputTokens: number };
   sender: TurnSender | null;
@@ -157,6 +181,7 @@ export type TurnEvent =
   | { event: "text"; data: { delta: string } }
   | { event: "progress"; data: { progress: TurnProgress } }
   | { event: "change"; data: TurnChangeData }
+  | { event: "proposal"; data: { proposal: BrandKitProposal } }
   | { event: "end"; data: { turn: Turn } };
 
 export interface AssistantState {

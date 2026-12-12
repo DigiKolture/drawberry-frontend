@@ -75,6 +75,24 @@ export const actions: ActionTree<WorkspaceState, RootState> = {
       });
   },
 
+  /**
+   * "✦ Fill this in with the Assistant": one part of the kit (colours, fonts or Voice)
+   * read from the user's own words. Saves nothing; the user confirms it first.
+   */
+  draftBrandKit(
+    { getters },
+    { part, answer }: { part: "colors" | "fonts" | "voice"; answer: string }
+  ): Promise<BrandKitUpdate> {
+    const workspaceId = getters.workspaceId;
+    if (!workspaceId) return Promise.reject(new Error("No Workspace"));
+    return AxiosClient.post(`${brandKitUrl(workspaceId)}/draft`, {
+      part,
+      answer,
+    })
+      .then((res: any) => res.data.data.draft as BrandKitUpdate)
+      .catch((err: any) => Promise.reject(toError(err)));
+  },
+
   /** Add a colour under the next free name, unless the kit already has it. */
   addBrandColor({ getters, dispatch }, value: string): Promise<unknown> {
     const colors = (getters.brandKit || emptyBrandKit()).colors;

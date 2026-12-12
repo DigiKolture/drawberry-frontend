@@ -1,25 +1,54 @@
 <template>
   <article
     class="assistant__turn"
-    :class="{ running, fading, reverted }"
+    :class="{ running, fading, reverted, compact: !!turn.quickAction }"
     :aria-busy="running ? 'true' : 'false'"
     data-test="assistant-turn"
   >
-    <div class="assistant__message">
+    <!-- A Quick action: one line, "You · ✦ Shorten ◎ Body text", then its actions. -->
+    <div v-if="turn.quickAction" class="assistant__compact">
       <div class="assistant__who">
         <span class="assistant__avatar" aria-hidden="true">{{ initials }}</span>
         <span data-test="assistant-sender">{{ senderLabel }}</span>
+        <span aria-hidden="true">·</span>
+        <span class="assistant__compact__action">
+          <span aria-hidden="true">✦</span> {{ quickActionText }}
+        </span>
+        <span
+          v-if="turn.scope"
+          class="assistant__scope small"
+          data-test="assistant-turn-scope"
+          >{{ turn.scope.label }}</span
+        >
+        <span v-if="running" class="assistant__reply__working">Working…</span>
+      </div>
+    </div>
+
+    <div v-else class="assistant__message">
+      <div class="assistant__who">
+        <span class="assistant__avatar" aria-hidden="true">{{ initials }}</span>
+        <span data-test="assistant-sender">{{ senderLabel }}</span>
+        <span
+          v-if="turn.scope"
+          class="assistant__scope small"
+          data-test="assistant-turn-scope"
+          >{{ turn.scope.label }}</span
+        >
       </div>
       <p class="assistant__bubble">{{ turn.message }}</p>
     </div>
 
-    <div class="assistant__reply">
-      <div class="assistant__who">
-        <span class="assistant__avatar ai" aria-hidden="true">✦</span>
-        <span>Assistant</span>
-      </div>
-      <p v-if="turn.reply" class="assistant__reply__text">{{ turn.reply }}</p>
-      <p v-else-if="running" class="assistant__reply__working">Working…</p>
+    <div class="assistant__reply" :class="{ compact: !!turn.quickAction }">
+      <template v-if="!turn.quickAction">
+        <div class="assistant__who">
+          <span class="assistant__avatar ai" aria-hidden="true">✦</span>
+          <span>Assistant</span>
+        </div>
+        <p v-if="turn.reply" class="assistant__reply__text">
+          {{ turn.reply }}
+        </p>
+        <p v-else-if="running" class="assistant__reply__working">Working…</p>
+      </template>
       <p v-if="turn.status === 'failed'" class="assistant__reply__failed">
         {{ turn.error }}
       </p>
@@ -85,6 +114,7 @@ import { computed, defineComponent, PropType, ref } from "vue";
 import store from "@/store";
 import { RevertPreview, Turn } from "@/store/modules/assistant/types";
 import { senderInitials, senderName } from "@/composables/assistant/sender";
+import { quickActionLabel } from "@/composables/assistant/scope";
 
 export default defineComponent({
   name: "AssistantTurn",
@@ -106,6 +136,10 @@ export default defineComponent({
     });
 
     const initials = computed(() => senderInitials(props.turn.sender));
+
+    const quickActionText = computed(() =>
+      props.turn.quickAction ? quickActionLabel(props.turn.quickAction) : ""
+    );
 
     const changesLabel = computed(() => {
       const count = props.turn.changes.length;
@@ -148,6 +182,7 @@ export default defineComponent({
       showChanges,
       senderLabel,
       initials,
+      quickActionText,
       changesLabel,
       stoppedText,
       previewing,

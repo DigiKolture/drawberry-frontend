@@ -5,7 +5,10 @@ import AxiosClient from "@/services/api";
 import {
   AssistantState,
   Conversation,
+  QuickAction,
   RevertPreview,
+  Scope,
+  SendRequest,
   Turn,
   TurnChangeKind,
   TurnEvent,
@@ -15,6 +18,7 @@ import { streamTurn } from "@/composables/assistant/turn-stream";
 import { senderName } from "@/composables/assistant/sender";
 import { focus } from "@/composables/canvas/focus";
 import { subjectLineEditor } from "@/composables/project/subject-line";
+import { quickActionLabel, scopeRequest } from "@/composables/assistant/scope";
 
 /**
  * Changes after which the whole design reloads, not just the Sections they name: Sections
@@ -112,10 +116,18 @@ const readConversation = async (projectId: string): Promise<Conversation> =>
     .conversation;
 
 /** What the Turn about to run looks like until the backend confirms it. */
-const pendingTurn = (message: string, me: any): Turn => ({
+const pendingTurn = (
+  message: string,
+  scope: Scope | null,
+  quickAction: QuickAction | null,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  me: any
+): Turn => ({
   id: "",
   status: "running",
   message,
+  scope,
+  quickAction,
   reply: "",
   changes: [],
   followUps: [],
@@ -180,13 +192,31 @@ export const actions: ActionTree<AssistantState, RootState> = {
   /**
    * Send a message: save pending edits, lock the Canvas, run the Turn with its changes
    * landing live, then reload the changed Sections and recompile before unlocking.
+   * A plain string is sent without a Scope (a follow-up chip, the empty-project prompt);
+   * a Quick action sends no message, as the backend writes it.
    */
   async send(
     { state, commit, dispatch, getters, rootGetters },
-    message: string
+    request: string | SendRequest
   ): Promise<void> {
+    const {
+      message = "",
+      scope = null,
+      quickAction,
+    }: SendRequest = typeof request === "string"
+      ? { message: request }
+      : request;
     const projectId = state.projectId;
-    if (!projectId || !getters.canSend || !message.trim()) return;
+    if (!projectId || !getters.canSend) return;
+    if (!quickAction && !message.trim()) return;
+    const body: Record<string, unknown> = quickAction
+      ? {
+          quickAction: quickAction.option
+            ? quickAction
+            : { kind: quickAction.kind },
+        }
+      : { message };
+    if (scope) body.scope = scopeRequest(scope);
     commit("SET_ERROR", "");
     commit("SET_UNDOABLE_TURN", null);
 
@@ -214,7 +244,12 @@ export const actions: ActionTree<AssistantState, RootState> = {
     commit("history/RESET_HISTORY_STACK", {}, { root: true });
     commit(
       "SET_RUNNING_TURN",
-      pendingTurn(message, rootGetters["auth/authUser"])
+      pendingTurn(
+        quickAction ? quickActionLabel(quickAction) : message,
+        scope,
+        quickAction ?? null,
+        rootGetters["auth/authUser"]
+      )
     );
 
     const changedSections = new Set<string>();
@@ -226,7 +261,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
     try {
       const result = await streamTurn(
         projectId,
-        message,
+        body,
         (event: TurnEvent) => {
           switch (event.event) {
             case "turn":
@@ -332,6 +367,19 @@ export const actions: ActionTree<AssistantState, RootState> = {
         await afterRender();
         await dispatch("canvas/recompileAndStore", null, { root: true });
       }
+      // A gap Turn's new Sections sit in the gap now: it moves below the last of
+      // them, so "add another" goes after what was just added.
+      if (scope?.type === "gap" && state.gap && finished) {
+        const added = new Set(
+          (finished as Turn).changes
+            .filter((c) => /^section-(insert|write|duplicate)$/.test(c.kind))
+            .map((c) => c.sectionId)
+        );
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const sections: any[] = rootGetters["canvas/workspaceComponents"];
+        const last = [...sections].reverse().find((s) => added.has(s.id));
+        if (last) commit("SET_GAP", { after: last.id });
+      }
       // Until anything else is edited, Cmd+Z takes the whole Turn back.
       if (!lost && finished?.id && finished.changes.length > 0) {
         commit("SET_UNDOABLE_TURN", finished.id);
@@ -347,6 +395,36 @@ export const actions: ActionTree<AssistantState, RootState> = {
       commit("SET_STOPPING", false);
       commit("SET_LOCKED", false);
     }
+  },
+
+  /** "✦ Insert here": the gap below `after` (null: the top) becomes the Scope. */
+  chooseGap({ commit }, after: string | null): void {
+    const { removeFocus, removeCurrentFocus } = focus();
+    removeCurrentFocus();
+    removeFocus();
+    commit("SET_GAP", { after });
+    commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "assistant", { root: true });
+  },
+
+  /** The chip's ✕: nothing selected, so the next Turn can change the whole design. */
+  clearScope({ commit }): void {
+    const { removeFocus, removeCurrentFocus } = focus();
+    removeCurrentFocus();
+    removeFocus();
+    commit("SET_GAP", null);
+  },
+
+  /** "Ask…": open the drawer with the selected text as the Scope, ready to type. */
+  ask({ commit }): void {
+    commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "assistant", { root: true });
+    commit("SET_FOCUS_COMPOSER", true);
+  },
+
+  /** A Quick action on the selected text: a Turn scoped to it, with a preset message. */
+  async quickAction({ dispatch, getters }, quickAction: QuickAction) {
+    const scope: Scope | null = getters.scope;
+    if (scope?.type !== "element") return;
+    await dispatch("send", { quickAction, scope });
   },
 
   /**
@@ -399,6 +477,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
       saveStatus: canvas.saveStatus,
       hasWorkspaceComponent: canvas.hasWorkspaceComponent,
     };
+    commit("SET_GAP", null);
     commit("SET_PREVIEW", preview);
     await dispatch("canvas/showDesign", preview.design, { root: true });
   },

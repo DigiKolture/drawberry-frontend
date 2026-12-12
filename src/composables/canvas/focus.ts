@@ -192,6 +192,8 @@ export function focus() {
     const focusedElement = componentItem.json[jsonIndex];
     store.commit("canvas/SET_FOCUSED_ELEMENT", focusedElement);
     store.commit("canvas/SET_FOCUSED_INDEX", itemIndex);
+    // The selection is the Assistant's Scope now, not a gap chosen before it.
+    store.commit("assistant/SET_GAP", null);
 
     setParentFocusedElement(focusedElement, componentItem);
 
@@ -207,9 +209,12 @@ export function focus() {
       openModifierTab(focusType, modifier);
     }
 
+    // With the Assistant open, the selection becomes its Scope chip: keep it in view
+    // rather than switching to Layers.
     if (
-      scrollType === FOCUS_SCROLL_TYPES.BOTH ||
-      scrollType === FOCUS_SCROLL_TYPES.FROM_WORKSPACE
+      (scrollType === FOCUS_SCROLL_TYPES.BOTH ||
+        scrollType === FOCUS_SCROLL_TYPES.FROM_WORKSPACE) &&
+      store.getters["canvas/sidebarNavContent"] !== "assistant"
     ) {
       await store.dispatch("canvas/setSidebarNavbarContent", "layers");
     }

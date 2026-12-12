@@ -3,9 +3,11 @@ import { RootState } from "@/store/types";
 import {
   AssistantState,
   RevertPreview,
+  Scope,
   Turn,
   TurnProgress,
 } from "@/store/modules/assistant/types";
+import { elementLabel, gapLabel } from "@/composables/assistant/scope";
 
 export const getters: GetterTree<AssistantState, RootState> = {
   turns(state): Turn[] {
@@ -73,6 +75,51 @@ export const getters: GetterTree<AssistantState, RootState> = {
   },
   error(state): string {
     return state.error;
+  },
+  /**
+   * What the next Turn may change: the Section or element selected on the Canvas, or
+   * the gap chosen with "✦ Insert here". Null (the whole design) when nothing is.
+   */
+  scope(state, _getters, _rootState, rootGetters): Scope | null {
+    if (state.preview) return null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sections: any[] = rootGetters["canvas/workspaceComponents"] ?? [];
+    const index = rootGetters["canvas/focusedIndex"];
+    const element = rootGetters["canvas/focusedElement"];
+    const section = index !== null ? sections[index] : undefined;
+    if (section && element) {
+      if (element.id === section.json?.[0]?.id) {
+        return {
+          type: "section",
+          sectionId: section.id,
+          label: section.componentItemName ?? "Section",
+        };
+      }
+      return {
+        type: "element",
+        sectionId: section.id,
+        elementId: element.id,
+        label: elementLabel(element.id),
+      };
+    }
+    if (state.gap) {
+      const { after } = state.gap;
+      const above = after ? sections.findIndex((s) => s.id === after) : -1;
+      if (after && above < 0) return null; // that Section is gone
+      return {
+        type: "gap",
+        position: above + 1,
+        label: gapLabel(after ? sections[above].componentItemName : null),
+      };
+    }
+    return null;
+  },
+  /** The gap chosen with "✦ Insert here", by the Section above it. */
+  gap(state): { after: string | null } | null {
+    return state.gap;
+  },
+  focusComposer(state): boolean {
+    return state.focusComposer;
   },
   /** Whether a new message can be sent right now. */
   canSend(_state, getters): boolean {

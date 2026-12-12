@@ -682,3 +682,219 @@
     font-size: 12.5px;
     color: #5b6170;
 }
+
+/* Scope: what's selected on the Canvas, as a chip in the composer (and on each message
+   sent with one). */
+.assistant__composer__chips {
+    @apply flex flex-wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.assistant__scope {
+    @apply inline-flex items-center whitespace-nowrap;
+    column-gap: 5px;
+    max-width: 100%;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid rgba(24, 115, 205, 0.5);
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #8cc2f5;
+    background: rgba(24, 115, 205, 0.18);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.assistant__scope.small {
+    padding: 0 6px;
+    font-size: 10.5px;
+}
+
+.assistant__scope__clear {
+    @apply grid place-items-center flex-shrink-0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 9px;
+    color: inherit;
+    cursor: pointer;
+}
+
+.assistant__scope__clear:hover {
+    background: rgba(24, 115, 205, 0.35);
+}
+
+.assistant__scope__clear:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+/* A Quick action in the Conversation: one line, with its actions beside it. */
+.assistant__turn.compact {
+    @apply flex-row flex-wrap items-center;
+    column-gap: 8px;
+    row-gap: 2px;
+}
+
+.assistant__turn.compact .assistant__who {
+    margin-bottom: 0;
+}
+
+.assistant__reply.compact {
+    display: contents;
+}
+
+.assistant__reply.compact .assistant__turn__actions,
+.assistant__reply.compact .assistant__reply__failed,
+.assistant__reply.compact .assistant__reply__stopped {
+    margin-top: 0;
+}
+
+.assistant__compact__action {
+    color: var(--color-grey-00);
+}
+
+.assistant__compact__action > span {
+    color: #c9a8f2;
+}
+
+/* "✦ Insert here": a small target in the middle of the boundary between Sections.
+   Faint while hovered, solid once it's the Scope. Gone while the Canvas is locked. */
+.assistant__gap {
+    @apply absolute left-0 right-0 flex justify-center pointer-events-none;
+    top: -6px;
+    height: 12px;
+    z-index: 25;
+}
+
+.assistant__gap.bottom {
+    top: auto;
+    bottom: -6px;
+}
+
+.assistant__gap__hit {
+    @apply relative flex items-center justify-center pointer-events-auto;
+    z-index: 1;
+    width: 120px;
+    height: 100%;
+    cursor: pointer;
+}
+
+.assistant__gap__line {
+    @apply absolute left-0 right-0;
+    top: 5px;
+    height: 2px;
+    background: rgba(146, 84, 222, 0.35);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+
+.assistant__gap__pill {
+    @apply whitespace-nowrap;
+    padding: 2px 9px;
+    border: 1px solid rgba(146, 84, 222, 0.5);
+    border-radius: 999px;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    line-height: 14px;
+    color: #9254de;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+
+/* Hovering a Section shows the gaps around it faintly, so they're easy to find. */
+.workspace__component__items__list:hover > .assistant__gap .assistant__gap__pill {
+    opacity: 0.55;
+}
+
+.assistant__gap__hit:hover .assistant__gap__pill,
+.assistant__gap__hit:focus-visible .assistant__gap__pill,
+.assistant__gap__hit:hover ~ .assistant__gap__line,
+.assistant__gap.chosen .assistant__gap__line,
+.assistant__gap.chosen .assistant__gap__pill {
+    opacity: 1;
+}
+
+.assistant__gap__hit:focus-visible {
+    outline: none;
+}
+
+.assistant__gap.chosen .assistant__gap__line {
+    background: #9254de;
+}
+
+.assistant__gap.chosen .assistant__gap__pill {
+    color: #fff;
+    background: #9254de;
+}
+
+.canvas__container.assistant__locked .assistant__gap {
+    display: none;
+}
+
+/* Quick actions: a floating bar above the selected text. */
+.assistant__qa {
+    @apply absolute flex items-center whitespace-nowrap;
+    z-index: 40;
+    column-gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    line-height: 16px;
+    background: var(--color-grey-60);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    cursor: default;
+}
+
+.assistant__qa button {
+    padding: 4px 8px;
+    border-radius: 5px;
+    color: #e9ecf1;
+    cursor: pointer;
+}
+
+.assistant__qa button:hover,
+.assistant__qa button[aria-expanded="true"] {
+    background: var(--color-grey-30);
+}
+
+.assistant__qa button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__qa__lead {
+    padding: 0 4px 0 6px;
+    color: #c9a8f2;
+}
+
+.assistant__qa__sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 4px 2px;
+    background: var(--color-grey-30);
+}
+
+.assistant__qa__menu {
+    @apply absolute flex flex-col;
+    top: calc(100% + 4px);
+    left: 120px;
+    min-width: 140px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--color-grey-60);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.assistant__qa__menu.languages {
+    left: 170px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.assistant__qa__menu button {
+    text-align: left;
+}

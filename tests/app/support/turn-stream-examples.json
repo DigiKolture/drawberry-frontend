@@ -1,5 +1,5 @@
 {
-  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
+  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example may carry a \"scope\" and a \"quickAction\", sent with the message (a Quick action has no message). An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
   "section": "Banner 2",
   "examples": {
     "simple-edit": {
@@ -80,6 +80,8 @@
               "id": "$turnId",
               "status": "running",
               "message": "Make the headline warmer, and bigger",
+              "scope": null,
+              "quickAction": null,
               "reply": "",
               "changes": [],
               "followUps": [],
@@ -332,6 +334,8 @@
               "id": "$turnId",
               "status": "done",
               "message": "Make the headline warmer, and bigger",
+              "scope": null,
+              "quickAction": null,
               "reply": "Warming up the headline and giving it more room.\n\nDone: a warmer headline, bigger on desktop and mobile.",
               "changes": [
                 {
@@ -408,6 +412,8 @@
               "id": "$turnId",
               "status": "running",
               "message": "Shorten the body text",
+              "scope": null,
+              "quickAction": null,
               "reply": "",
               "changes": [],
               "followUps": [],
@@ -517,6 +523,8 @@
               "id": "$turnId",
               "status": "failed",
               "message": "Shorten the body text",
+              "scope": null,
+              "quickAction": null,
               "reply": "Trimming the body text.",
               "changes": [
                 {
@@ -600,6 +608,8 @@
               "id": "$turnId",
               "status": "running",
               "message": "Rewrite the banner, shorter and warmer",
+              "scope": null,
+              "quickAction": null,
               "reply": "",
               "changes": [],
               "followUps": [],
@@ -719,6 +729,8 @@
               "id": "$turnId",
               "status": "stopped",
               "message": "Rewrite the banner, shorter and warmer",
+              "scope": null,
+              "quickAction": null,
               "reply": "Rewriting the banner, part by part.",
               "changes": [
                 {
@@ -906,6 +918,8 @@
               "id": "$turnId",
               "status": "running",
               "message": "Add a bestsellers row under the banner, a footer, and a subject line",
+              "scope": null,
+              "quickAction": null,
               "reply": "",
               "changes": [],
               "followUps": [],
@@ -1847,6 +1861,8 @@
               "id": "$turnId",
               "status": "done",
               "message": "Add a bestsellers row under the banner, a footer, and a subject line",
+              "scope": null,
+              "quickAction": null,
               "reply": "Adding a bestsellers row and a footer.\n\nDone: a bestsellers row, a footer and a subject line.",
               "changes": [
                 {
@@ -2096,6 +2112,8 @@
               "id": "$turnId",
               "status": "running",
               "message": "Welcome email for new coffee subscribers, warm and a bit playful",
+              "scope": null,
+              "quickAction": null,
               "reply": "",
               "changes": [],
               "followUps": [],
@@ -2960,6 +2978,8 @@
               "id": "$turnId",
               "status": "done",
               "message": "Welcome email for new coffee subscribers, warm and a bit playful",
+              "scope": null,
+              "quickAction": null,
               "reply": "Building your welcome email.\n\nYour welcome email is ready: a warm hello with a button to pick a roast, and a footer.",
               "changes": [
                 {
@@ -3044,6 +3064,8 @@
               "id": "$turnId",
               "status": "running",
               "message": "Make an email",
+              "scope": null,
+              "quickAction": null,
               "reply": "",
               "changes": [],
               "followUps": [],
@@ -3075,6 +3097,8 @@
               "id": "$turnId",
               "status": "done",
               "message": "Make an email",
+              "scope": null,
+              "quickAction": null,
               "reply": "Happy to! What's it for, and who's getting it?",
               "changes": [],
               "followUps": [
@@ -3085,6 +3109,510 @@
               "usage": {
                 "inputTokens": 1800,
                 "outputTokens": 40
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": "$now"
+            }
+          }
+        }
+      ]
+    },
+    "scoped-edit": {
+      "message": "Make this warmer",
+      "scope": {
+        "type": "section",
+        "sectionId": "$sectionId"
+      },
+      "ai": [
+        {
+          "text": [
+            "Warming up the banner."
+          ],
+          "toolCalls": [
+            {
+              "name": "set_text",
+              "input": {
+                "section_id": "$sectionId",
+                "element_id": "banner2_title",
+                "text": "Roasted Tuesday, at your door by Friday"
+              }
+            },
+            {
+              "name": "set_project_style",
+              "input": {
+                "property": "buttonColor",
+                "value": "#6B4226"
+              }
+            },
+            {
+              "name": "set_text",
+              "input": {
+                "section_id": "$sectionId",
+                "element_id": "banner2_bodyText",
+                "text": "Small-batch beans, roasted this week and sent straight to you."
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 1300,
+            "outputTokens": 120
+          }
+        },
+        {
+          "text": [
+            "The button colour is outside what you selected, so I left it."
+          ],
+          "toolCalls": [
+            {
+              "name": "suggest_follow_ups",
+              "input": {
+                "suggestions": [
+                  "Make every button the same brown"
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 1500,
+            "outputTokens": 40
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 1550,
+            "outputTokens": 5
+          }
+        }
+      ],
+      "events": [
+        {
+          "event": "turn",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "running",
+              "message": "Make this warmer",
+              "scope": {
+                "type": "section",
+                "sectionId": "$sectionId",
+                "label": "Banner 2"
+              },
+              "quickAction": null,
+              "reply": "",
+              "changes": [],
+              "followUps": [],
+              "error": "",
+              "usage": {
+                "inputTokens": 0,
+                "outputTokens": 0
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": null
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "Warming up the banner."
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Editing Banner 2",
+              "step": null,
+              "steps": null,
+              "sectionId": "$sectionId"
+            }
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "text",
+              "sectionId": "$sectionId",
+              "elementId": "banner2_title",
+              "description": "Title: “Roasted Tuesday, at your door by Friday”"
+            },
+            "element": {
+              "id": "banner2_title",
+              "wrapperId": "banner2_background",
+              "blockId": null,
+              "visibility": "show",
+              "parent": null,
+              "children": [],
+              "types": [
+                "editable",
+                "text"
+              ],
+              "textContent": "Roasted Tuesday, at your door by Friday",
+              "tag": {
+                "name": "div"
+              },
+              "attributes": {
+                "style": {
+                  "value": {
+                    "font-family": {
+                      "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
+                      "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                    },
+                    "font-size": {
+                      "desktop": "36px",
+                      "mobile": "30px"
+                    },
+                    "font-weight": {
+                      "desktop": 400,
+                      "mobile": "800"
+                    },
+                    "color": {
+                      "desktop": "#1D1E20",
+                      "mobile": "#1D1E20"
+                    },
+                    "letter-spacing": {
+                      "desktop": "-0.6px",
+                      "mobile": "-0.6px"
+                    },
+                    "line-height": {
+                      "desktop": "46px",
+                      "mobile": "42px"
+                    },
+                    "text-align": {
+                      "desktop": "center",
+                      "mobile": "center"
+                    },
+                    "margin-top": {
+                      "desktop": "16px",
+                      "mobile": "16px"
+                    }
+                  },
+                  "disabled": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "text",
+              "sectionId": "$sectionId",
+              "elementId": "banner2_bodyText",
+              "description": "Body text: “Small-batch beans, roasted this week and sent straight to y…”"
+            },
+            "element": {
+              "id": "banner2_bodyText",
+              "wrapperId": "banner2_background",
+              "blockId": null,
+              "visibility": "show",
+              "parent": null,
+              "children": [],
+              "types": [
+                "editable",
+                "pc-fb-font",
+                "text"
+              ],
+              "textContent": "Small-batch beans, roasted this week and sent straight to you.",
+              "tag": {
+                "name": "div"
+              },
+              "attributes": {
+                "style": {
+                  "value": {
+                    "font-family": {
+                      "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
+                      "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                    },
+                    "font-size": {
+                      "desktop": "18px",
+                      "mobile": "18px"
+                    },
+                    "font-weight": {
+                      "desktop": 400,
+                      "mobile": "300"
+                    },
+                    "color": {
+                      "desktop": "#1D1E20",
+                      "mobile": "#1D1E20"
+                    },
+                    "letter-spacing": {
+                      "desktop": "-0.2px",
+                      "mobile": "-0.2px"
+                    },
+                    "line-height": {
+                      "desktop": "28px",
+                      "mobile": "28px"
+                    },
+                    "text-align": {
+                      "desktop": "center",
+                      "mobile": "center"
+                    },
+                    "margin-top": {
+                      "desktop": "24px",
+                      "mobile": "24px"
+                    }
+                  },
+                  "disabled": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "\n\nThe button colour is outside what you selected, so I left it."
+          }
+        },
+        {
+          "event": "end",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "done",
+              "message": "Make this warmer",
+              "scope": {
+                "type": "section",
+                "sectionId": "$sectionId",
+                "label": "Banner 2"
+              },
+              "quickAction": null,
+              "reply": "Warming up the banner.\n\nThe button colour is outside what you selected, so I left it.",
+              "changes": [
+                {
+                  "kind": "text",
+                  "sectionId": "$sectionId",
+                  "elementId": "banner2_title",
+                  "description": "Title: “Roasted Tuesday, at your door by Friday”"
+                },
+                {
+                  "kind": "text",
+                  "sectionId": "$sectionId",
+                  "elementId": "banner2_bodyText",
+                  "description": "Body text: “Small-batch beans, roasted this week and sent straight to y…”"
+                }
+              ],
+              "followUps": [
+                "Make every button the same brown"
+              ],
+              "error": "",
+              "usage": {
+                "inputTokens": 4350,
+                "outputTokens": 165
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": "$now"
+            }
+          }
+        }
+      ]
+    },
+    "quick-action": {
+      "quickAction": {
+        "kind": "tone",
+        "option": "playful"
+      },
+      "scope": {
+        "type": "element",
+        "sectionId": "$sectionId",
+        "elementId": "banner2_bodyText"
+      },
+      "ai": [
+        {
+          "toolCalls": [
+            {
+              "name": "set_text",
+              "input": {
+                "section_id": "$sectionId",
+                "element_id": "banner2_bodyText",
+                "text": "Fresh beans, zero waiting: the soundtrack to your morning cup."
+              }
+            }
+          ],
+          "usage": {
+            "inputTokens": 1100,
+            "outputTokens": 60
+          }
+        },
+        {
+          "text": [
+            "More playful now."
+          ],
+          "usage": {
+            "inputTokens": 1200,
+            "outputTokens": 8
+          }
+        }
+      ],
+      "events": [
+        {
+          "event": "turn",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "running",
+              "message": "Make this text more playful. Change only this text, with set_text, keeping its language unless asked otherwise.",
+              "scope": {
+                "type": "element",
+                "sectionId": "$sectionId",
+                "elementId": "banner2_bodyText",
+                "label": "Body text"
+              },
+              "quickAction": {
+                "kind": "tone",
+                "option": "playful"
+              },
+              "reply": "",
+              "changes": [],
+              "followUps": [],
+              "error": "",
+              "usage": {
+                "inputTokens": 0,
+                "outputTokens": 0
+              },
+              "sender": {
+                "id": "$userId",
+                "firstName": "Ada",
+                "lastName": "Lovelace"
+              },
+              "createdAt": "$now",
+              "endedAt": null
+            }
+          }
+        },
+        {
+          "event": "progress",
+          "data": {
+            "progress": {
+              "label": "Editing Banner 2",
+              "step": null,
+              "steps": null,
+              "sectionId": "$sectionId"
+            }
+          }
+        },
+        {
+          "event": "change",
+          "data": {
+            "change": {
+              "kind": "text",
+              "sectionId": "$sectionId",
+              "elementId": "banner2_bodyText",
+              "description": "Body text: “Fresh beans, zero waiting: the soundtrack to your morning c…”"
+            },
+            "element": {
+              "id": "banner2_bodyText",
+              "wrapperId": "banner2_background",
+              "blockId": null,
+              "visibility": "show",
+              "parent": null,
+              "children": [],
+              "types": [
+                "editable",
+                "pc-fb-font",
+                "text"
+              ],
+              "textContent": "Fresh beans, zero waiting: the soundtrack to your morning cup.",
+              "tag": {
+                "name": "div"
+              },
+              "attributes": {
+                "style": {
+                  "value": {
+                    "font-family": {
+                      "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
+                      "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                    },
+                    "font-size": {
+                      "desktop": "18px",
+                      "mobile": "18px"
+                    },
+                    "font-weight": {
+                      "desktop": 400,
+                      "mobile": "300"
+                    },
+                    "color": {
+                      "desktop": "#1D1E20",
+                      "mobile": "#1D1E20"
+                    },
+                    "letter-spacing": {
+                      "desktop": "-0.2px",
+                      "mobile": "-0.2px"
+                    },
+                    "line-height": {
+                      "desktop": "28px",
+                      "mobile": "28px"
+                    },
+                    "text-align": {
+                      "desktop": "center",
+                      "mobile": "center"
+                    },
+                    "margin-top": {
+                      "desktop": "24px",
+                      "mobile": "24px"
+                    }
+                  },
+                  "disabled": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "event": "text",
+          "data": {
+            "delta": "More playful now."
+          }
+        },
+        {
+          "event": "end",
+          "data": {
+            "turn": {
+              "id": "$turnId",
+              "status": "done",
+              "message": "Make this text more playful. Change only this text, with set_text, keeping its language unless asked otherwise.",
+              "scope": {
+                "type": "element",
+                "sectionId": "$sectionId",
+                "elementId": "banner2_bodyText",
+                "label": "Body text"
+              },
+              "quickAction": {
+                "kind": "tone",
+                "option": "playful"
+              },
+              "reply": "More playful now.",
+              "changes": [
+                {
+                  "kind": "text",
+                  "sectionId": "$sectionId",
+                  "elementId": "banner2_bodyText",
+                  "description": "Body text: “Fresh beans, zero waiting: the soundtrack to your morning c…”"
+                }
+              ],
+              "followUps": [],
+              "error": "",
+              "usage": {
+                "inputTokens": 2300,
+                "outputTokens": 68
               },
               "sender": {
                 "id": "$userId",

@@ -100,6 +100,14 @@ the conflict gets resolved here.
   *(code: `Component`)* Avoid bare "Component" in conversation: it is ambiguous between
   Category, Component item and Section. Renaming the code is deferred.
 
+- **Library sync** — making a Component library match its source files: new Component
+  items are added, changed ones get a new version, and ones no longer in the files are
+  deleted. Sections already made from a deleted Component item keep their own copy.
+  _Avoid_: seed (for this ongoing update)
+
+- **Library reset** — a Library sync of the dev site's Component library from the files on
+  the `dev` branch, undoing any sync made from another branch.
+
 - **Subject line** — the email's subject, stored on the project and used by Export.
   Distinct from the project's name or the export title.
 

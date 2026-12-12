@@ -4,6 +4,15 @@ The shared domain language for Drawberry. This is a glossary only — no impleme
 details, no specs. When a term here conflicts with how code or conversation uses a word,
 the conflict gets resolved here.
 
+## Workspaces & Access
+
+- **Workspace** — the shared space a team collaborates in. People invited into a
+  Workspace can see and work on all of its projects. The unit of collaboration.
+
+- **Company** *(retired)* — the original name for a Workspace. Retired because it fits
+  badly for freelancers and individuals. All `company` code is being renamed to
+  `workspace`. Do not introduce "Company" in new code.
+
 ## Connectors & Export
 
 - **Connector** — an external service Drawberry can push an email design to
@@ -69,3 +78,86 @@ the conflict gets resolved here.
 - **Force light** — the exported email's stance toward dark mode: it declares itself
   light-only and reasserts its own colors, so clients leave the design's colors alone
   instead of recoloring them. Not a dark *theme* — the deliberate absence of one.
+
+## Designs & Components
+
+- **Section** — one horizontal block inside a project's design. A design is an ordered
+  stack of Sections. A Section either starts as a copy of a Component item or is written
+  from scratch (e.g. by the Assistant). *(code: `ProjectComponent`)*
+
+- **Component item** — a reusable design for one Section, kept in a library. Dropping a
+  Component item into a project creates a Section. *(code: `ComponentItem`)*
+
+- **Component library** — the global catalogue of Component items, curated by admins and
+  the same for every user.
+
+- **Saved component items** — Component items a Workspace saved for itself (via "Save
+  section"). Same kind of thing as library entries, but owned and shared by one
+  Workspace. A Section only becomes one when a user deliberately saves it — never
+  automatically.
+
+- **Category** — a grouping of Component items (Headers, Banners, CTA, Footers…).
+  *(code: `Component`)* Avoid bare "Component" in conversation: it is ambiguous between
+  Category, Component item and Section. Renaming the code is deferred.
+
+- **Library sync** — making a Component library match its source files: new Component
+  items are added, changed ones get a new version, and ones no longer in the files are
+  deleted. Sections already made from a deleted Component item keep their own copy.
+  _Avoid_: seed (for this ongoing update)
+
+- **Library reset** — a Library sync of the dev site's Component library from the files on
+  the `dev` branch, undoing any sync made from another branch.
+
+- **Subject line** — the email's subject, stored on the project and used by Export.
+  Distinct from the project's name or the export title.
+
+- **Preview text** — the short line inbox apps show after the Subject line. Stored on the
+  project.
+
+## Brand
+
+- **Brand kit** — a Workspace's saved brand: logo, colors, fonts, and Voice. Shared by
+  every project in the Workspace. Every part is optional; an empty or partial Brand kit is
+  normal, and nothing requires one.
+
+- **Voice** — the part of a Brand kit that describes how the brand *writes*: a few tone
+  words, do/don't rules, and optional example copy. Used whenever the Assistant writes
+  copy. Distinct from the visual brand (how it *looks*).
+
+## Assistant
+
+- **Assistant** — Drawberry's AI collaborator that builds and edits a project's design
+  through conversation. There is one Assistant, not separate "generator" and "editor"
+  tools: on an empty design it builds, on an existing design it edits. Avoid: "LLM",
+  "AI prompt", "copilot".
+
+- **Conversation** — a project's running chat history with the Assistant. One per
+  project, kept permanently and shared by everyone in the Workspace (each message shows
+  who sent it). It carries the original brief forward, so later edits ("make the hero
+  punchier") are understood in light of what the email is for. Only one Turn runs on a
+  project at a time.
+
+- **Turn** — one user message in a Conversation plus the Assistant's reply to it. The
+  Assistant's changes land on the Canvas live, with no accept step; a Turn's changes are
+  undone together as one step, and each Turn can be **Reverted**. While a Turn runs the
+  Canvas is locked; **Stop** ends the Turn early, keeping whatever it already changed.
+
+- **Revert** — restoring the design to exactly how it was before a given Turn. Everything
+  after that point — later Turns *and* the user's own manual edits — is discarded, and the
+  user is warned what will be lost. Not a selective undo of one Turn's changes.
+
+- **Scope** — what a Turn is allowed to change. With nothing selected, the whole design.
+  With a Section, an element, or a gap between Sections selected, only that (a gap means
+  "insert here"). Scope is a hard limit, not a hint: the Assistant may *suggest* changes
+  outside it but never makes them.
+
+- **Attachment** — a file the user adds to a Turn. An attached image has one of two roles:
+  - **Asset** — an image to *place in* the email (a product photo, a logo).
+  - **Reference** — an image of a design to take *inspiration* from (style, layout, mood).
+    It never appears in the email. The Assistant works "in the style of" a Reference; it
+    never promises to clone or recreate it.
+  The Assistant guesses each image's role and shows it; the user can flip it.
+
+- **Quick action** — a one-click shortcut on selected text (e.g. Shorten, Change tone,
+  Translate) that runs an ordinary Turn with that text as its Scope. Not a separate AI
+  tool: it shows in the Conversation, can be Reverted, and follows the Voice.

@@ -5,6 +5,13 @@
     :class="{ assistant__writing: writing }"
   >
     <span v-if="writing" class="assistant__writing__label">✦ Writing…</span>
+    <!-- "✦ Insert here": the gap above this Section, and below the last one. -->
+    <AssistantGapInsert :after="sectionAbove" />
+    <AssistantGapInsert
+      v-if="isLast"
+      :after="componentItem.id"
+      :above="false"
+    />
     <WorkspaceComponentDropIndicator v-if="dropIndex === itemIndex" />
     <WorkspaceComponentDropSkeleton v-if="dropLoadingIndex === itemIndex" />
     <div
@@ -32,6 +39,10 @@
       v-if="canvasLoaded"
     ></div>
     <WorkspaceComponentItemFocusedEdit
+      v-if="focusedIndex === itemIndex"
+      :item-index="itemIndex"
+    />
+    <AssistantQuickActions
       v-if="focusedIndex === itemIndex"
       :item-index="itemIndex"
     />
@@ -66,10 +77,14 @@ import { duplicateElements } from "@/composables/canvas/duplicate";
 import { elementsDragAndDrop } from "@/composables/canvas/elements/el_drag_and_drop";
 import { arrange } from "@/composables/canvas/elements/arrange";
 import WorkspaceComponentItemFocusedEdit from "@/components/canvas/workspace/component-items/WorkspaceComponentItemFocusedEdit.vue";
+import AssistantGapInsert from "@/components/assistant/AssistantGapInsert.vue";
+import AssistantQuickActions from "@/components/assistant/AssistantQuickActions.vue";
 
 export default defineComponent({
   name: "WorkspaceComponentItemsListItem",
   components: {
+    AssistantGapInsert,
+    AssistantQuickActions,
     WorkspaceComponentItemFocusedEdit,
     WorkspaceComponentDropIndicator,
     WorkspaceComponentDropSkeleton,
@@ -176,6 +191,14 @@ export default defineComponent({
         store.getters["assistant/writingSectionId"] === props.componentItem.id
     );
 
+    // The gaps around this Section, named by the Section above each.
+    const sectionAbove = computed<string | null>(
+      () => workspaceComponents.value[props.itemIndex - 1]?.id ?? null
+    );
+    const isLast = computed(
+      () => props.itemIndex === workspaceComponents.value.length - 1
+    );
+
     const showActions = computed(() => {
       if (focusedIndex.value == null || focusedIndex.value != props.itemIndex)
         return false;
@@ -279,6 +302,8 @@ export default defineComponent({
       currentHoverElement,
       showActions,
       writing,
+      sectionAbove,
+      isLast,
       clickEvent,
       handleKeyUp,
       dbClickEvent,

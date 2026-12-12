@@ -13,4 +13,6 @@ export const initialState = (): AssistantState => ({
   preview: null,
   reverting: false,
   undoableTurnId: null,
+  gap: null,
+  focusComposer: false,
 });

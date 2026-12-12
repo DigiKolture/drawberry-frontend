@@ -267,6 +267,8 @@ export interface FakeTurn {
   id: string;
   status: "running" | "done" | "stopped" | "failed" | "reverted";
   message: string;
+  scope: { type: string; label: string; [key: string]: unknown } | null;
+  quickAction: { kind: string; option: string | null } | null;
   reply: string;
   changes: {
     kind: string;
@@ -292,6 +294,8 @@ export const fakeTurn = ({
   id: fakeId("t"),
   status: "done",
   message: "Make the headline warmer",
+  scope: null,
+  quickAction: null,
   reply: "Warmer now.",
   changes: [],
   followUps: [],

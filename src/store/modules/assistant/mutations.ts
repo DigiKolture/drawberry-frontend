@@ -60,4 +60,11 @@ export const mutations: MutationTree<AssistantState> = {
   SET_UNDOABLE_TURN(state: AssistantState, turnId: string | null) {
     state.undoableTurnId = turnId;
   },
+  /** The gap chosen with "✦ Insert here", by the Section above it; null clears it. */
+  SET_GAP(state: AssistantState, gap: { after: string | null } | null) {
+    state.gap = gap;
+  },
+  SET_FOCUS_COMPOSER(state: AssistantState, focus: boolean) {
+    state.focusComposer = focus;
+  },
 };

@@ -21,10 +21,13 @@ const parseBlock = (block: string): TurnEvent | null => {
   return { event, data: JSON.parse(data) } as TurnEvent;
 };
 
-/** Start a Turn. Aborting `signal` stops reading it (it rejects with an AbortError). */
+/**
+ * Start a Turn (`body`: a message or Quick action, and a Scope). Aborting `signal` stops
+ * reading it (it rejects with an AbortError).
+ */
 export async function streamTurn(
   projectId: string,
-  message: string,
+  body: Record<string, unknown>,
   onEvent: (event: TurnEvent) => void,
   { signal }: { signal?: AbortSignal } = {}
 ): Promise<TurnStreamResult> {
@@ -36,7 +39,7 @@ export async function streamTurn(
       Accept: "text/event-stream",
       Authorization: `Bearer ${localStorage.getItem("access-token") || ""}`,
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify(body),
   });
 
   // As with the API client: a lapsed session signs out.

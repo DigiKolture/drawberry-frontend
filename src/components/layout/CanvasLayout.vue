@@ -99,6 +99,8 @@ export default defineComponent({
       const workspaceId = [
         "canvas-workspace",
         "canvas-workspace-container",
+        // The email's background, either side of the Sections.
+        "canvas-workspace-item-cover",
         "canvas-workspace-items-container",
       ];
 
@@ -109,6 +111,7 @@ export default defineComponent({
       ) {
         removeCurrentFocus();
         removeFocus();
+        store.commit("assistant/SET_GAP", null);
       }
     };
 

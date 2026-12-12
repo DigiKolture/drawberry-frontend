@@ -51,10 +51,37 @@ export interface TurnSender {
   lastName: string;
 }
 
+/**
+ * What a Turn may change (CONTEXT.md: Scope): a Section, an element, or a gap between
+ * Sections (insert there). Null means the whole design. `label` names it on the chip.
+ */
+export type Scope =
+  | { type: "section"; sectionId: string; label: string }
+  | { type: "element"; sectionId: string; elementId: string; label: string }
+  | { type: "gap"; position: number; label: string };
+
+export type QuickActionKind = "shorten" | "longer" | "tone" | "translate";
+
+/** A preset Turn on one selected text (CONTEXT.md: Quick action). */
+export interface QuickAction {
+  kind: QuickActionKind;
+  /** The tone ("playful"…) or language ("French"…); null for shorten and longer. */
+  option: string | null;
+}
+
+/** What sending a message takes: the message (or a Quick action), and a Scope. */
+export interface SendRequest {
+  message?: string;
+  scope?: Scope | null;
+  quickAction?: QuickAction;
+}
+
 export interface Turn {
   id: string;
   status: TurnStatus;
   message: string;
+  scope: Scope | null;
+  quickAction: QuickAction | null;
   reply: string;
   changes: TurnChange[];
   followUps: string[];
@@ -130,4 +157,11 @@ export interface AssistantState {
   reverting: boolean;
   /** My Turn that just ended, with nothing edited since: Cmd+Z reverts it. */
   undoableTurnId: string | null;
+  /**
+   * The gap chosen with "✦ Insert here", by the Section above it (null: the top). A
+   * selected Section or element is the canvas's own focus, so it isn't kept here.
+   */
+  gap: { after: string | null } | null;
+  /** "Ask…" opened the drawer: its composer should take the focus. */
+  focusComposer: boolean;
 }

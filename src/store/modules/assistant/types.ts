@@ -18,6 +18,16 @@ export type TurnChangeKind =
   | "subject-line"
   | "preview-text";
 
+/** The credit a placed stock photo needs, as its provider requires. */
+export interface StockAttribution {
+  provider: string;
+  photographer: string;
+  photographerUrl: string;
+  sourceUrl: string;
+  /** "Photo by … on …". */
+  text: string;
+}
+
 /** One entry of a Turn's "N changes" list. */
 export interface TurnChange {
   kind: TurnChangeKind;
@@ -26,6 +36,8 @@ export interface TurnChange {
   /** The element it changed ("" for a Section- or project-level change). */
   elementId: string;
   description: string;
+  /** The stock photos it placed: the credit each needs. */
+  attributions?: StockAttribution[];
 }
 
 /** What one applied change streams: the change, and what the Canvas needs to show it. */
@@ -69,11 +81,23 @@ export interface QuickAction {
   option: string | null;
 }
 
-/** What sending a message takes: the message (or a Quick action), and a Scope. */
+/**
+ * An image attached to a Turn (CONTEXT.md: Attachment): an Asset to place in the email
+ * ("In email"), or a Reference to take inspiration from, never placed.
+ */
+export type AttachmentRole = "asset" | "reference";
+
+export interface Attachment {
+  url: string;
+  role: AttachmentRole;
+}
+
+/** What sending a message takes: the message (or a Quick action), a Scope and images. */
 export interface SendRequest {
   message?: string;
   scope?: Scope | null;
   quickAction?: QuickAction;
+  attachments?: Attachment[];
 }
 
 export interface Turn {
@@ -82,6 +106,7 @@ export interface Turn {
   message: string;
   scope: Scope | null;
   quickAction: QuickAction | null;
+  attachments: Attachment[];
   reply: string;
   changes: TurnChange[];
   followUps: string[];

@@ -23,7 +23,14 @@
     </p>
     <p v-if="error" class="assistant__notice error" role="alert">{{ error }}</p>
 
-    <form class="assistant__composer" @submit.prevent="send(draft)">
+    <form
+      class="assistant__composer"
+      :class="{ dropping }"
+      @submit.prevent="send(draft)"
+      @dragover.prevent="dropping = canAttach"
+      @dragleave="dropping = false"
+      @drop.prevent="drop"
+    >
       <!-- What's selected on the Canvas: the next Turn may change only that. -->
       <div v-if="scope" class="assistant__composer__chips">
         <span class="assistant__scope" data-test="assistant-scope">
@@ -39,6 +46,13 @@
           </button>
         </span>
       </div>
+      <AssistantAttachments
+        v-if="thumbs.length"
+        :items="thumbs"
+        editable
+        @toggle="attachments.toggle"
+        @remove="attachments.remove"
+      />
       <textarea
         ref="input"
         v-model="draft"
@@ -48,8 +62,32 @@
         :placeholder="placeholder"
         :disabled="!canSend"
         @keydown.enter.exact.prevent="send(draft)"
+        @paste="paste"
       />
       <div class="assistant__composer__bar">
+        <button
+          type="button"
+          class="assistant__attach"
+          :disabled="!canAttach"
+          :title="
+            attachments.full.value
+              ? `Up to ${MAX_ATTACHMENTS} images`
+              : 'Attach images'
+          "
+          @click="fileInput?.click()"
+        >
+          <span aria-hidden="true">📎</span> Attach
+        </button>
+        <input
+          ref="fileInput"
+          type="file"
+          class="hidden"
+          multiple
+          :accept="ACCEPT_ATTRIBUTE"
+          aria-label="Attach images"
+          data-test="assistant-attach-input"
+          @change="pick"
+        />
         <!-- The same Stop as the pill on the Canvas. -->
         <button
           v-if="stoppable"
@@ -66,7 +104,10 @@
           type="submit"
           class="assistant__send"
           aria-label="Send"
-          :disabled="!canSend || !draft.trim()"
+          :disabled="!canSend || !draft.trim() || attachments.preparing.value"
+          :title="
+            attachments.preparing.value ? 'Waiting for your images…' : undefined
+          "
         >
           ↑
         </button>
@@ -79,12 +120,14 @@
 import { computed, defineComponent, nextTick, ref, watch } from "vue";
 import store from "@/store";
 import AssistantTurn from "@/components/assistant/AssistantTurn.vue";
+import AssistantAttachments from "@/components/assistant/AssistantAttachments.vue";
+import { useComposerAttachments } from "@/composables/assistant/attachments";
 import { Scope, Turn } from "@/store/modules/assistant/types";
 import { scopePlaceholder } from "@/composables/assistant/scope";
 
 export default defineComponent({
   name: "AssistantDrawer",
-  components: { AssistantTurn },
+  components: { AssistantTurn, AssistantAttachments },
   setup() {
     const draft = ref("");
     const messages = ref<HTMLElement | null>(null);
@@ -130,6 +173,19 @@ export default defineComponent({
       { immediate: true }
     );
 
+    const {
+      attachments,
+      thumbs,
+      fileInput,
+      dropping,
+      pick,
+      paste,
+      drop,
+      MAX_ATTACHMENTS,
+      ACCEPT_ATTRIBUTE,
+    } = useComposerAttachments(() => canSend.value);
+    const canAttach = computed(() => canSend.value && !attachments.full.value);
+
     const scrollToEnd = async () => {
       await nextTick();
       if (messages.value)
@@ -152,9 +208,15 @@ export default defineComponent({
 
     const send = (message: string) => {
       const text = message.trim();
-      if (!text || !canSend.value) return;
+      if (!text || !canSend.value || attachments.preparing.value) return;
+      const images = attachments.toSend();
       draft.value = "";
-      store.dispatch("assistant/send", { message: text, scope: scope.value });
+      attachments.clear();
+      store.dispatch("assistant/send", {
+        message: text,
+        scope: scope.value,
+        attachments: images,
+      });
     };
 
     const stop = () => store.dispatch("assistant/stop");
@@ -177,6 +239,16 @@ export default defineComponent({
       designEmpty,
       send,
       sendFollowUp,
+      attachments,
+      thumbs,
+      fileInput,
+      dropping,
+      canAttach,
+      pick,
+      paste,
+      drop,
+      MAX_ATTACHMENTS,
+      ACCEPT_ATTRIBUTE,
     };
   },
 });

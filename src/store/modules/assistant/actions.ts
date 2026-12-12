@@ -4,6 +4,7 @@ import { RootState } from "@/store/types";
 import AxiosClient from "@/services/api";
 import {
   AssistantState,
+  Attachment,
   Conversation,
   QuickAction,
   RevertPreview,
@@ -120,6 +121,7 @@ const pendingTurn = (
   message: string,
   scope: Scope | null,
   quickAction: QuickAction | null,
+  attachments: Attachment[],
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   me: any
 ): Turn => ({
@@ -128,6 +130,7 @@ const pendingTurn = (
   message,
   scope,
   quickAction,
+  attachments,
   reply: "",
   changes: [],
   followUps: [],
@@ -141,6 +144,19 @@ const pendingTurn = (
 });
 
 export const actions: ActionTree<AssistantState, RootState> = {
+  /**
+   * The backend's guess at each uploaded image's role, before it's sent: a screenshot of
+   * a whole email or page is a Reference, anything else goes in the email.
+   */
+  async guessAttachmentRoles({ state }, urls: string[]): Promise<Attachment[]> {
+    if (!state.projectId) return [];
+    const res = await AxiosClient.post(
+      `/projects/${state.projectId}/attachments/roles`,
+      { urls }
+    );
+    return res.data.data.roles;
+  },
+
   /** Load the project's Conversation, on opening it (a teammate's too). */
   async open({ commit, dispatch }, projectId: string): Promise<void> {
     stopBusyPoll();
@@ -203,6 +219,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
       message = "",
       scope = null,
       quickAction,
+      attachments = [],
     }: SendRequest = typeof request === "string"
       ? { message: request }
       : request;
@@ -217,6 +234,9 @@ export const actions: ActionTree<AssistantState, RootState> = {
         }
       : { message };
     if (scope) body.scope = scopeRequest(scope);
+    // A Quick action takes no images.
+    const images = quickAction ? [] : attachments;
+    if (images.length) body.attachments = images;
     commit("SET_ERROR", "");
     commit("SET_UNDOABLE_TURN", null);
 
@@ -248,6 +268,7 @@ export const actions: ActionTree<AssistantState, RootState> = {
         quickAction ? quickActionLabel(quickAction) : message,
         scope,
         quickAction ?? null,
+        images,
         rootGetters["auth/authUser"]
       )
     );

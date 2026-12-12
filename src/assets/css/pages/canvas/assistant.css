@@ -898,3 +898,193 @@
 .assistant__qa__menu button {
     text-align: left;
 }
+
+/* Attachments (surface 4, A2): a thumbnail with a role label under it. In the composer
+   the label toggles "In email" ⇄ "Reference" and ✕ shows on hover; on a sent message
+   both are fixed. */
+.assistant__attachments {
+    @apply flex flex-wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.assistant__attachments.sent {
+    @apply justify-end;
+    margin: 6px 0 0;
+}
+
+.assistant__attachment {
+    @apply flex flex-col items-center;
+    row-gap: 4px;
+}
+
+.assistant__attachment__thumb {
+    @apply relative;
+    width: 48px;
+    height: 48px;
+}
+
+.assistant__attachments.sent .assistant__attachment__thumb {
+    width: 40px;
+    height: 40px;
+}
+
+.assistant__attachment__thumb img {
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--color-grey-40);
+}
+
+/* Uploading: the thumbnail dims under a spinner. */
+.assistant__attachment__busy {
+    @apply absolute inset-0 grid place-items-center;
+    border-radius: 6px;
+    background: rgba(15, 16, 20, 0.45);
+}
+
+.assistant__attachment__busy::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: assistant-attachment-spin 0.9s linear infinite;
+}
+
+@keyframes assistant-attachment-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__attachment__busy::after { animation: none; }
+}
+
+.assistant__attachment__remove {
+    @apply absolute grid place-items-center;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 9px;
+    color: #fff;
+    background: #1e1f26;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    cursor: pointer;
+}
+
+.assistant__attachment:hover .assistant__attachment__remove,
+.assistant__attachment__remove:focus-visible {
+    opacity: 1;
+}
+
+.assistant__attachment__remove:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__attachment__role {
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    line-height: 14px;
+    white-space: nowrap;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.assistant__attachment__role.asset {
+    color: #9fd596;
+    background: rgba(81, 158, 71, 0.2);
+}
+
+.assistant__attachment__role.reference {
+    color: #c9a8f2;
+    background: rgba(146, 84, 222, 0.22);
+}
+
+button.assistant__attachment__role {
+    cursor: pointer;
+}
+
+button.assistant__attachment__role:hover {
+    box-shadow: 0 0 0 1px currentColor;
+}
+
+button.assistant__attachment__role:active {
+    transform: scale(0.96);
+}
+
+button.assistant__attachment__role:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+button.assistant__attachment__role[aria-busy="true"] {
+    opacity: 0.6;
+}
+
+/* The empty-project prompt sits on a light box: darker label colours. */
+.assistant__start .assistant__attachment__role.asset {
+    color: #2f7a26;
+    background: rgba(81, 158, 71, 0.14);
+}
+
+.assistant__start .assistant__attachment__role.reference {
+    color: #6d32b8;
+    background: rgba(146, 84, 222, 0.12);
+}
+
+.assistant__composer__bar .assistant__attach {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--color-grey-20);
+    cursor: pointer;
+}
+
+.assistant__composer__bar .assistant__attach:hover:not(:disabled) {
+    color: var(--color-grey-00);
+}
+
+.assistant__composer__bar .assistant__attach:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.assistant__attach:focus-visible,
+.assistant__start__attach:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+}
+
+.assistant__start__attach:not(:disabled) {
+    cursor: pointer;
+}
+
+/* Images dragged over a composer. */
+.assistant__composer.dropping,
+.assistant__start__box.dropping {
+    box-shadow: inset 0 0 0 2px #9254de;
+}
+
+/* A placed stock photo's credit in the "N changes" list. */
+.assistant__credit {
+    display: block;
+    font-size: 11px;
+    color: var(--color-grey-20);
+}
+
+.assistant__credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.assistant__credit a:hover {
+    color: var(--color-grey-00);
+}

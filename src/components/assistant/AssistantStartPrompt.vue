@@ -7,7 +7,21 @@
       Describe it, and the Assistant builds it right here.
     </p>
 
-    <form class="assistant__start__box" @submit.prevent="send">
+    <form
+      class="assistant__start__box"
+      :class="{ dropping }"
+      @submit.prevent="send"
+      @dragover.prevent="dropping = canAttach"
+      @dragleave="dropping = false"
+      @drop.prevent="drop"
+    >
+      <AssistantAttachments
+        v-if="thumbs.length"
+        :items="thumbs"
+        editable
+        @toggle="attachments.toggle"
+        @remove="attachments.remove"
+      />
       <textarea
         ref="input"
         v-model="draft"
@@ -17,22 +31,42 @@
         placeholder="e.g. Welcome email for new coffee subscribers, warm and a bit playful…"
         :disabled="sending"
         @keydown.enter.exact.prevent="send"
+        @paste="paste"
       />
       <div class="assistant__start__bar">
-        <!-- Attachments arrive with ticket 12. -->
         <button
           type="button"
           class="assistant__start__attach"
-          disabled
-          title="Coming soon"
+          :disabled="!canAttach"
+          :title="
+            attachments.full.value
+              ? `Up to ${MAX_ATTACHMENTS} images`
+              : 'Product photos to use, or a design you like'
+          "
+          @click="fileInput?.click()"
         >
           <span aria-hidden="true">📎</span> Add images or a reference
         </button>
+        <input
+          ref="fileInput"
+          type="file"
+          class="hidden"
+          multiple
+          :accept="ACCEPT_ATTRIBUTE"
+          aria-label="Attach images"
+          data-test="assistant-attach-input"
+          @change="pick"
+        />
         <button
           type="submit"
           class="assistant__start__send"
           aria-label="Send"
-          :disabled="sending || !canSend || !draft.trim()"
+          :disabled="
+            sending || !canSend || !draft.trim() || attachments.preparing.value
+          "
+          :title="
+            attachments.preparing.value ? 'Waiting for your images…' : undefined
+          "
         >
           ↑
         </button>
@@ -99,6 +133,8 @@
 import { computed, defineComponent, nextTick, ref } from "vue";
 import store from "@/store";
 import { useBrandKit } from "@/composables/workspace/brand-kit";
+import { useComposerAttachments } from "@/composables/assistant/attachments";
+import AssistantAttachments from "@/components/assistant/AssistantAttachments.vue";
 import { isEmptyBrandKit } from "@/store/modules/workspace/types";
 
 // The empty project's first step: describe the email and the Assistant builds it. On
@@ -129,6 +165,7 @@ const STARTERS = [
 
 export default defineComponent({
   name: "AssistantStartPrompt",
+  components: { AssistantAttachments },
   setup() {
     const draft = ref("");
     const sending = ref(false);
@@ -136,6 +173,20 @@ export default defineComponent({
     const { brandKit, loaded: brandKitLoaded } = useBrandKit();
 
     const canSend = computed<boolean>(() => store.getters["assistant/canSend"]);
+    const {
+      attachments,
+      thumbs,
+      fileInput,
+      dropping,
+      pick,
+      paste,
+      drop,
+      MAX_ATTACHMENTS,
+      ACCEPT_ATTRIBUTE,
+    } = useComposerAttachments(() => canSend.value && !sending.value);
+    const canAttach = computed(
+      () => canSend.value && !sending.value && !attachments.full.value
+    );
     const workspaceName = computed<string>(
       () => store.getters["workspace/workspaceName"]
     );
@@ -155,11 +206,20 @@ export default defineComponent({
     // lost if it can't start.
     const send = async () => {
       const message = draft.value.trim();
-      if (!message || sending.value || !canSend.value) return;
+      if (
+        !message ||
+        sending.value ||
+        !canSend.value ||
+        attachments.preparing.value
+      )
+        return;
       sending.value = true;
       store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "assistant");
       try {
-        await store.dispatch("assistant/send", message);
+        await store.dispatch("assistant/send", {
+          message,
+          attachments: attachments.toSend(),
+        });
       } finally {
         sending.value = false;
       }
@@ -183,6 +243,16 @@ export default defineComponent({
       swatches,
       useStarter,
       send,
+      attachments,
+      thumbs,
+      fileInput,
+      dropping,
+      canAttach,
+      pick,
+      paste,
+      drop,
+      MAX_ATTACHMENTS,
+      ACCEPT_ATTRIBUTE,
       openBrandKit,
       startFromComponents,
     };

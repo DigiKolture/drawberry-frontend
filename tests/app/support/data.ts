@@ -269,12 +269,20 @@ export interface FakeTurn {
   message: string;
   scope: { type: string; label: string; [key: string]: unknown } | null;
   quickAction: { kind: string; option: string | null } | null;
+  attachments: { url: string; role: "asset" | "reference" }[];
   reply: string;
   changes: {
     kind: string;
     sectionId: string;
     elementId: string;
     description: string;
+    attributions?: {
+      provider: string;
+      photographer: string;
+      photographerUrl: string;
+      sourceUrl: string;
+      text: string;
+    }[];
   }[];
   followUps: string[];
   error: string;
@@ -296,6 +304,7 @@ export const fakeTurn = ({
   message: "Make the headline warmer",
   scope: null,
   quickAction: null,
+  attachments: [],
   reply: "Warmer now.",
   changes: [],
   followUps: [],
@@ -368,3 +377,21 @@ export const streamExample = (
     )
   );
 };
+
+// --- Attachments ----------------------------------------------------------------------
+
+const ONE_PIXEL_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64"
+);
+
+// An image file to attach, for setInputFiles.
+export const fakeImageFile = (name: string) => ({
+  name,
+  mimeType: "image/png",
+  buffer: ONE_PIXEL_PNG,
+});
+
+// The URL the image upload gives the n-th image.
+export const fakeUploadedImage = (n: number): string =>
+  `https://res.cloudinary.com/drawberry/image/upload/v1/assistant/upload-${n}.png`;

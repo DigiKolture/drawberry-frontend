@@ -36,6 +36,7 @@
         >
       </div>
       <p class="assistant__bubble">{{ turn.message }}</p>
+      <AssistantAttachments v-if="sentImages.length" :items="sentImages" />
     </div>
 
     <div class="assistant__reply" :class="{ compact: !!turn.quickAction }">
@@ -102,7 +103,31 @@
       </div>
       <ul v-if="showChanges" class="assistant__changes">
         <li v-for="(change, index) in turn.changes" :key="index">
-          {{ change.description }}
+          <span>
+            {{ change.description }}
+            <!-- Each stock photo's credit, as its provider requires. -->
+            <small
+              v-for="credit in change.attributions ?? []"
+              :key="credit.photographerUrl"
+              class="assistant__credit"
+              data-test="assistant-credit"
+            >
+              Photo by
+              <a
+                :href="credit.photographerUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ credit.photographer }}</a
+              >
+              on
+              <a
+                :href="credit.sourceUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ credit.provider }}</a
+              >
+            </small>
+          </span>
         </li>
       </ul>
     </div>
@@ -115,9 +140,13 @@ import store from "@/store";
 import { RevertPreview, Turn } from "@/store/modules/assistant/types";
 import { senderInitials, senderName } from "@/composables/assistant/sender";
 import { quickActionLabel } from "@/composables/assistant/scope";
+import AssistantAttachments, {
+  AttachmentThumb,
+} from "@/components/assistant/AssistantAttachments.vue";
 
 export default defineComponent({
   name: "AssistantTurn",
+  components: { AssistantAttachments },
   props: {
     turn: { type: Object as PropType<Turn>, required: true },
     running: { type: Boolean, default: false },
@@ -136,6 +165,14 @@ export default defineComponent({
     });
 
     const initials = computed(() => senderInitials(props.turn.sender));
+
+    const sentImages = computed<AttachmentThumb[]>(() =>
+      (props.turn.attachments ?? []).map((attachment, index) => ({
+        key: index,
+        src: attachment.url,
+        role: attachment.role,
+      }))
+    );
 
     const quickActionText = computed(() =>
       props.turn.quickAction ? quickActionLabel(props.turn.quickAction) : ""
@@ -183,6 +220,7 @@ export default defineComponent({
       senderLabel,
       initials,
       quickActionText,
+      sentImages,
       changesLabel,
       stoppedText,
       previewing,

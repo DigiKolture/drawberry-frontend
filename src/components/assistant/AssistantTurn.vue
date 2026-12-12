@@ -49,6 +49,13 @@
           {{ turn.reply }}
         </p>
         <p v-else-if="running" class="assistant__reply__working">Working…</p>
+        <AssistantProposal
+          v-for="proposal in turn.proposals ?? []"
+          :key="proposal.id"
+          :turn-id="turn.id"
+          :proposal="proposal"
+          :disabled="running || reverted || !turn.id"
+        />
       </template>
       <p v-if="turn.status === 'failed'" class="assistant__reply__failed">
         {{ turn.error }}
@@ -143,10 +150,11 @@ import { quickActionLabel } from "@/composables/assistant/scope";
 import AssistantAttachments, {
   AttachmentThumb,
 } from "@/components/assistant/AssistantAttachments.vue";
+import AssistantProposal from "@/components/assistant/AssistantProposal.vue";
 
 export default defineComponent({
   name: "AssistantTurn",
-  components: { AssistantAttachments },
+  components: { AssistantAttachments, AssistantProposal },
   props: {
     turn: { type: Object as PropType<Turn>, required: true },
     running: { type: Boolean, default: false },

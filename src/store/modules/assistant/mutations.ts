@@ -1,6 +1,7 @@
 import { MutationTree } from "vuex";
 import {
   AssistantState,
+  BrandKitProposal,
   Conversation,
   RevertPreview,
   Turn,
@@ -35,6 +36,20 @@ export const mutations: MutationTree<AssistantState> = {
     state.runningTurn = null;
     state.progress = null;
     state.turns = [...state.turns.filter((t) => t.id !== turn.id), turn];
+  },
+  ADD_PROPOSAL(state: AssistantState, proposal: BrandKitProposal) {
+    if (state.runningTurn) state.runningTurn.proposals.push(proposal);
+  },
+  /** A proposal was confirmed: the Turn's card shows what became of it. */
+  UPDATE_PROPOSAL(
+    state: AssistantState,
+    { turnId, proposal }: { turnId: string; proposal: BrandKitProposal }
+  ) {
+    const turn = state.turns.find((t) => t.id === turnId);
+    if (!turn) return;
+    turn.proposals = turn.proposals.map((p) =>
+      p.id === proposal.id ? proposal : p
+    );
   },
   SET_PROGRESS(state: AssistantState, progress: TurnProgress | null) {
     state.progress = progress;

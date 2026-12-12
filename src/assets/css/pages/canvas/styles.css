@@ -76,7 +76,12 @@
 
 /*COUNTED FIELD (Subject line, Preview text)*/
 .counted__field {
-    @apply flex flex-col;
+    @apply flex flex-col relative;
+}
+
+.counted__field__head {
+    @apply flex items-start justify-between;
+    gap: 8px;
 }
 
 .counted__field__label {

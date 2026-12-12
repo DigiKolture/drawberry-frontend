@@ -5,6 +5,8 @@ import AxiosClient from "@/services/api";
 import {
   AssistantState,
   Attachment,
+  BrandKitProposal,
+  ProposalTarget,
   Conversation,
   QuickAction,
   RevertPreview,
@@ -134,6 +136,7 @@ const pendingTurn = (
   reply: "",
   changes: [],
   followUps: [],
+  proposals: [],
   error: "",
   usage: { inputTokens: 0, outputTokens: 0 },
   sender: me
@@ -155,6 +158,56 @@ export const actions: ActionTree<AssistantState, RootState> = {
       { urls }
     );
     return res.data.data.roles;
+  },
+
+  /**
+   * Confirm a reply's Brand kit proposal: "brand-kit" updates the Workspace's kit (and
+   * this email where it used the old value), "this-email" changes only this design.
+   * When the design changed, the Canvas reloads it. Throws the backend's message.
+   */
+  async applyProposal(
+    { state, commit, dispatch, getters },
+    {
+      turnId,
+      proposalId,
+      to,
+    }: { turnId: string; proposalId: string; to: ProposalTarget }
+  ): Promise<BrandKitProposal> {
+    const projectId = state.projectId;
+    if (!projectId || !getters.idle) throw new Error("Wait for the Assistant.");
+    // The backend changes the stored design: anything edited here goes first.
+    await dispatch("canvas/updateProjectComponentsAndStyles", null, {
+      root: true,
+    });
+    let data;
+    try {
+      data = (
+        await AxiosClient.post(
+          `/projects/${projectId}/turns/${turnId}/proposals/${proposalId}/apply`,
+          { to }
+        )
+      ).data.data;
+    } catch (err) {
+      throw new Error(messageOf(err, "That change couldn't be applied."));
+    }
+    commit("UPDATE_PROPOSAL", { turnId, proposal: data.proposal });
+    commit("workspace/SET_BRAND_KIT", data.brandKit, { root: true });
+    if (data.designChanged) {
+      // The undo stack holds the design from before the change.
+      commit("SET_UNDOABLE_TURN", null);
+      commit("history/RESET_HISTORY_STACK", {}, { root: true });
+      try {
+        await dispatch("canvas/reloadSections", null, { root: true });
+        await afterRender();
+        await dispatch("canvas/recompileAndStore", null, { root: true });
+      } catch {
+        commit(
+          "SET_ERROR",
+          "Applied, but the email couldn't be reloaded. Reopen the project to see it."
+        );
+      }
+    }
+    return data.proposal;
   },
 
   /** Load the project's Conversation, on opening it (a teammate's too). */
@@ -298,6 +351,9 @@ export const actions: ActionTree<AssistantState, RootState> = {
               break;
             case "progress":
               commit("SET_PROGRESS", event.data.progress);
+              break;
+            case "proposal":
+              commit("ADD_PROPOSAL", event.data.proposal);
               break;
             case "change": {
               const { change, element, sections, order, style, subjectLine } =

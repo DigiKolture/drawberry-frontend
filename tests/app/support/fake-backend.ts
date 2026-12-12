@@ -184,7 +184,19 @@ export class FakeBackend {
       })
       .ok("GET", `/projects/${project.id}/conversation`, {
         conversation: fakeConversation(),
-      });
+      })
+      .noSuggestions(project);
+  }
+
+  // No AI behind the fake: Suggest (the Save section popover asks for a name) has
+  // nothing to offer unless a test says otherwise.
+  noSuggestions(project: FakeProject): this {
+    return this.fail(
+      "POST",
+      `/projects/${project.id}/suggestions`,
+      502,
+      "The Assistant couldn't suggest anything just now. Try again."
+    );
   }
 
   // ----------------------------------------------------------------------------------

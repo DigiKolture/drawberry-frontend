@@ -285,6 +285,16 @@ export interface FakeTurn {
     }[];
   }[];
   followUps: string[];
+  proposals: {
+    id: string;
+    part: "color" | "font" | "logo" | "tone";
+    name?: string;
+    role?: "heading" | "body";
+    before: string | string[];
+    after: string | string[];
+    thisEmail: boolean;
+    status: "pending" | "brand-kit" | "this-email";
+  }[];
   error: string;
   usage: { inputTokens: number; outputTokens: number };
   sender: { id: string; firstName: string; lastName: string } | null;
@@ -308,6 +318,7 @@ export const fakeTurn = ({
   reply: "Warmer now.",
   changes: [],
   followUps: [],
+  proposals: [],
   error: "",
   usage: { inputTokens: 100, outputTokens: 20 },
   sender: {

@@ -25,10 +25,6 @@ export const mutations: MutationTree<CanvasState> = {
     state.breakpoint = data;
     return state.breakpoint;
   },
-  SET_LLM_PROMPT(state: CanvasState, data: string) {
-    state.llmPrompt = data;
-    return state.llmPrompt;
-  },
   SET_FOCUSED_ELEMENT(state: CanvasState, data: object) {
     state.focusedElement = data;
     return state.focusedElement;
@@ -282,6 +278,23 @@ export const mutations: MutationTree<CanvasState> = {
   SET_DROP_LOADING(state: CanvasState, data: boolean) {
     state.dropLoading = data;
     return state.dropLoading;
+  },
+  /**
+   * Land one of the Assistant's changes on the Canvas as it streams in: the element as
+   * the backend now stores it. The backend already saved it, so the save status stays.
+   */
+  APPLY_ASSISTANT_CHANGE(
+    state: CanvasState,
+    { sectionId, element }: { sectionId: string; element: any }
+  ): void {
+    const component = state.workspaceComponents.find(
+      (c: any) => c.id === sectionId
+    );
+    if (!component) return;
+    const index = component.json.findIndex((el: any) => el.id === element.id);
+    if (index < 0) return;
+    component.json.splice(index, 1, element);
+    component.html = updateElementDom(component.html, element);
   },
   SET_SAVED_COLORS(state: CanvasState, data: string[]) {
     state.savedColors = data;

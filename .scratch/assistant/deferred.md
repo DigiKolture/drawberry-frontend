@@ -53,3 +53,12 @@ Status: needs-triage
 Let outside AIs (Claude, ChatGPT) build and edit Drawberry emails. Postcards, Knak and RGE
 have one. It's a separate project after the Assistant ships, but the Assistant's
 build-and-edit engine should be designed so MCP can reuse it rather than duplicate it.
+
+## Subject line for Connectors without one
+Status: needs-triage
+
+Parked until the end of the Assistant work (ticket 03 follow-up). Mailchimp, Klaviyo,
+Mailgun and Mailjet templates don't set a subject, yet the Export dialog still asks for a
+Subject line when exporting to them. Options: send it where the provider allows (Mailjet's
+template content takes `Headers.Subject`), or hide/annotate the Subject line field for those
+Connectors.

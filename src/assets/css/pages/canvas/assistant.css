@@ -1,0 +1,1273 @@
+/* The Assistant drawer: the first drawer in the left bar, 320px wide. */
+.canvas__container.assistant__open {
+    --canvas-sidebar-nav-content-width: 320px;
+}
+
+:root {
+    --assistant-amber: #e8a44c;
+}
+
+/* While a Turn runs, the Canvas and style panels are locked. Nothing on the Canvas takes
+   the pointer, so a click lands on the workspace itself, which says why (the note
+   below). The status pill stays clickable. `!important` beats the Canvas's own
+   `.editable { pointer-events: auto !important }`. */
+.canvas__container.assistant__locked .canvas__workspace {
+    cursor: not-allowed;
+}
+
+.canvas__container.assistant__locked .canvas__workspace *,
+.canvas__container.assistant__locked .canvas__panel,
+.canvas__container.assistant__locked .sidebar__nav__content__item.lockable {
+    pointer-events: none !important;
+}
+
+.canvas__container.assistant__locked .canvas__workspace .assistant__pill,
+.canvas__container.assistant__locked .canvas__workspace .assistant__pill *,
+.canvas__container.assistant__locked .canvas__workspace .assistant__revert__banner,
+.canvas__container.assistant__locked .canvas__workspace .assistant__revert__banner * {
+    pointer-events: auto !important;
+}
+
+/* The status pill: centred at the top of the Canvas, staying in view as it scrolls. */
+.assistant__status {
+    @apply flex justify-center sticky;
+    top: calc(var(--header-height) + 28px);
+    height: 0;
+    /* Above the sticky breakpoint bar (140), below the header (150). */
+    z-index: 145;
+}
+
+/* The drawer floats over the Canvas unless docked: centre in what's left visible. */
+.canvas__container.assistant__open:not(.nav__content__docked) .assistant__status {
+    padding-left: var(--canvas-sidebar-nav-content-width);
+}
+
+.assistant__pill {
+    @apply flex items-center whitespace-nowrap self-start;
+    column-gap: 10px;
+    padding: 6px 8px 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--color-grey-00);
+    background: var(--color-grey-60);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: default;
+}
+
+.assistant__pill.nudge {
+    animation: assistant-nudge 0.45s ease-out;
+}
+
+@keyframes assistant-nudge {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+.assistant__spinner {
+    @apply inline-block flex-shrink-0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    animation: assistant-spin 1s linear infinite;
+}
+
+@keyframes assistant-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.assistant__pill__stop,
+.assistant__stop {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-grey-60);
+    background: #fff;
+    cursor: pointer;
+}
+
+.assistant__pill__stop:focus-visible,
+.assistant__stop:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__pill__stop:disabled,
+.assistant__stop:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Why a click on the locked Canvas did nothing: by the click, then fading out. */
+.assistant__lock__note {
+    @apply fixed whitespace-nowrap pointer-events-none;
+    z-index: 160;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.3;
+    color: #fff;
+    background: var(--color-grey-60);
+    opacity: 0;
+    transform: translateX(-50%);
+    animation: assistant-note 1.8s ease-out forwards;
+}
+
+@keyframes assistant-note {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 4px);
+    }
+    12% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+    75% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* The Section the Assistant is writing glows, at full brightness. */
+.workspace__component__items__list.assistant__writing
+    > .workspace__component__items__list__item {
+    outline: 2px solid #9254de;
+    outline-offset: -2px;
+}
+
+.assistant__writing__label {
+    @apply absolute whitespace-nowrap pointer-events-none;
+    top: -18px;
+    left: 0;
+    z-index: 31;
+    padding: 2px 6px;
+    border-radius: 3px 3px 0 0;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    line-height: 14px;
+    color: #fff;
+    background: #9254de;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__pill.nudge {
+        animation: none;
+    }
+
+    .assistant__spinner {
+        animation-duration: 3s;
+    }
+
+    .assistant__lock__note {
+        animation-name: assistant-note-fade;
+    }
+
+    @keyframes assistant-note-fade {
+        0%,
+        75% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+}
+
+.sidebar__nav__content__item.assistant__item {
+    height: 100%;
+}
+
+.assistant {
+    @apply flex flex-col h-full;
+    color: var(--color-grey-10);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.assistant__messages {
+    @apply flex flex-col flex-1 overflow-y-auto;
+    row-gap: 14px;
+    padding: 14px 12px;
+}
+
+.assistant__empty {
+    color: var(--color-grey-20);
+}
+
+.assistant__turn {
+    @apply flex flex-col;
+    row-gap: 10px;
+}
+
+.assistant__who {
+    @apply flex items-center;
+    column-gap: 6px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--color-grey-20);
+}
+
+.assistant__avatar {
+    @apply inline-grid place-items-center flex-shrink-0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--color-grey-00);
+    background: var(--color-brand-green);
+}
+
+.assistant__avatar.ai {
+    font-size: 10px;
+    background: #9254de;
+}
+
+.assistant__bubble {
+    @apply whitespace-pre-line;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--color-grey-00);
+    background: var(--color-grey-30);
+    overflow-wrap: anywhere;
+}
+
+.assistant__reply__text {
+    @apply whitespace-pre-line;
+    overflow-wrap: anywhere;
+}
+
+.assistant__reply__working {
+    color: var(--color-grey-20);
+}
+
+.assistant__reply__failed {
+    margin-top: 6px;
+    color: #ff9c9c;
+}
+
+.assistant__changes__toggle {
+    margin-top: 6px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-brand-light-blue);
+    background: transparent;
+    cursor: pointer;
+}
+
+.assistant__changes__toggle:hover {
+    text-decoration: underline;
+}
+
+/* A reply's actions: "N changes ▸", then Revert (or where the reply stands). */
+.assistant__turn__actions {
+    @apply flex items-center flex-wrap;
+    column-gap: 12px;
+    margin-top: 6px;
+}
+
+.assistant__turn__actions .assistant__changes__toggle {
+    margin-top: 0;
+}
+
+.assistant__revert {
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-grey-20);
+    background: transparent;
+    cursor: pointer;
+}
+
+.assistant__revert:hover:not(:disabled) {
+    color: var(--color-grey-00);
+    text-decoration: underline;
+}
+
+.assistant__revert:focus-visible {
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__revert:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+/* Follow-ups: one-click next steps, as ghost chips beside Revert. */
+.assistant__follow-up {
+    padding: 2px 9px;
+    border: 1px solid var(--color-grey-30);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-grey-10);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.assistant__follow-up:hover:not(:disabled) {
+    border-color: var(--color-grey-20);
+    color: var(--color-grey-00);
+}
+
+.assistant__follow-up:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__follow-up:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.assistant__turn__actions .assistant__follow-up {
+    margin-top: 4px;
+}
+
+.assistant__previewing {
+    padding: 1px 8px;
+    border: 1px solid var(--assistant-amber);
+    border-radius: 999px;
+    font-size: 11px;
+    color: #f4c58f;
+}
+
+.assistant__reverted__label {
+    font-size: 12px;
+    color: var(--color-grey-20);
+}
+
+/* Replies a previewed Revert would drop fade out; reverted ones stay faded. */
+.assistant__turn.fading,
+.assistant__turn.reverted {
+    opacity: 0.38;
+}
+
+.assistant__turn.fading .assistant__bubble,
+.assistant__turn.fading .assistant__reply__text,
+.assistant__turn.reverted .assistant__bubble,
+.assistant__turn.reverted .assistant__reply__text {
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+}
+
+.assistant__turn.fading {
+    transition: opacity 0.2s ease-out;
+}
+
+/* The Revert preview's banner, at the top of the Canvas while it shows the old design. */
+.assistant__revert__banner {
+    @apply flex items-center self-start;
+    column-gap: 16px;
+    max-width: min(720px, calc(100% - 32px));
+    padding: 8px 8px 8px 14px;
+    border-radius: 8px;
+    border-bottom: 2px solid var(--assistant-amber);
+    font-size: 12px;
+    color: var(--color-grey-00);
+    background: #2d3039;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: default;
+}
+
+.assistant__revert__banner__buttons {
+    @apply flex flex-shrink-0;
+    column-gap: 6px;
+}
+
+.assistant__revert__banner__cancel,
+.assistant__revert__banner__confirm {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.assistant__revert__banner__cancel {
+    color: var(--color-grey-00);
+    background: var(--color-grey-40);
+}
+
+.assistant__revert__banner__confirm {
+    color: #fff;
+    background: #c4453d;
+}
+
+.assistant__revert__banner__cancel:focus-visible,
+.assistant__revert__banner__confirm:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__revert__banner__cancel:disabled,
+.assistant__revert__banner__confirm:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__turn.fading {
+        transition: none;
+    }
+}
+
+.assistant__changes {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--color-grey-60);
+}
+
+.assistant__changes li {
+    @apply flex;
+    column-gap: 6px;
+    padding: 2px 0;
+    overflow-wrap: anywhere;
+}
+
+.assistant__changes li::before {
+    content: "•";
+    color: #b37feb;
+}
+
+.assistant__notice {
+    margin: 0 10px 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--color-grey-40);
+}
+
+.assistant__notice.error {
+    color: #ffd6d6;
+    background: #5c2b30;
+}
+
+.assistant__composer {
+    padding: 10px;
+    border-top: 1px solid var(--color-grey-60);
+}
+
+.assistant__input {
+    @apply w-full resize-none;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--color-grey-00);
+    background: var(--color-grey-30);
+    outline: none;
+}
+
+.assistant__input::placeholder {
+    color: var(--color-grey-20);
+}
+
+.assistant__input:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__input:disabled {
+    opacity: 0.6;
+}
+
+.assistant__composer__bar {
+    @apply flex items-center justify-end;
+    column-gap: 8px;
+    margin-top: 6px;
+}
+
+.assistant__send {
+    @apply grid place-items-center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--color-grey-00);
+    background: #9254de;
+    cursor: pointer;
+}
+
+.assistant__send:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.assistant__reply__stopped {
+    margin-top: 6px;
+    color: var(--color-grey-20);
+}
+
+/* An empty project's first step: a big prompt centred on the Canvas, which moves into
+   the drawer on send. It sits on the Canvas's light background. */
+.assistant__start {
+    @apply flex flex-col items-center text-center;
+    width: 100%;
+    max-width: 560px;
+    padding: 72px 16px 64px;
+    color: var(--color-grey-60);
+    animation: assistant-start-in 200ms ease-out;
+}
+
+@keyframes assistant-start-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__start { animation: none; }
+}
+
+.assistant__start__title {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+    text-wrap: balance;
+}
+
+.assistant__start__sub {
+    font-size: 14px;
+    color: #5b6170;
+    margin-bottom: 18px;
+}
+
+.assistant__start__box {
+    @apply w-full text-left;
+    padding: 14px 14px 10px;
+    border: 1px solid #d5dbe4;
+    border-radius: 12px;
+    background: var(--color-grey-00);
+    box-shadow: 0 8px 30px rgba(30, 31, 38, 0.12);
+}
+
+.assistant__start__box:focus-within {
+    border-color: #9254de;
+}
+
+.assistant__start__input {
+    @apply w-full resize-none;
+    min-height: 56px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-grey-60);
+    background: transparent;
+    outline: none;
+}
+
+.assistant__start__input::placeholder {
+    color: var(--color-grey-20);
+}
+
+.assistant__start__input:disabled {
+    opacity: 0.6;
+}
+
+.assistant__start__bar {
+    @apply flex items-center justify-between;
+    margin-top: 6px;
+}
+
+.assistant__start__attach {
+    font-size: 12px;
+    color: #5b6170;
+}
+
+.assistant__start__attach:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.assistant__start__send {
+    @apply grid place-items-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 15px;
+    color: var(--color-grey-00);
+    background: #9254de;
+    cursor: pointer;
+}
+
+.assistant__start__send:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.assistant__start__send:focus-visible,
+.assistant__start__starter:focus-visible,
+.assistant__start__link:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+}
+
+.assistant__start__starters {
+    @apply flex flex-wrap justify-center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.assistant__start__starter {
+    padding: 6px 12px;
+    border: 1px solid #d5dbe4;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #2d3039;
+    background: var(--color-grey-00);
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.assistant__start__starter:hover {
+    border-color: #9254de;
+    background: #f7f2fd;
+}
+
+.assistant__start__brand {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5b6170;
+}
+
+.assistant__start__brand b {
+    color: var(--color-grey-60);
+}
+
+.assistant__start__swatches {
+    @apply inline-flex;
+    gap: 3px;
+    margin: 0 4px;
+    vertical-align: middle;
+}
+
+.assistant__start__swatches i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.assistant__start__link {
+    font-weight: 500;
+    color: var(--color-brand-blue);
+    cursor: pointer;
+}
+
+.assistant__start__link:hover {
+    text-decoration: underline;
+}
+
+.assistant__start__or {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: #5b6170;
+}
+
+/* Scope: what's selected on the Canvas, as a chip in the composer (and on each message
+   sent with one). */
+.assistant__composer__chips {
+    @apply flex flex-wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.assistant__scope {
+    @apply inline-flex items-center whitespace-nowrap;
+    column-gap: 5px;
+    max-width: 100%;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid rgba(24, 115, 205, 0.5);
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #8cc2f5;
+    background: rgba(24, 115, 205, 0.18);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.assistant__scope.small {
+    padding: 0 6px;
+    font-size: 10.5px;
+}
+
+.assistant__scope__clear {
+    @apply grid place-items-center flex-shrink-0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 9px;
+    color: inherit;
+    cursor: pointer;
+}
+
+.assistant__scope__clear:hover {
+    background: rgba(24, 115, 205, 0.35);
+}
+
+.assistant__scope__clear:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+/* A Quick action in the Conversation: one line, with its actions beside it. */
+.assistant__turn.compact {
+    @apply flex-row flex-wrap items-center;
+    column-gap: 8px;
+    row-gap: 2px;
+}
+
+.assistant__turn.compact .assistant__who {
+    margin-bottom: 0;
+}
+
+.assistant__reply.compact {
+    display: contents;
+}
+
+.assistant__reply.compact .assistant__turn__actions,
+.assistant__reply.compact .assistant__reply__failed,
+.assistant__reply.compact .assistant__reply__stopped {
+    margin-top: 0;
+}
+
+.assistant__compact__action {
+    color: var(--color-grey-00);
+}
+
+.assistant__compact__action > span {
+    color: #c9a8f2;
+}
+
+/* "✦ Insert here": a small target in the middle of the boundary between Sections.
+   Faint while hovered, solid once it's the Scope. Gone while the Canvas is locked. */
+.assistant__gap {
+    @apply absolute left-0 right-0 flex justify-center pointer-events-none;
+    top: -6px;
+    height: 12px;
+    z-index: 25;
+}
+
+.assistant__gap.bottom {
+    top: auto;
+    bottom: -6px;
+}
+
+.assistant__gap__hit {
+    @apply relative flex items-center justify-center pointer-events-auto;
+    z-index: 1;
+    width: 120px;
+    height: 100%;
+    cursor: pointer;
+}
+
+.assistant__gap__line {
+    @apply absolute left-0 right-0;
+    top: 5px;
+    height: 2px;
+    background: rgba(146, 84, 222, 0.35);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+
+.assistant__gap__pill {
+    @apply whitespace-nowrap;
+    padding: 2px 9px;
+    border: 1px solid rgba(146, 84, 222, 0.5);
+    border-radius: 999px;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    line-height: 14px;
+    color: #9254de;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+}
+
+/* Hovering a Section shows the gaps around it faintly, so they're easy to find. */
+.workspace__component__items__list:hover > .assistant__gap .assistant__gap__pill {
+    opacity: 0.55;
+}
+
+.assistant__gap__hit:hover .assistant__gap__pill,
+.assistant__gap__hit:focus-visible .assistant__gap__pill,
+.assistant__gap__hit:hover ~ .assistant__gap__line,
+.assistant__gap.chosen .assistant__gap__line,
+.assistant__gap.chosen .assistant__gap__pill {
+    opacity: 1;
+}
+
+.assistant__gap__hit:focus-visible {
+    outline: none;
+}
+
+.assistant__gap.chosen .assistant__gap__line {
+    background: #9254de;
+}
+
+.assistant__gap.chosen .assistant__gap__pill {
+    color: #fff;
+    background: #9254de;
+}
+
+.canvas__container.assistant__locked .assistant__gap {
+    display: none;
+}
+
+/* Quick actions: a floating bar above the selected text. */
+.assistant__qa {
+    @apply absolute flex items-center whitespace-nowrap;
+    z-index: 40;
+    column-gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    line-height: 16px;
+    background: var(--color-grey-60);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    cursor: default;
+}
+
+.assistant__qa button {
+    padding: 4px 8px;
+    border-radius: 5px;
+    color: #e9ecf1;
+    cursor: pointer;
+}
+
+.assistant__qa button:hover,
+.assistant__qa button[aria-expanded="true"] {
+    background: var(--color-grey-30);
+}
+
+.assistant__qa button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__qa__lead {
+    padding: 0 4px 0 6px;
+    color: #c9a8f2;
+}
+
+.assistant__qa__sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 4px 2px;
+    background: var(--color-grey-30);
+}
+
+.assistant__qa__menu {
+    @apply absolute flex flex-col;
+    top: calc(100% + 4px);
+    left: 120px;
+    min-width: 140px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--color-grey-60);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.assistant__qa__menu.languages {
+    left: 170px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.assistant__qa__menu button {
+    text-align: left;
+}
+
+/* Attachments (surface 4, A2): a thumbnail with a role label under it. In the composer
+   the label toggles "In email" ⇄ "Reference" and ✕ shows on hover; on a sent message
+   both are fixed. */
+.assistant__attachments {
+    @apply flex flex-wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.assistant__attachments.sent {
+    @apply justify-end;
+    margin: 6px 0 0;
+}
+
+.assistant__attachment {
+    @apply flex flex-col items-center;
+    row-gap: 4px;
+}
+
+.assistant__attachment__thumb {
+    @apply relative;
+    width: 48px;
+    height: 48px;
+}
+
+.assistant__attachments.sent .assistant__attachment__thumb {
+    width: 40px;
+    height: 40px;
+}
+
+.assistant__attachment__thumb img {
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--color-grey-40);
+}
+
+/* Uploading: the thumbnail dims under a spinner. */
+.assistant__attachment__busy {
+    @apply absolute inset-0 grid place-items-center;
+    border-radius: 6px;
+    background: rgba(15, 16, 20, 0.45);
+}
+
+.assistant__attachment__busy::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: assistant-attachment-spin 0.9s linear infinite;
+}
+
+@keyframes assistant-attachment-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant__attachment__busy::after { animation: none; }
+}
+
+.assistant__attachment__remove {
+    @apply absolute grid place-items-center;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 9px;
+    color: #fff;
+    background: #1e1f26;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    cursor: pointer;
+}
+
+.assistant__attachment:hover .assistant__attachment__remove,
+.assistant__attachment__remove:focus-visible {
+    opacity: 1;
+}
+
+.assistant__attachment__remove:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__attachment__role {
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    line-height: 14px;
+    white-space: nowrap;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.assistant__attachment__role.asset {
+    color: #9fd596;
+    background: rgba(81, 158, 71, 0.2);
+}
+
+.assistant__attachment__role.reference {
+    color: #c9a8f2;
+    background: rgba(146, 84, 222, 0.22);
+}
+
+button.assistant__attachment__role {
+    cursor: pointer;
+}
+
+button.assistant__attachment__role:hover {
+    box-shadow: 0 0 0 1px currentColor;
+}
+
+button.assistant__attachment__role:active {
+    transform: scale(0.96);
+}
+
+button.assistant__attachment__role:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+button.assistant__attachment__role[aria-busy="true"] {
+    opacity: 0.6;
+}
+
+/* The empty-project prompt sits on a light box: darker label colours. */
+.assistant__start .assistant__attachment__role.asset {
+    color: #2f7a26;
+    background: rgba(81, 158, 71, 0.14);
+}
+
+.assistant__start .assistant__attachment__role.reference {
+    color: #6d32b8;
+    background: rgba(146, 84, 222, 0.12);
+}
+
+.assistant__composer__bar .assistant__attach {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--color-grey-20);
+    cursor: pointer;
+}
+
+.assistant__composer__bar .assistant__attach:hover:not(:disabled) {
+    color: var(--color-grey-00);
+}
+
+.assistant__composer__bar .assistant__attach:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.assistant__attach:focus-visible,
+.assistant__start__attach:focus-visible {
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 2px;
+}
+
+.assistant__start__attach:not(:disabled) {
+    cursor: pointer;
+}
+
+/* Images dragged over a composer. */
+.assistant__composer.dropping,
+.assistant__start__box.dropping {
+    box-shadow: inset 0 0 0 2px #9254de;
+}
+
+/* A placed stock photo's credit in the "N changes" list. */
+.assistant__credit {
+    display: block;
+    font-size: 11px;
+    color: var(--color-grey-20);
+}
+
+.assistant__credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.assistant__credit a:hover {
+    color: var(--color-grey-00);
+}
+
+/* Brand kit confirm card: what the proposal changes (before → after), and the two ways
+   to confirm it. */
+.assistant__proposal {
+    @apply flex flex-col;
+    row-gap: 8px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-grey-30);
+    border-radius: 8px;
+    background: var(--color-grey-50);
+}
+
+.assistant__proposal__change {
+    @apply flex flex-wrap items-center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-grey-10);
+}
+
+.assistant__proposal__label {
+    color: var(--color-grey-20);
+}
+
+.assistant__proposal__value {
+    @apply inline-flex items-center;
+    column-gap: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+b.assistant__proposal__value {
+    font-weight: 600;
+    color: var(--color-grey-00);
+}
+
+.assistant__proposal__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.assistant__proposal__logo {
+    max-width: 72px;
+    max-height: 28px;
+    object-fit: contain;
+}
+
+.assistant__proposal__buttons {
+    @apply flex flex-wrap;
+    gap: 6px;
+}
+
+.assistant__proposal__primary,
+.assistant__proposal__secondary {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.assistant__proposal__primary {
+    color: var(--color-grey-00);
+    background: #9254de;
+}
+
+.assistant__proposal__primary:hover:not(:disabled) {
+    background: #7f3fd0;
+}
+
+.assistant__proposal__secondary {
+    border: 1px solid var(--color-grey-30);
+    color: var(--color-grey-10);
+    background: transparent;
+}
+
+.assistant__proposal__secondary:hover:not(:disabled) {
+    border-color: var(--color-grey-20);
+    color: var(--color-grey-00);
+}
+
+.assistant__proposal__primary:focus-visible,
+.assistant__proposal__secondary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.assistant__proposal__primary:disabled,
+.assistant__proposal__secondary:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.assistant__proposal__done {
+    font-size: 12px;
+    color: var(--color-grey-20);
+}
+
+.assistant__proposal__error {
+    font-size: 12px;
+    color: #ff8a8a;
+}
+
+/* "✦ Suggest" beside the Subject line and Preview text: options in the Voice. */
+.suggest__button {
+    flex-shrink: 0;
+    font-size: 11px;
+    line-height: 13px;
+    font-weight: 500;
+    color: #b58ff0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.suggest__button:hover {
+    color: #cdb3f6;
+    text-decoration: underline;
+}
+
+.suggest__button:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px var(--color-brand-light-blue);
+}
+
+.suggest__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    margin-top: 4px;
+    padding: 6px;
+    border: 1px solid var(--color-grey-30);
+    border-radius: 8px;
+    background: var(--color-grey-60);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.suggest__heading {
+    padding: 4px 6px 6px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-grey-20);
+}
+
+.suggest__heading span {
+    color: #b58ff0;
+}
+
+.suggest__note {
+    padding: 4px 6px 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-grey-10);
+}
+
+.suggest__error {
+    color: #ff8a8a;
+}
+
+.suggest__option {
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-grey-10);
+    cursor: pointer;
+}
+
+.suggest__option:hover,
+.suggest__option:focus-visible {
+    outline: none;
+    color: var(--color-grey-00);
+    background: var(--color-grey-40);
+}

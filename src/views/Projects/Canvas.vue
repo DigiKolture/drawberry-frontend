@@ -5,6 +5,8 @@
       <CanvasSidebarNavContent />
     </template>
     <template v-slot:workspace>
+      <AssistantCanvasStatus />
+      <AssistantRevertBanner />
       <WorkspaceComponentItemsContainer />
     </template>
     <template v-slot:panel>
@@ -15,11 +17,19 @@
       <EmailPreviewModal />
       <ScreenSizeConstraint />
       <UserInitialsDropdown :class="{ open: openUserInitials }" />
+      <BrandKitPanel v-if="brandKitPanelOpen" />
     </template>
   </CanvasLayout>
 </template>
 <script>
-import { computed, defineComponent, onMounted, onUnmounted, ref } from "vue";
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from "vue";
 import store from "@/store";
 import CanvasLayout from "@/components/layout/CanvasLayout";
 import WorkspaceComponentItemsContainer from "@/components/canvas/workspace/component-items/WorkspaceComponentItemsContainer";
@@ -28,6 +38,9 @@ import CanvasSidebarNavContent from "@/components/canvas/sidebar/CanvasSidebarNa
 import CanvasPanel from "@/components/canvas/panel/CanvasPanel";
 import ShareProjectPreviewModal from "@/components/canvas/modals/ShareProjectPreviewModal";
 import UserInitialsDropdown from "@/components/header/dropdown/UserInitialsDropdown.vue";
+import BrandKitPanel from "@/components/brand-kit/BrandKitPanel.vue";
+import AssistantCanvasStatus from "@/components/assistant/AssistantCanvasStatus.vue";
+import AssistantRevertBanner from "@/components/assistant/AssistantRevertBanner.vue";
 import ScreenSizeConstraint from "@/components/canvas/modals/ScreenSizeConstraint.vue";
 import {
   CanvasBreakpoints,
@@ -42,6 +55,9 @@ import router from "@/router";
 export default defineComponent({
   name: "CanvasPage",
   components: {
+    AssistantCanvasStatus,
+    AssistantRevertBanner,
+    BrandKitPanel,
     EmailPreviewModal,
     ScreenSizeConstraint,
     UserInitialsDropdown,
@@ -59,15 +75,22 @@ export default defineComponent({
     const route = useRoute();
     const projectId = route.params.id;
 
-    const { undo, redo } = history();
+    const { undo, redo, canUndo } = history();
 
     const saveStatus = computed(() => {
       return store.getters["canvas/saveStatus"];
     });
 
+    // While the Assistant runs a Turn the backend owns the design: no autosave.
+    const assistantLocked = computed(() => store.getters["assistant/locked"]);
+
     const checkAndUpdate = async () => {
       //Prevent multiple API calls when the previous one is still in progress
-      if (saveStatus.value !== CanvasSaveStatus.SAVED && !isCallingApi) {
+      if (
+        saveStatus.value !== CanvasSaveStatus.SAVED &&
+        !isCallingApi &&
+        !assistantLocked.value
+      ) {
         isCallingApi = true;
         try {
           await store.dispatch("canvas/updateProjectComponentsAndStyles");
@@ -93,10 +116,27 @@ export default defineComponent({
             router.push("/projects");
           }),
         store.commit("projects/SET_PROJECT_ID", projectId),
+        // The editor works without a Brand kit or Saved component items, so a failed
+        // load isn't fatal.
+        store.dispatch("workspace/fetchBrandKit").catch(() => undefined),
+        store
+          .dispatch("workspace/fetchSavedComponentItems")
+          .catch(() => undefined),
+        store.dispatch("assistant/open", projectId).catch(() => undefined),
       ]);
 
       //Set navigated from preview to false after navigation has been handled
       store.commit("canvas/SET_NAVIGATED_FROM_PREVIEW", false);
+
+      // An empty project whose Conversation has begun (its first prompt got a question
+      // back, say) opens on the Assistant drawer. One that hasn't opens on the
+      // Assistant's prompt on the Canvas, which moves into the drawer on send.
+      if (
+        store.getters["canvas/designEmpty"] &&
+        store.getters["assistant/started"]
+      ) {
+        store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "assistant");
+      }
 
       // Close all right panels and mark as mounted
       store.commit("modals/CLOSE_ALL_RIGHT_PANELS");
@@ -107,6 +147,8 @@ export default defineComponent({
     });
 
     onUnmounted(() => {
+      store.commit("workspace/SET_BRAND_KIT_PANEL_OPEN", false);
+      store.dispatch("assistant/close");
       window.removeEventListener("keydown", handleKeyPress);
       clearInterval(intervalId);
     });
@@ -121,7 +163,35 @@ export default defineComponent({
       return store.getters["modals/userInitials"];
     });
 
+    const brandKitPanelOpen = computed(
+      () => store.getters["workspace/brandKitPanelOpen"]
+    );
+
+    // Right after my Turn, Cmd+Z reverts it. Any edit since (one that can be undone, an
+    // unsaved change, or the Subject line) makes Cmd+Z an ordinary undo again.
+    watch(
+      () => [
+        canUndo.value,
+        saveStatus.value === CanvasSaveStatus.UPDATED,
+        project.value?.subjectLine,
+      ],
+      () => {
+        // A Revert preview swaps the design in and out: that isn't an edit.
+        if (assistantLocked.value) return;
+        if (store.getters["assistant/undoableTurnId"]) {
+          store.commit("assistant/SET_UNDOABLE_TURN", null);
+        }
+      },
+      { flush: "sync" }
+    );
+
+    const isTyping = (target) =>
+      !!target &&
+      (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+        target.isContentEditable);
+
     const handleKeyPress = (event) => {
+      if (assistantLocked.value) return;
       if ((event.ctrlKey || event.metaKey) && event.key === "s") {
         store.commit("canvas/SET_SAVE_STATUS", CanvasSaveStatus.UPDATED);
         store.dispatch("canvas/updateProjectComponentsAndStyles");
@@ -130,6 +200,14 @@ export default defineComponent({
         if (event.shiftKey) {
           // CMD/CTRL + SHIFT + Z for redo
           redo();
+        } else if (
+          !canUndo.value &&
+          store.getters["assistant/undoableTurnId"] &&
+          !isTyping(event.target)
+        ) {
+          // Nothing edited since my Turn: undo it whole, through the backend.
+          event.preventDefault();
+          store.dispatch("assistant/revertLatest");
         } else {
           // CMD/CTRL + Z for undo
           undo();
@@ -140,6 +218,7 @@ export default defineComponent({
     return {
       project,
       openUserInitials,
+      brandKitPanelOpen,
       selectedComponent,
     };
   },

@@ -50,8 +50,10 @@ Connected apps panel) is scrapped and not used as a base.
 19. **Mobile:** the Assistant changes desktop and mobile together (mobile scaled sensibly),
     and changes mobile only when told "on mobile".
 20. **Placement (for now):** an "Assistant" icon first in the left icon bar, opening a
-    drawer like Add components, Style and Layers. It opens automatically on an empty
-    project. The right style panel stays as it is.
+    drawer like Add components, Style and Layers. On an empty project, the Assistant's
+    prompt shows on the Canvas. Sending it opens the drawer, which stays open. An empty
+    project whose Conversation has started opens on the drawer. The right style panel
+    stays as it is.
 21. **Old AI prompt box:** removed now, as its own small cleanup before any Assistant work
     (frontend form and store bits, backend endpoint and LLM service, OpenAI setup).
 

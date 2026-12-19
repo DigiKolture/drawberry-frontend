@@ -1,19 +1,17 @@
 <template>
   <PanelStyle :modifier="name" title="Display">
-    <div class="base__icons__style">
-      <BaseButtonIcon
-        :key="key"
-        v-for="(option, key) in alignOptions"
-        :class="{ active: option.align === modifier, [modifier]: true }"
-        :icon="option.icon"
-        @click="changeVisibility(option.align)"
-      />
-    </div>
+    <BaseSegmentedControl
+      :model-value="modifier"
+      :options="alignOptions"
+      label="Display"
+      size="small"
+      @update:model-value="changeVisibility"
+    />
   </PanelStyle>
 </template>
 <script lang="ts">
 import { computed, defineComponent, watch } from "vue";
-import BaseButtonIcon from "@/components/icon/BaseButtonIcon.vue";
+import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 import { HistoryActionTypes } from "@/store/modules/history/types";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
@@ -21,7 +19,7 @@ import store from "@/store";
 
 export default defineComponent({
   name: "VisibilityStyle",
-  components: { PanelStyle, BaseButtonIcon },
+  components: { PanelStyle, BaseSegmentedControl },
   props: {
     childId: {
       type: String,
@@ -50,15 +48,18 @@ export default defineComponent({
     const alignOptions = [
       {
         icon: "canvas/panel/styles/visibility/show",
-        align: "show",
+        value: "show",
+        label: "Visible",
       },
       {
         icon: "canvas/panel/styles/visibility/ghost",
-        align: "ghost",
+        value: "ghost",
+        label: "Hidden, keeps its space",
       },
       {
         icon: "canvas/panel/styles/visibility/none",
-        align: "none",
+        value: "none",
+        label: "Hidden, takes no space",
       },
     ];
 

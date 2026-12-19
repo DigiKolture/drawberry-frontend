@@ -2,6 +2,7 @@ import { computed, watch } from "vue";
 import { modifiers } from "@/composables/canvas/panel/modifiers";
 import { HistoryActionTypes } from "@/store/modules/history/types";
 import store from "@/store";
+import { styleValueAt } from "@/composables/canvas/modifiers/style-value";
 
 export function modifiersUpdater(
   props: any,
@@ -16,12 +17,16 @@ export function modifiersUpdater(
     getTargetElement(props.childId, props.childIndex)
   );
 
-  // COMPONENT_STYLE updates are applied to all breakpoints (desktop and mobile stay in sync).
+  // COMPONENT_STYLE reads the breakpoint being edited. Writes go to that breakpoint only for
+  // BREAKPOINT_SCOPED_STYLES; every other style is kept in sync across breakpoints.
   const modifier = computed({
     get: () => {
       if (type === HistoryActionTypes.COMPONENT_STYLE) {
-        const styleValue = targetElement.value?.attributes.style.value[name];
-        return styleValue[breakpoint.value];
+        // A style the element doesn't store yet reads as undefined.
+        return styleValueAt(
+          targetElement.value?.attributes.style.value[name],
+          breakpoint.value
+        );
       } else if (type === HistoryActionTypes.COMPONENT_ATTRIBUTE) {
         return targetElement.value?.attributes[name]?.value;
       } else if (type === HistoryActionTypes.COMPONENT_CONTENT) {
@@ -43,8 +48,14 @@ export function modifiersUpdater(
 
   watch(targetElement.value, (newElement) => {
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
-      modifier.value =
-        newElement?.attributes.style.value[name][breakpoint.value];
+      // Nothing to sync for a style the element doesn't store; writing it back would record
+      // an undo step and store `undefined`.
+      const value = styleValueAt(
+        newElement?.attributes.style.value[name],
+        breakpoint.value
+      );
+      if (value === undefined) return;
+      modifier.value = value;
     } else if (type === HistoryActionTypes.COMPONENT_ATTRIBUTE) {
       modifier.value = newElement?.attributes[name]?.value;
     } else if (type === HistoryActionTypes.COMPONENT_CONTENT) {

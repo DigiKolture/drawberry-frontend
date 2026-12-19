@@ -16,6 +16,7 @@ import { focus } from "@/composables/canvas/focus";
 import { project } from "@/composables/project/project";
 import { compile } from "@/composables/canvas/compile/compile";
 import store from "@/store";
+import { historiesForSave } from "@/store/modules/history/saved-history";
 
 const { undoStack } = history();
 const { updateComponentBorder, removeClasses } = canvas();
@@ -151,7 +152,7 @@ export const actions: ActionTree<CanvasState, RootState> = {
     return AxiosClient.put(`/projects/${projectId}/components/styles`, {
       projectComponents,
       style,
-      histories: undoStack.value,
+      histories: historiesForSave(undoStack.value),
       ...(compiled
         ? {
             compiledHtml: compiled.compiledHtml,

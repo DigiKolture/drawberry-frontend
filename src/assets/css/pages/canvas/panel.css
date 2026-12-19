@@ -41,11 +41,14 @@
     @apply flex flex-col;
 }
 
+/* Group header — 40px, as the Figma "style-accordion": 8px/12px padding, one divider
+   underneath. */
 .panel__tab__head{
-    @apply flex justify-between cursor-pointer;
-    padding: 16px;
-    background-color: #353843;
-    border: 1px solid #1E1F26;
+    @apply flex items-center justify-between cursor-pointer;
+    height: 40px;
+    padding: 8px 12px;
+    background-color: var(--color-grey-40);
+    border-bottom: 1px solid var(--color-grey-60);
 }
 
 .panel__tab__head h5{
@@ -56,9 +59,10 @@
 }
 
 .panel__tab__body{
-    padding: 24px;
+    padding: 12px;
     @apply flex flex-col;
-    row-gap: 24px;
+    row-gap: 16px;
+    border-bottom: 1px solid var(--color-grey-60);
 }
 
 .canvas__panel__singleton__styles{
@@ -69,8 +73,38 @@
 
 .panel__style{
     @apply flex flex-col;
-    row-gap: 6px;
+    row-gap: 8px;
 }
+
+.panel__style__head{
+    @apply flex items-center justify-between;
+    min-height: 13px;
+}
+
+/* A small label beside a section title, e.g. which breakpoint is being edited. */
+.panel__style__badge{
+    @apply uppercase;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--color-brand-dark-blue);
+    color: var(--color-grey-00);
+    font-weight: 500;
+    font-size: 9px;
+    line-height: 12px;
+    letter-spacing: 0.04em;
+}
+
+/* Half-width fields have no room for the word: the badge becomes a dot; its tooltip says "Mobile only". */
+.canvas__panel__styles__row .panel__style__badge{
+    flex: none;
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    font-size: 0;
+    background: var(--color-brand-blue);
+}
+
+
 
 .panel__style__head h5{
     @apply uppercase;
@@ -78,16 +112,11 @@
     font-size: 10px;
     line-height: 13px;
     letter-spacing: 0.04em;
-    color: #848F9F;
+    color: var(--color-grey-15);
 }
 
 .border__radius__style{
-    @apply flex items-center justify-between;
-    background-color: #454856;
-    border-radius: 4px 4px 4px 4px;
-    padding-left: 12px;
-    padding-right: 11px;
-    height: 40px;
+    @apply flex flex-col;
 }
 
 .border__radius__style__icon{
@@ -102,137 +131,196 @@
 
 /*SPACING*/
 
-.spacing__style{
 
+/* SPACING — SpacingStyle (the Figma "Spacing / Inner|Outer active" design): pick a side in
+   the box, or the middle for all sides, then set it below. Inner = padding, Outer = margin. */
+
+.spacing{
+    @apply flex flex-col;
+    row-gap: 16px;
 }
 
-.spacing__style__tab__item{
-    @apply flex flex-col justify-between;
-    height: 128px;
-    background: #454856;
-    border-radius: 4px;
-    padding: 12px;
+.spacing__box{
+    position: relative;
+    height: 72px;
+    border: 1px dashed var(--color-grey-20);
 }
 
-.spacing__style__description{
-    margin-top: 12px;
+.spacing__side,
+.spacing__all{
+    @apply flex items-center justify-center;
+    position: absolute;
+    color: var(--color-grey-20);
+    font-weight: 500;
+    font-size: 9px;
+    line-height: 10px;
+    letter-spacing: 0.04em;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+/* Left and right: 25px wide, full height outside, narrowing to the middle box. */
+.spacing__side.left,
+.spacing__side.right{
+    top: 0;
+    bottom: 0;
+    width: 25px;
+    background: rgba(132, 143, 159, 0.2);
+}
+
+.spacing__side.left{
+    left: 0;
+    clip-path: polygon(0 0, 100% 23px, 100% calc(100% - 23px), 0 100%);
+}
+
+.spacing__side.right{
+    right: 0;
+    clip-path: polygon(0 23px, 100% 0, 100% 100%, 0 calc(100% - 23px));
+}
+
+/* Top and bottom: full width outside, narrowing to the middle box. */
+.spacing__side.top,
+.spacing__side.bottom{
+    left: 0;
+    right: 0;
+    height: 23px;
+    background: rgba(132, 143, 159, 0.1);
+}
+
+.spacing__side.top{
+    top: 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 25px) 100%, 25px 100%);
+}
+
+.spacing__side.bottom{
+    bottom: 0;
+    clip-path: polygon(25px 0, calc(100% - 25px) 0, 100% 100%, 0 100%);
+}
+
+.spacing__all{
+    inset: 23px 25px;
+    border: 1px dashed var(--color-grey-20);
+}
+
+.spacing__side:hover:not([aria-disabled]),
+.spacing__side:focus-visible,
+.spacing__all:hover,
+.spacing__all:focus-visible{
+    background: rgba(24, 115, 205, 0.45);
+    color: var(--color-grey-00);
+}
+
+.spacing__side.active,
+.spacing__all.active{
+    background: var(--color-brand-blue);
+    color: var(--color-grey-00);
+}
+
+.spacing__all.active{
+    border-color: transparent;
+}
+
+/* Clip-path hides an outline, so keyboard focus shows as the hover fill instead. */
+.spacing__side:focus-visible,
+.spacing__all:focus-visible{
+    outline: none;
+}
+
+.spacing__side[aria-disabled]{
+    cursor: not-allowed;
+}
+
+.spacing__side[aria-disabled] span{
+    opacity: 0.5;
+}
+
+.spacing__control{
+    @apply flex flex-col;
+    row-gap: 8px;
+}
+
+.spacing__description{
     font-weight: 400;
     font-size: 10px;
     line-height: 13px;
     letter-spacing: 0.04em;
-    color: #848F9F;
+    color: var(--color-grey-15);
 }
 
-.spacing__style__outer__rect{
-    @apply grid;
-    grid-template-columns: 20px 1fr 20px;
-    grid-template-rows: 24px 24px 24px;
-    border: 1px dotted #1873CD;
-}
-
-.spacing__style__inner__rect{
-    @apply flex justify-center items-center cursor-pointer;
-}
-
-.spacing__style__inner__rect.top{
-    grid-column: 2 / 3;
-    grid-row: 1 / 2;
-}
-
-.spacing__style__inner__rect.left{
-    grid-column: 1 / 2;
-    grid-row: 1 / 4;
-}
-
-.spacing__style__inner__rect.right{
-    grid-column: 3 / 4;
-    grid-row: 1 / 4;
-}
-
-.spacing__style__inner__rect.center{
-    grid-column: 2 / 3;
-    grid-row: 2 / 3;
-}
-
-.spacing__style__inner__rect.bottom{
-    grid-column: 2 / 3;
-    grid-row: 3 / 4;
-}
-
-.spacing__style__inner__rect.active{
-    background: #1873CD;
-}
-
-.spacing__style__inner__rect:hover{
-    background: #1873CD;
-}
-
-.spacing__style__outer__rect div span{
-    @apply uppercase;
-    font-weight: 500;
-    font-size: 9px;
-    line-height: 12px;
-    text-align: center;
-    letter-spacing: 0.04em;
-    color: #848F9F;
-}
 
 /*SHADOW STYLE*/
 
-.shadow__style__tab__item{
+/* The Figma "Effects / Shadow active" design: four slider rows, then the colour. Rows sit
+   8px apart (the panel's rhythm) rather than the design's 16px, so the group reads as one. */
+.shadow__style{
     @apply flex flex-col;
-    row-gap: 10px;
-    padding: 12px;
-    background: #454856;
-    border-radius: 4px;
-}
-
-.shadow__style__tab__item .color__style__container{
-    @apply justify-start;
-    padding: 5px 0 0 0;
-    height: 20px;
-}
-
-.shadow__style__tab__item .color__style__container h5{
-    @apply capitalize;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
+    row-gap: 8px;
 }
 
 /*SHADOW STYLE*/
 
 
-/*COLOR STYLE*/
+/*COLOR STYLE — HEX · editable value · swatch (the Figma colour design). */
 .color__style{
     /*@apply relative;*/
 }
 
 .color__style__container{
-    @apply grid;
-    grid-template-columns: 45px 1fr 40px;
-    height: 40px;
-    padding: 11px 12px;
-    background: #454856;
-    border-radius: 4px 4px 4px 4px;
+    @apply flex items-stretch;
+    height: 32px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--color-grey-30);
 }
 
-.color__style__container h5{
-    @apply text-white uppercase;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 18px;
-    color: #FFFFFF;
+.color__style__label{
+    @apply flex items-center flex-none;
+    padding: 0 12px;
+    color: var(--color-grey-00);
+    font-size: 12px;
+    line-height: 15px;
 }
 
+.color__style__hex{
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-grey-00);
+    font-size: 12px;
+    line-height: 15px;
+    text-transform: uppercase;
+}
 
-.color__style__container .selected__color{
-    @apply justify-self-end;
-    width: 18px;
-    height: 18px;
-    border-radius: 2px;
-    background-color: white;
+.color__style__hex:hover{
+    border-color: var(--color-grey-20);
+}
+
+.color__style__hex:focus{
+    outline: none;
+    border-color: var(--color-brand-blue);
+    background: var(--color-grey-40);
+    caret-color: #6EB4E0;
+}
+
+.color__style__swatch{
+    @apply flex items-center justify-center flex-none;
+    width: 40px;
+}
+
+.color__style__swatch span{
+    width: 16px;
+    height: 16px;
     border: 1px solid var(--color-grey-00);
+    border-radius: 2px;
+}
+
+.color__style__swatch:hover span{
+    transform: scale(1.1);
+}
+
+.color__style__swatch:focus-visible{
+    outline-offset: -2px;
 }
 /*COLOR STYLE*/
 
@@ -246,8 +334,8 @@
     @apply text-white w-full;
     background: #454856;
     border-radius: 4px;
-    height: 40px;
-    padding: 8px 12px;
+    height: 28px;
+    padding: 6px 8px;
     font-weight: 400;
     font-size: 12px;
     line-height: 16px;
@@ -355,9 +443,9 @@
 
 .content__style__media__upload{
     @apply flex justify-between items-center w-full text-white cursor-pointer;
-    padding: 8px;
-    height: 40px;
-    font-size: 13px;
+    padding: 2px 8px 2px 2px;
+    height: 28px;
+    font-size: 12px;
     font-weight: 400;
     line-height: 16px;
     background: #454856;

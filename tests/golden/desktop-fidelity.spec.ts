@@ -573,3 +573,67 @@ test("editor chrome marked data-canvas-chrome is excluded from the compile", asy
   expect(unmarked.hasChrome).toBe(true);
   expect(unmarked.cmpWidth).toBeLessThan(marked.cmpWidth - 50);
 });
+
+// Container settings set from the panel's Flex layout group: every direction × alignment ×
+// distribution a user can pick must compile to tables that put the items where the Canvas does.
+test.describe("Flex layout Container settings", () => {
+  const items = `
+      <div id="a" style="width:80px;height:40px;background:#c33;"></div>
+      <div id="b" style="width:120px;height:24px;background:#39c;"></div>
+      <div id="c" style="width:60px;height:32px;background:#3c9;"></div>`;
+
+  for (const justify of ["flex-start", "center", "flex-end", "space-between"]) {
+    for (const align of ["flex-start", "center", "flex-end"]) {
+      test(`side by side, justify-content:${justify}, align-items:${align}`, async ({
+        page,
+      }) => {
+        const flex = `
+    <div id="row" style="display:flex;flex-direction:row;gap:16px;justify-content:${justify};align-items:${align};height:80px;">${items}
+    </div>`;
+        const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+        expectGeometryMatches(f, t, ["a", "b", "c"]);
+      });
+    }
+  }
+
+  for (const justify of ["flex-start", "center", "flex-end", "space-between"]) {
+    for (const align of ["flex-start", "center", "flex-end"]) {
+      test(`stacked, justify-content:${justify}, align-items:${align}`, async ({
+        page,
+      }) => {
+        const flex = `
+    <div id="col" style="display:flex;flex-direction:column;gap:12px;justify-content:${justify};align-items:${align};height:200px;">${items}
+    </div>`;
+        const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+        expectGeometryMatches(f, t, ["a", "b", "c"]);
+      });
+    }
+  }
+
+  test("a different gap per breakpoint compiles into each layout", async ({
+    page,
+  }) => {
+    const flex = `
+    <div id="row" style="display:flex;flex-direction:row;gap:40px;" data-mobile-style="gap:8px;">
+      <div id="a" style="width:80px;height:40px;background:#c33;"></div>
+      <div id="b" style="width:80px;height:40px;background:#39c;"></div>
+    </div>`;
+    await page.setViewportSize({ width: 900, height: 1200 });
+    const { desktop, mobile } = await measureDesktopThenMobile(page, flex);
+    const { body, media } = await page.evaluate(
+      ([d, m]) => {
+        const c = (window as any).__compile;
+        return { body: c.emit(d, m), media: c.collectMediaQuery(d, m) };
+      },
+      [desktop, mobile]
+    );
+    const tDesktop = await renderTables(page, body, media, WIDTH);
+    expect(
+      Math.abs(tDesktop.b.x - (tDesktop.a.x + tDesktop.a.width) - 40)
+    ).toBeLessThanOrEqual(POS_TOLERANCE);
+    const tMobile = await renderTables(page, body, media, MOBILE_WIDTH);
+    expect(
+      Math.abs(tMobile.b.x - (tMobile.a.x + tMobile.a.width) - 8)
+    ).toBeLessThanOrEqual(POS_TOLERANCE);
+  });
+});

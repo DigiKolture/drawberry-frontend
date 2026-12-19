@@ -55,6 +55,7 @@ img,video{
 
     --color-grey-00: #fff;
     --color-grey-10: #e1e6ed;
+    --color-grey-15: #b4bcc8; /* secondary text and icons on grey-30/40: ≥4.5:1 */
     --color-grey-20: #848f9f;
     --color-grey-30: #454856;
     --color-grey-40: #353843;

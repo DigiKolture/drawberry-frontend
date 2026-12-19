@@ -9,11 +9,14 @@
       @keyup.enter="updateProjectName"
       :disabled="isDisabled"
     />
-    <a v-if="isCanvas" href="#" class="tooltip-wrapper">
+    <a
+      v-if="isCanvas"
+      v-tooltip="CanvasSaveStatusDescriptions[saveStatus.toUpperCase()]"
+      href="#"
+      :aria-label="CanvasSaveStatusDescriptions[saveStatus.toUpperCase()]"
+      @click.prevent
+    >
       <BaseIcon :icon="`canvas/save/${saveStatus}`" />
-      <span class="tooltip-text">{{
-        CanvasSaveStatusDescriptions[saveStatus.toUpperCase()]
-      }}</span>
     </a>
   </div>
 </template>

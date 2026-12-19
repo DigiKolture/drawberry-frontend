@@ -1,18 +1,24 @@
 <template>
   <PanelStyle :modifier="name" title="Letter spacing">
-    <div class="font__size__style">
-      <input v-model="localValue" class="canvas__input__number" type="number" />
-    </div>
+    <BaseNumberField
+      v-model="localValue"
+      icon="canvas/panel/styles/typography/letter-spacing"
+      label="Letter spacing"
+      :min="-20"
+      :max="100"
+      :step="0.1"
+    />
   </PanelStyle>
 </template>
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
 import PanelStyle from "./PanelStyle.vue";
+import BaseNumberField from "@/components/canvas/panel/BaseNumberField.vue";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 
 export default defineComponent({
   name: "LetterSpacingStyle",
-  components: { PanelStyle },
+  components: { PanelStyle, BaseNumberField },
   props: {
     childId: {
       type: String,

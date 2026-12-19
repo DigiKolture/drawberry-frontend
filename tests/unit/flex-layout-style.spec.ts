@@ -638,6 +638,77 @@ describe("Flex layout group", () => {
     });
   });
 
+  describe("wrap", () => {
+    const pressed = (wrapper: any, label: string) =>
+      wrapper.get(`[aria-label="${label}"]`).attributes("aria-pressed");
+    const oneUndoStep = () =>
+      expect(
+        new Set(mockFake.undoStack.map((action) => action.group)).size
+      ).toBe(1);
+
+    it("shows a wrapping row as Wrap", () => {
+      mockFake.focusedElement = layoutContainer({ "flex-wrap": both("wrap") });
+      const wrapper = render();
+      expect(pressed(wrapper, "Wrap")).toBe("true");
+      expect(pressed(wrapper, "Horizontal")).toBe("false");
+      expect(
+        wrapper.get('[aria-label="Wrap"]').attributes("aria-disabled")
+      ).not.toBe("true");
+    });
+
+    it("turns wrapping on for a row, keeping its direction", async () => {
+      mockFake.focusedElement = layoutContainer();
+      const wrapper = render();
+      await wrapper.get('[aria-label="Wrap"]').trigger("click");
+      expect(stored("flex-wrap")).toBe("wrap");
+      expect(stored("flex-direction")).toBe("row");
+      expect(pressed(wrapper, "Wrap")).toBe("true");
+    });
+
+    it("makes a vertical stack a wrapping row in one undo step", async () => {
+      mockFake.focusedElement = layoutContainer({
+        "flex-direction": both("column"),
+      });
+      const wrapper = render();
+      await wrapper.get('[aria-label="Wrap"]').trigger("click");
+      expect(stored("flex-direction")).toBe("row");
+      expect(stored("flex-wrap")).toBe("wrap");
+      expect(mockFake.undoStack).toHaveLength(2);
+      oneUndoStep();
+    });
+
+    it("stops wrapping when Vertical or Horizontal is picked", async () => {
+      mockFake.focusedElement = layoutContainer({ "flex-wrap": both("wrap") });
+      const wrapper = render();
+      await wrapper.get('[aria-label="Vertical"]').trigger("click");
+      expect(stored("flex-direction")).toBe("column");
+      expect(stored("flex-wrap")).toBe("nowrap");
+      oneUndoStep();
+    });
+
+    it("changes only the breakpoint being edited", async () => {
+      mockFake.breakpoint = "mobile";
+      mockFake.focusedElement = layoutContainer();
+      const wrapper = render();
+      await wrapper.get('[aria-label="Wrap"]').trigger("click");
+      expect(stored("flex-wrap", "mobile")).toBe("wrap");
+      expect(stored("flex-wrap", "desktop")).toBeFalsy();
+    });
+
+    // Sections copied before flex-wrap was stored still wrap from their markup.
+    it("reads an older Section's wrap from the Canvas when none is stored", () => {
+      mockFake.focusedElement = layoutContainer();
+      // jsdom has no CSS.escape, which the Canvas lookup uses.
+      const hadCSS = "CSS" in globalThis;
+      if (!hadCSS) (globalThis as any).CSS = { escape: (id: string) => id };
+      document.body.innerHTML = `<div id="workspace-component-item-0"><div id="header_row" style="display:flex;flex-wrap:wrap"></div></div>`;
+      const wrapper = render();
+      expect(pressed(wrapper, "Wrap")).toBe("true");
+      document.body.innerHTML = "";
+      if (!hadCSS) delete (globalThis as any).CSS;
+    });
+  });
+
   describe("reversed containers", () => {
     it("keeps the reverse when the direction is flipped", async () => {
       mockFake.focusedElement = layoutContainer({

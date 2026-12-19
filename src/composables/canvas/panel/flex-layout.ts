@@ -57,6 +57,10 @@ export const directionOf = (flexDirection: string): FlexDirection =>
 export const withDirection = (stored: string, picked: FlexDirection) =>
   stored?.endsWith("-reverse") ? `${picked}-reverse` : picked;
 
+/** True when a flex-wrap value lets items flow onto more lines. */
+export const isWrapping = (flexWrap: string | null | undefined) =>
+  !!flexWrap && flexWrap.startsWith("wrap");
+
 /** How a flex container aligns items when it doesn't say: CSS's "normal" stretches them. */
 export const alignItemsOf = (stored: string) =>
   !stored || stored === "normal" ? "stretch" : stored;

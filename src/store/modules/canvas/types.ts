@@ -92,6 +92,7 @@ export const BREAKPOINT_SCOPED_STYLES = new Set([
   "margin-bottom",
   "margin-top",
   "flex-direction",
+  "flex-wrap",
   "justify-content",
   "align-items",
   "font-size",

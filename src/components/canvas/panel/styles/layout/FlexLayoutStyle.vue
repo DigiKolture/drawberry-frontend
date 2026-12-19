@@ -9,7 +9,7 @@
       <div class="flex__layout__columns">
         <div class="flex__layout__column">
           <BaseSegmentedControl
-            :model-value="currentDirection"
+            :model-value="directionChoice"
             :options="directionOptions"
             label="Direction"
             size="small"
@@ -159,11 +159,13 @@ import {
   isLayoutContainer as isLayoutContainerOn,
   alignItemsOf,
   withDirection,
+  isWrapping,
   isPacked,
   isSpread,
   isSquareLit,
 } from "@/composables/canvas/panel/flex-layout";
 import {
+  canvasElement,
   clearStylePreview,
   layoutPreview,
   previewStyles,
@@ -186,9 +188,8 @@ const DIRECTION_OPTIONS = [
   {
     value: "wrap",
     label: "Wrap",
-    tooltip: "Wrap (soon)",
     path: "M2.5 4.5h8a3 3 0 0 1 0 6h-7M5.5 8 3 10.5 5.5 13",
-    disabled: true,
+    disabled: false,
   },
 ];
 
@@ -220,8 +221,36 @@ export default defineComponent({
     const { modifier: direction } = modifiersUpdater({}, "flex-direction");
     // A container that doesn't store a direction renders CSS's initial value, horizontal.
     const currentDirection = computed(() => directionOf(direction.value));
-    const setDirection = (picked: "row" | "column") => {
-      direction.value = withDirection(direction.value, picked);
+
+    const { modifier: flexWrap } = modifiersUpdater({}, "flex-wrap");
+    // Sections made before flex-wrap was stored still wrap from their markup, so when
+    // nothing is stored, read what the Canvas draws.
+    const wraps = computed(() => {
+      if (flexWrap.value) return isWrapping(flexWrap.value);
+      if (focusedIndex.value === null || !focusedElement.value) return false;
+      const el = canvasElement(focusedIndex.value, focusedElement.value.id);
+      return !!el && isWrapping(getComputedStyle(el).flexWrap);
+    });
+
+    // Wrap is a horizontal row whose items flow onto the next line.
+    const directionChoice = computed(() =>
+      wraps.value && currentDirection.value === "row"
+        ? "wrap"
+        : currentDirection.value
+    );
+
+    /** Vertical, Horizontal or Wrap. Direction and wrap change together: one undo step. */
+    const setDirection = (picked: "row" | "column" | "wrap") => {
+      if (picked === directionChoice.value) return;
+      const group = new ObjectId().toHexString();
+      const nextDirection = withDirection(
+        direction.value,
+        picked === "column" ? "column" : "row"
+      );
+      if (nextDirection !== (direction.value || "row"))
+        updateStyle("flex-direction", nextDirection, -1, group);
+      if (picked === "wrap") updateStyle("flex-wrap", "wrap", -1, group);
+      else if (wraps.value) updateStyle("flex-wrap", "nowrap", -1, group);
     };
 
     const { modifier: gap } = modifiersUpdater({}, "gap");
@@ -424,6 +453,7 @@ export default defineComponent({
       direction,
       setDirection,
       currentDirection,
+      directionChoice,
       directionOptions: DIRECTION_OPTIONS,
       gapPx,
       gapText,

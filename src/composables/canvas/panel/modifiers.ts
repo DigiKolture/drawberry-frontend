@@ -1,4 +1,5 @@
 import { computed } from "vue";
+import * as cheerio from "cheerio";
 import store from "@/store";
 import { history } from "@/composables/canvas/history";
 import { HistoryActionTypes } from "@/store/modules/history/types";
@@ -30,15 +31,24 @@ export function modifiers() {
   const getTargetElement = (childId: string, childIndex: number) =>
     childId ? focusedChildrenElements.value[childIndex] : focusedElement.value;
 
+  /** The value the Section's saved markup gives `style` on an element, or "". */
+  const markupStyle = (elementId: string, style: string): string => {
+    const html = workspaceComponents.value?.[focusedIndex.value]?.html;
+    if (!html) return "";
+    return cheerio.load(html)(`[id="${elementId}"]`).css(style) || "";
+  };
+
   /**
-   * Makes sure the element stores `style` per breakpoint, so it can be read and written. A style
-   * it doesn't store yet starts unset ("") on every breakpoint; a plain value is copied to each.
+   * Makes sure the element stores `style` per breakpoint, so it can be read and written. A plain
+   * value is copied to each breakpoint. A style it doesn't store yet starts as what its markup
+   * says (or "" if nothing), so undo puts that back: the Canvas reads a stored "" as "remove
+   * this style", which would strip a value the component sets only in its markup.
    */
   const ensureStyleEntry = (element: any, style: string) => {
     const styles = element.attributes.style.value;
     const current = styles[style];
     if (current !== null && typeof current === "object") return;
-    const value = current ?? "";
+    const value = current ?? markupStyle(element.id, style);
     styles[style] = Object.fromEntries(
       Object.values(CanvasBreakpoints).map((bp) => [bp, value])
     );

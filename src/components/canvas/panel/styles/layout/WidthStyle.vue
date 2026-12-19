@@ -240,13 +240,6 @@ export default defineComponent({
       const styles = widthStyles(choice, layout.value.axis, fixedPx);
       const group = new ObjectId().toHexString();
       const current = focusedElement.value.attributes.style.value;
-      // A style the component sets in its markup but that isn't stored (Sections synced
-      // before sizing was stored) is recorded first, so undo puts it back instead of "",
-      // which the Canvas reads as "remove". The other breakpoint keeps following the markup.
-      for (const k of SIZING_STYLES) {
-        const drawn = el.value?.style.getPropertyValue(k);
-        if (!current[k] && drawn) current[k] = { desktop: drawn, mobile: null };
-      }
       for (const k of SIZING_STYLES) {
         if (current[k]?.[breakpoint.value] === styles[k]) continue;
         updateStyle(k, styles[k], -1, group);

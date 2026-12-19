@@ -32,7 +32,14 @@ jest.mock("@/store", () => ({
         return 0;
       },
       get "canvas/workspaceComponents"() {
-        return [{ id: "component-1", json: [mockFake.focusedElement] }];
+        // The saved markup is what the fake Canvas draws.
+        return [
+          {
+            id: "component-1",
+            json: [mockFake.focusedElement],
+            html: globalThis.document.body.innerHTML,
+          },
+        ];
       },
       get "history/undoStack"() {
         return mockFake.undoStack;
@@ -200,8 +207,8 @@ describe("Width group", () => {
     await choose(wrapper, "Fixed");
     const flex = mockFake.undoStack.find((a) => a.modifier === "flex");
     expect(flex.previousValue).toBe("1 1 33.333%");
-    // The breakpoint not being edited still follows the markup.
-    expect(stored("flex", "mobile")).toBeNull();
+    // The breakpoint not being edited keeps the markup's value.
+    expect(stored("flex", "mobile")).toBe("1 1 33.333%");
   });
 
   it("shows a component's own sizing as Custom, with what it says", async () => {

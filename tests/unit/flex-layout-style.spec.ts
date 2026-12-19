@@ -14,6 +14,7 @@ const mockFake = reactive({
   focusedElement: null as any,
   undoStack: [] as any[],
   dispatched: [] as string[],
+  html: "",
 });
 
 jest.mock("@/store", () => ({
@@ -33,7 +34,13 @@ jest.mock("@/store", () => ({
         return 0;
       },
       get "canvas/workspaceComponents"() {
-        return [{ id: "component-1", json: [mockFake.focusedElement] }];
+        return [
+          {
+            id: "component-1",
+            json: [mockFake.focusedElement],
+            html: mockFake.html,
+          },
+        ];
       },
       get "history/undoStack"() {
         return mockFake.undoStack;
@@ -95,6 +102,7 @@ beforeEach(() => {
   mockFake.breakpoint = "desktop";
   mockFake.undoStack = [];
   mockFake.dispatched = [];
+  mockFake.html = "";
   mockFake.focusedElement = layoutContainer();
 });
 
@@ -156,6 +164,21 @@ describe("Flex layout group", () => {
     const gap = wrapper.get('input[aria-label="Gap"]')
       .element as HTMLInputElement;
     expect(gap.value).toBe("0");
+  });
+
+  it("undo puts back a gap the component sets only in its markup", async () => {
+    const container = layoutContainer();
+    delete (container.attributes.style.value as any).gap;
+    mockFake.focusedElement = container;
+    mockFake.html =
+      '<div id="header_row" style="display:flex; gap:12px;"></div>';
+    const wrapper = render();
+    const gap = wrapper.get('input[aria-label="Gap"]');
+    await gap.setValue("32");
+    await gap.trigger("change");
+    expect(mockFake.undoStack[0].previousValue).toBe("12px");
+    // Mobile keeps the markup's gap rather than losing it.
+    expect(stored("gap", "mobile")).toBe("12px");
   });
 
   it("sets the gap in pixels on the breakpoint being edited", async () => {

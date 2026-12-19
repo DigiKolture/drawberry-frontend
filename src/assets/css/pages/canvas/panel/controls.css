@@ -126,11 +126,18 @@
     height: 24px;
 }
 
+/* The panel's 16px outline icons, a little larger in the slider layout. */
+.panel__number--slider .panel__number__handle svg[width="16"]{
+    width: 20px;
+    height: 20px;
+}
+
 .panel__number--slider .panel__number__value{
     flex: none;
     justify-content: space-between;
     align-items: center;
-    width: 40px;
+    /* Fits three digits and a minus sign beside the unit. */
+    width: 56px;
     height: 22px;
     padding: 4px;
     border-radius: 2px;
@@ -146,6 +153,26 @@
     height: 14px;
     min-width: 1ch;
     font-size: 11px;
+}
+
+.panel__number__track{
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* A tick at 0, for sliders that go both ways (shadow offsets and spread). The thumb is
+   8px, so its centre runs from 4px to 4px short of the end. */
+.panel__number__zero{
+    position: absolute;
+    top: 50%;
+    left: calc(4px + (100% - 8px) * var(--at));
+    width: 1px;
+    height: 8px;
+    transform: translate(-50%, -50%);
+    background: var(--color-grey-20);
+    pointer-events: none;
 }
 
 .panel__number__range{

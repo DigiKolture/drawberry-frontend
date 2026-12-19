@@ -41,6 +41,12 @@ applying it app-wide means.
   right locked). Pick a side in the box, or the middle for all sides, then drag the icon, the
   slider (0–100) or type (up to 400). Both tabs always show; the one the element lacks is
   locked. Outer "all sides" is one undo step.
+- **Slider rows** (Effects node 6643-12641): icon · slider · 56px value box (fits "-200").
+  `BaseNumberField` takes `slider`, `slider-min` and `slider-max`: the slider covers the usual
+  range, typing goes to `min`/`max`, and a typed value past the slider's end stretches it (held
+  still while dragging). A range crossing 0 gets a tick there. Used by Spacing (0–100, type to
+  400), Shadow (offsets and spread −20–20, type to ±200/±100; blur 0–50, type to 200) and
+  border width (0–20, type to 40). Shadow drops its grey card, as in the design.
 - **Hex colour row** (node 3968-11594): `HEX` label, typed hex value (#RRGGBB, RRGGBB or #RGB;
   keeps alpha; reverts bad input), swatch opens the picker.
 - **Hide rule:** the Layout group's visibility check now matches its field. Card corner radius

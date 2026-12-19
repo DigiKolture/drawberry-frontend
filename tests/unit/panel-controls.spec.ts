@@ -123,6 +123,54 @@ describe("number field", () => {
   });
 });
 
+describe("slider range", () => {
+  const offset = (modelValue: string) =>
+    mount(BaseNumberField, {
+      props: {
+        modelValue,
+        label: "Shadow Y offset",
+        slider: true,
+        min: -200,
+        max: 200,
+        sliderMin: -20,
+        sliderMax: 20,
+      },
+    });
+  const range = (wrapper: ReturnType<typeof offset>) =>
+    wrapper.get('input[type="range"]');
+
+  it("covers the usual range, with a tick at 0 when it goes both ways", () => {
+    const wrapper = offset("4");
+    expect(range(wrapper).attributes("min")).toBe("-20");
+    expect(range(wrapper).attributes("max")).toBe("20");
+    expect(wrapper.get(".panel__number__zero").attributes("style")).toContain(
+      "--at: 0.5"
+    );
+  });
+
+  it("stretches to reach a value typed past its end", () => {
+    const wrapper = offset("-150");
+    expect(range(wrapper).attributes("min")).toBe("-150");
+    expect(range(wrapper).attributes("max")).toBe("20");
+  });
+
+  it("holds still while it's being dragged", async () => {
+    const wrapper = offset("120");
+    await range(wrapper).trigger("pointerdown");
+    await wrapper.setProps({ modelValue: "10" });
+    expect(range(wrapper).attributes("max")).toBe("120");
+    await range(wrapper).trigger("pointerup");
+    expect(range(wrapper).attributes("max")).toBe("20");
+  });
+
+  it("has no tick when it only goes one way", () => {
+    const wrapper = mount(BaseNumberField, {
+      props: { modelValue: "3", label: "Blur", slider: true, sliderMax: 50 },
+    });
+    expect(wrapper.find(".panel__number__zero").exists()).toBe(false);
+  });
+});
+
 describe("segmented control", () => {
   const options = [
     { value: "left", label: "Align text left", icon: "text-align/left" },

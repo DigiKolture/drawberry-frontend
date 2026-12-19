@@ -1,19 +1,20 @@
 <template>
   <div class="shadow__style">
-    <div class="shadow__style__tab__item">
-      <BaseNumberField
-        v-model="localBorder.width"
-        icon="canvas/panel/styles/border/top"
-        label="Border width"
-        :max="40"
-      />
-      <ColorPickerStyle
-        ref="colorPickerStyleRef"
-        :type="ColorPickerTypes.PANEL_BORDER_TOP_COLOR"
-        v-model="localBorder.color"
-        title="Color"
-      />
-    </div>
+    <BaseNumberField
+      v-model="localBorder.width"
+      icon="canvas/panel/styles/border/top"
+      label="Border width"
+      tooltip="Width"
+      slider
+      :max="40"
+      :slider-max="20"
+    />
+    <ColorPickerStyle
+      ref="colorPickerStyleRef"
+      :type="ColorPickerTypes.PANEL_BORDER_TOP_COLOR"
+      v-model="localBorder.color"
+      title="HEX"
+    />
   </div>
 </template>
 

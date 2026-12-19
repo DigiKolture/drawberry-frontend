@@ -131,9 +131,6 @@
 
 /*SPACING*/
 
-.shadow__style__tab__item .panel__number{
-    background: var(--color-grey-40);
-}
 
 /* SPACING — SpacingStyle (the Figma "Spacing / Inner|Outer active" design): pick a side in
    the box, or the middle for all sides, then set it below. Inner = padding, Outer = margin. */
@@ -252,16 +249,10 @@
 
 /*SHADOW STYLE*/
 
-.shadow__style__tab__item{
+/* The Figma "Effects / Shadow active" design: four slider rows, then the colour. */
+.shadow__style{
     @apply flex flex-col;
-    row-gap: 8px;
-    padding: 8px;
-    background: #454856;
-    border-radius: 4px;
-}
-
-.shadow__style__tab__item .color__style__container{
-    background: var(--color-grey-40);
+    row-gap: 16px;
 }
 
 /*SHADOW STYLE*/

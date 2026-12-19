@@ -123,7 +123,7 @@ describe("card corner radius and shadow", () => {
 
   it("shows the card's shadow", () => {
     const wrapper = mount(ShadowStyle);
-    expect(field(wrapper, "Shadow vertical offset").value).toBe("4");
+    expect(field(wrapper, "Shadow Y offset").value).toBe("4");
     expect(field(wrapper, "Shadow blur").value).toBe("8");
   });
 

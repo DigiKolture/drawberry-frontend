@@ -13,17 +13,29 @@
     >
       <BaseIcon v-if="icon" :icon="icon" />
     </span>
-    <input
-      v-if="slider"
-      class="panel__number__range"
-      type="range"
-      :min="min"
-      :max="sliderMax ?? max"
-      :step="step"
-      :value="dragging?.value ?? current"
-      :aria-label="`${label} slider`"
-      @input="slid"
-    />
+    <span v-if="slider" class="panel__number__track">
+      <span
+        v-if="range.min < 0 && range.max > 0"
+        class="panel__number__zero"
+        :style="{ '--at': (0 - range.min) / (range.max - range.min) }"
+        aria-hidden="true"
+      />
+      <input
+        class="panel__number__range"
+        type="range"
+        :min="range.min"
+        :max="range.max"
+        :step="step"
+        :value="dragging?.value ?? current"
+        :aria-label="`${label} slider`"
+        @pointerdown="holdRange"
+        @pointerup="releaseRange"
+        @keydown="holdRange"
+        @keyup="releaseRange"
+        @blur="releaseRange"
+        @input="slid"
+      />
+    </span>
     <span class="panel__number__value">
       <input
         type="text"
@@ -91,7 +103,13 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
-    /** The slider's top end, when it should cover a smaller range than typing allows. */
+    /** The slider's ends, when it should cover a smaller range than typing allows. A
+     *  typed value past either end stretches the slider to reach it. A range that crosses 0
+     *  gets a tick there. */
+    sliderMin: {
+      type: Number,
+      default: undefined,
+    },
     sliderMax: {
       type: Number,
       default: undefined,
@@ -174,6 +192,21 @@ export default defineComponent({
       dragging.value = null;
     };
 
+    // The slider's range: its usual ends, stretched to reach a value typed past them. It
+    // holds still while the slider is in use, so the knob doesn't jump under the pointer.
+    const usualRange = () => ({
+      min: Math.min(props.sliderMin ?? props.min, current.value),
+      max: Math.max(props.sliderMax ?? props.max, current.value),
+    });
+    const heldRange = ref<null | { min: number; max: number }>(null);
+    const range = computed(() => heldRange.value ?? usualRange());
+    const holdRange = () => {
+      heldRange.value ??= usualRange();
+    };
+    const releaseRange = () => {
+      heldRange.value = null;
+    };
+
     const slid = (event: Event) =>
       set(parseFloat((event.target as HTMLInputElement).value));
 
@@ -184,6 +217,9 @@ export default defineComponent({
       typed,
       nudge,
       slid,
+      range,
+      holdRange,
+      releaseRange,
       startDrag,
       moveDrag,
       endDrag,

@@ -95,6 +95,12 @@ export const BREAKPOINT_SCOPED_STYLES = new Set([
   "flex-wrap",
   "justify-content",
   "align-items",
+  // A Layout container child's width (Fill / Fit / Fixed).
+  "flex",
+  "width",
+  "max-width",
+  "min-width",
+  "align-self",
   "font-size",
   "line-height",
   "letter-spacing",

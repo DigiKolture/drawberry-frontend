@@ -87,7 +87,14 @@ the conflict gets resolved here.
   alignment and distribution. Set per breakpoint, so desktop and mobile can differ.
 
 - **Child settings** — how a single child behaves inside its Layout container: whether it
-  grows, how it is sized, and its own alignment.
+  grows, how it is sized, and its own alignment. In the panel, its width is the **Width**
+  group.
+
+- **Width** (Fill / Fit / Fixed) — a Layout container child's width, set per breakpoint.
+  **Fill** stretches into the space left in a row (Fill siblings share it equally), or
+  across a column. **Fit** is as wide as its content (Figma's "Hug"). **Fixed** is a set
+  width in px that still gives way on a screen too narrow for it. A size written in the
+  component that is none of these shows as **Custom** until one is picked.
 
 ## Designs & Components
 

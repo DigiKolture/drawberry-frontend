@@ -1,4 +1,9 @@
 import store from "@/store";
+import {
+  canvasElement,
+  layoutPreview,
+} from "@/composables/canvas/panel/layout-preview";
+import { layoutParentOf } from "@/composables/canvas/panel/child-sizing";
 import { computed } from "vue";
 import { scroll } from "@/composables/canvas/scroll";
 import { CanvasEditableTypes } from "@/store/modules/canvas/types";
@@ -115,6 +120,17 @@ export function panel() {
   const isFocusedLayoutContainer = computed(() =>
     isLayoutContainer(focusedElement.value, store.getters["canvas/breakpoint"])
   );
+
+  // A child of a Layout container gets the Width group. Read off the Canvas, because its
+  // flex parent can be a non-editable wrapper. Images keep their size controls in Media.
+  const isFocusedLayoutChild = computed(() => {
+    void layoutPreview.tick;
+    const index = store.getters["canvas/focusedIndex"];
+    if (index === null || index === undefined || !focusedElement.value)
+      return false;
+    const el = canvasElement(index, focusedElement.value.id);
+    return !!el && el.tagName !== "IMG" && !!layoutParentOf(el);
+  });
 
   const parentStyles = computed(() => {
     let keys: string[] = [];
@@ -278,7 +294,8 @@ export function panel() {
     }
 
     return (
-      (tab.hasFlexLayout && isFocusedLayoutContainer.value) ||
+      (tab.hasFlexLayout &&
+        (isFocusedLayoutContainer.value || isFocusedLayoutChild.value)) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
       // Same rule as the Layout group's Display control, so the group never opens empty.
       // Display shows only for the element itself, and never for a component's first element.
@@ -349,6 +366,7 @@ export function panel() {
   return {
     showTab,
     isFocusedLayoutContainer,
+    isFocusedLayoutChild,
     isParentAttribute,
     isParentStyle,
     hasCurrentOrChildrenStyles,

@@ -13,6 +13,7 @@
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
         <FlexLayoutStyle v-if="isFocusedLayoutContainer" />
+        <WidthStyle v-if="isFocusedLayoutChild" />
         <!--        <HorizontalAlignStyle v-if="hasOwnAttribute('align')" />-->
         <!--        <template v-for="(child, idx) in focusedElement.children">-->
         <!--          <HorizontalAlignStyle-->
@@ -279,12 +280,14 @@ import { panel } from "@/composables/canvas/panel";
 import { focus } from "@/composables/canvas/focus";
 import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
 import BorderTopStyle from "@/components/canvas/panel/styles/BorderTopStyle.vue";
+import WidthStyle from "@/components/canvas/panel/styles/layout/WidthStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
 import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
 
 export default defineComponent({
   name: "CanvasPanelGroupedStyles",
   components: {
+    WidthStyle,
     FlexLayoutStyle,
     VisibilityStyle,
     BorderTopStyle,
@@ -320,6 +323,7 @@ export default defineComponent({
       childHasContent,
       childHasAttribute,
       isFocusedLayoutContainer,
+      isFocusedLayoutChild,
     } = panel();
 
     const { isFocusedTheFirstElement } = focus();
@@ -364,6 +368,7 @@ export default defineComponent({
       styles,
       isFocusedTheFirstElement,
       isFocusedLayoutContainer,
+      isFocusedLayoutChild,
       showStyle,
       showOwnStyle,
       childHasStyle,

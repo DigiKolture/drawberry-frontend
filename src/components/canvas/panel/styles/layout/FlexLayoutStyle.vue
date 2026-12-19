@@ -12,9 +12,9 @@
             :key="option.value"
             type="button"
             :aria-label="option.label"
-            :aria-pressed="direction === option.value ? 'true' : 'false'"
+            :aria-pressed="currentDirection === option.value ? 'true' : 'false'"
             :title="`flex-direction: ${option.value}`"
-            :class="{ active: direction === option.value }"
+            :class="{ active: currentDirection === option.value }"
             @click="direction = option.value"
           >
             {{ option.symbol }}
@@ -23,7 +23,7 @@
         <label class="flex__layout__gap" title="gap">
           <svg
             class="flex__layout__gap__icon"
-            :class="direction"
+            :class="currentDirection"
             viewBox="0 0 16 16"
             aria-hidden="true"
           >
@@ -46,7 +46,7 @@
       <div class="flex__layout__row">
         <div
           class="flex__layout__grid"
-          :class="direction"
+          :class="currentDirection"
           title="justify-content / align-items"
         >
           <template v-for="row in rows" :key="row">
@@ -131,6 +131,9 @@ export default defineComponent({
     const { updateStyle } = modifiers();
     const { modifier: direction } = modifiersUpdater({}, "flex-direction");
 
+    // A container that doesn't store a direction renders CSS's initial value, side by side.
+    const currentDirection = computed(() => directionOf(direction.value));
+
     const { modifier: gap } = modifiersUpdater({}, "gap");
 
     // A gap is stored as "<n>px"; anything unparseable (missing, "normal") reads as 0.
@@ -152,9 +155,10 @@ export default defineComponent({
     );
     const { modifier: alignItems } = modifiersUpdater({}, "align-items");
 
+    // A container that doesn't store an alignment renders CSS's initial value, "normal".
     const alignment = computed(() => ({
-      justifyContent: justifyContent.value,
-      alignItems: alignItems.value,
+      justifyContent: justifyContent.value || "normal",
+      alignItems: alignItems.value || "normal",
     }));
     const spread = computed(() => isSpread(alignment.value));
     const packed = computed(() => isPacked(alignment.value));
@@ -209,6 +213,7 @@ export default defineComponent({
     return {
       isLayoutContainer,
       direction,
+      currentDirection,
       directionOptions,
       gapPx,
       changeGap,

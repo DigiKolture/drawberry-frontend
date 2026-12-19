@@ -346,6 +346,7 @@ export function panel() {
 
   return {
     showTab,
+    isFocusedLayoutContainer,
     isParentAttribute,
     isParentStyle,
     hasCurrentOrChildrenStyles,

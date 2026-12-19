@@ -453,6 +453,81 @@ describe("Flex layout group", () => {
     ).toBe("true");
   });
 
+  // Most library containers set `display: flex` and leave the rest to CSS, so the stored style
+  // has no justify-content, align-items or gap entry at all.
+  describe("container with no flex settings stored", () => {
+    const bareContainer = (display = both("flex")) => ({
+      id: "action_group",
+      children: [],
+      attributes: { style: { value: { display } } },
+    });
+
+    // Vue reports an error thrown in setup as a warning instead of failing the mount.
+    let warn: jest.SpyInstance;
+    beforeEach(() => {
+      warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    });
+    afterEach(() => warn.mockRestore());
+    const vueErrors = () =>
+      warn.mock.calls.filter((call) => String(call[0]).includes("Vue warn"));
+
+    it("stays hidden without an error for an element that isn't a Layout container", () => {
+      mockFake.focusedElement = bareContainer(both("block"));
+      const wrapper = render();
+      expect(wrapper.text()).not.toContain("Flex layout");
+      expect(vueErrors()).toEqual([]);
+    });
+
+    it("shows what the Canvas renders: side by side, no gap, items at the start", () => {
+      mockFake.focusedElement = bareContainer();
+      const wrapper = render();
+      expect(vueErrors()).toEqual([]);
+      expect(
+        wrapper.get('[aria-label="Side by side"]').attributes("aria-pressed")
+      ).toBe("true");
+      const gap = wrapper.get('input[aria-label="Gap"]')
+        .element as HTMLInputElement;
+      expect(gap.value).toBe("0");
+      expect(
+        wrapper.get('[aria-label="Align top left"]').attributes("aria-pressed")
+      ).toBe("true");
+      expect(wrapper.text()).not.toContain("Custom");
+      expect(wrapper.get(".flex__layout__grid").classes()).toContain("row");
+    });
+
+    it("adds the alignment on the breakpoint being edited when a square is clicked", async () => {
+      mockFake.focusedElement = bareContainer();
+      const wrapper = render();
+      await wrapper.get('[aria-label="Align middle center"]').trigger("click");
+      expect(stored("justify-content", "desktop")).toBe("center");
+      expect(stored("align-items", "desktop")).toBe("center");
+      expect(stored("justify-content", "mobile")).toBe("");
+      expect(stored("align-items", "mobile")).toBe("");
+    });
+
+    it("adds a gap", async () => {
+      mockFake.focusedElement = bareContainer();
+      const wrapper = render();
+      const gap = wrapper.get('input[aria-label="Gap"]');
+      await gap.setValue("16");
+      await gap.trigger("change");
+      expect(stored("gap", "desktop")).toBe("16px");
+      expect(stored("gap", "mobile")).toBe("");
+    });
+
+    it("undoes back to no alignment set", async () => {
+      mockFake.focusedElement = bareContainer();
+      const wrapper = render();
+      await wrapper.get('[aria-label="Align bottom right"]').trigger("click");
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      require("@/composables/canvas/history").history().undo();
+      await wrapper.vm.$nextTick();
+      expect(stored("justify-content", "desktop")).toBe("");
+      expect(stored("align-items", "desktop")).toBe("");
+      expect(mockFake.undoStack).toHaveLength(0);
+    });
+  });
+
   describe("breakpoints", () => {
     const mobileStacked = () =>
       layoutContainer({

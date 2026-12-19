@@ -12,7 +12,7 @@
         <VisibilityStyle
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
-        <FlexLayoutStyle />
+        <FlexLayoutStyle v-if="isFocusedLayoutContainer" />
         <!--        <HorizontalAlignStyle v-if="hasOwnAttribute('align')" />-->
         <!--        <template v-for="(child, idx) in focusedElement.children">-->
         <!--          <HorizontalAlignStyle-->
@@ -329,6 +329,7 @@ export default defineComponent({
       childHasStyle,
       childHasContent,
       childHasAttribute,
+      isFocusedLayoutContainer,
     } = panel();
 
     const { isFocusedTheFirstElement } = focus();
@@ -365,6 +366,7 @@ export default defineComponent({
     return {
       styles,
       isFocusedTheFirstElement,
+      isFocusedLayoutContainer,
       showStyle,
       showOwnStyle,
       childHasStyle,

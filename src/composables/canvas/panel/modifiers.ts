@@ -31,6 +31,20 @@ export function modifiers() {
     childId ? focusedChildrenElements.value[childIndex] : focusedElement.value;
 
   /**
+   * Makes sure the element stores `style` per breakpoint, so it can be read and written. A style
+   * it doesn't store yet starts unset ("") on every breakpoint; a plain value is copied to each.
+   */
+  const ensureStyleEntry = (element: any, style: string) => {
+    const styles = element.attributes.style.value;
+    const current = styles[style];
+    if (current !== null && typeof current === "object") return;
+    const value = current ?? "";
+    styles[style] = Object.fromEntries(
+      Object.values(CanvasBreakpoints).map((bp) => [bp, value])
+    );
+  };
+
+  /**
    * @param historyGroup changes made with the same group are undone and redone together
    */
   const updateStyle = (
@@ -40,6 +54,12 @@ export function modifiers() {
     historyGroup?: string
   ) => {
     const syncAcrossBreakpoints = !BREAKPOINT_SCOPED_STYLES.has(style);
+    ensureStyleEntry(
+      childIndex === -1
+        ? focusedElement.value
+        : focusedChildrenElements.value[childIndex],
+      style
+    );
 
     if (childIndex === -1) {
       updateHistory({

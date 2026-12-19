@@ -21,8 +21,9 @@ export function modifiersUpdater(
   const modifier = computed({
     get: () => {
       if (type === HistoryActionTypes.COMPONENT_STYLE) {
+        // A style the element doesn't store yet reads as undefined.
         const styleValue = targetElement.value?.attributes.style.value[name];
-        return styleValue[breakpoint.value];
+        return styleValue?.[breakpoint.value];
       } else if (type === HistoryActionTypes.COMPONENT_ATTRIBUTE) {
         return targetElement.value?.attributes[name]?.value;
       } else if (type === HistoryActionTypes.COMPONENT_CONTENT) {
@@ -44,8 +45,12 @@ export function modifiersUpdater(
 
   watch(targetElement.value, (newElement) => {
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
-      modifier.value =
-        newElement?.attributes.style.value[name][breakpoint.value];
+      // Nothing to sync for a style the element doesn't store; writing it back would record
+      // an undo step and store `undefined`.
+      const value =
+        newElement?.attributes.style.value[name]?.[breakpoint.value];
+      if (value === undefined) return;
+      modifier.value = value;
     } else if (type === HistoryActionTypes.COMPONENT_ATTRIBUTE) {
       modifier.value = newElement?.attributes[name]?.value;
     } else if (type === HistoryActionTypes.COMPONENT_CONTENT) {

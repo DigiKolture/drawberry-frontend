@@ -2,6 +2,7 @@ import { computed, watch } from "vue";
 import { modifiers } from "@/composables/canvas/panel/modifiers";
 import { HistoryActionTypes } from "@/store/modules/history/types";
 import store from "@/store";
+import { styleValueAt } from "@/composables/canvas/modifiers/style-value";
 
 export function modifiersUpdater(
   props: any,
@@ -22,8 +23,10 @@ export function modifiersUpdater(
     get: () => {
       if (type === HistoryActionTypes.COMPONENT_STYLE) {
         // A style the element doesn't store yet reads as undefined.
-        const styleValue = targetElement.value?.attributes.style.value[name];
-        return styleValue?.[breakpoint.value];
+        return styleValueAt(
+          targetElement.value?.attributes.style.value[name],
+          breakpoint.value
+        );
       } else if (type === HistoryActionTypes.COMPONENT_ATTRIBUTE) {
         return targetElement.value?.attributes[name]?.value;
       } else if (type === HistoryActionTypes.COMPONENT_CONTENT) {
@@ -47,8 +50,10 @@ export function modifiersUpdater(
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
       // Nothing to sync for a style the element doesn't store; writing it back would record
       // an undo step and store `undefined`.
-      const value =
-        newElement?.attributes.style.value[name]?.[breakpoint.value];
+      const value = styleValueAt(
+        newElement?.attributes.style.value[name],
+        breakpoint.value
+      );
       if (value === undefined) return;
       modifier.value = value;
     } else if (type === HistoryActionTypes.COMPONENT_ATTRIBUTE) {

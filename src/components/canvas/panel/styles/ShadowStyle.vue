@@ -74,7 +74,7 @@ export default defineComponent({
     };
 
     watch(shadow, (newVal) => {
-      modifier.value = `${newVal.y}${unit} ${newVal.x}${unit} ${newVal.blur}${unit} ${newVal.spread}${unit} ${newVal.color.hex8}`;
+      modifier.value = `${newVal.x}${unit} ${newVal.y}${unit} ${newVal.blur}${unit} ${newVal.spread}${unit} ${newVal.color.hex8}`;
     });
 
     watch(modifier, (newVal) => {

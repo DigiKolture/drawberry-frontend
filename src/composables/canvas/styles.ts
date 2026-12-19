@@ -119,9 +119,10 @@ export function styles() {
       };
     }
     values = values.map((value: string) => value.replace("px", ""));
+    // CSS order: offset-x offset-y blur spread color.
     return {
-      y: values[0],
-      x: values[1],
+      x: values[0],
+      y: values[1],
       blur: values[2],
       spread: values[3],
       color: {

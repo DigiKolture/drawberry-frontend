@@ -249,10 +249,11 @@
 
 /*SHADOW STYLE*/
 
-/* The Figma "Effects / Shadow active" design: four slider rows, then the colour. */
+/* The Figma "Effects / Shadow active" design: four slider rows, then the colour. Rows sit
+   8px apart (the panel's rhythm) rather than the design's 16px, so the group reads as one. */
 .shadow__style{
     @apply flex flex-col;
-    row-gap: 16px;
+    row-gap: 8px;
 }
 
 /*SHADOW STYLE*/

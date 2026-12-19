@@ -176,6 +176,8 @@
 }
 
 .panel__number__range{
+    /* Above the 0 tick, so the knob covers it. */
+    position: relative;
     flex: 1 1 auto;
     min-width: 0;
     height: 16px;

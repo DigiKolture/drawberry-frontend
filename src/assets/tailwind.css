@@ -18,8 +18,8 @@
 @import "css/pages/canvas/panel.css";
 @import "css/pages/canvas/layers.css";
 @import "css/pages/canvas/styles.css";
-@import "css/pages/canvas/panel/slider.css";
 @import "css/pages/canvas/panel/style-tab.css";
+@import "css/pages/canvas/panel/controls.css";
 @import "css/pages/canvas/panel/flex-layout.css";
 @import "css/pages/canvas/panel/color-picker.css";
 @import "css/connectors/manage-connectors.css";

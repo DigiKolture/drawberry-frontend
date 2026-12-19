@@ -5,7 +5,7 @@
 
 .panel__style__tabs__head{
     @apply flex;
-    height: 40px;
+    height: 28px;
     /*background: #353843;*/
     background: #454856;
     border-radius: 4px 4px 4px 4px;
@@ -18,7 +18,7 @@
     font-size: 12px;
     line-height: 16px;
     text-align: center;
-    color: #848F9F;
+    color: var(--color-grey-15);
     background: #353843;
 }
 

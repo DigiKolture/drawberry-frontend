@@ -1,0 +1,154 @@
+<template>
+  <div class="panel__number" :class="{ dragging: dragging !== null }">
+    <span
+      class="panel__number__handle panel__tip"
+      :data-tooltip="tooltip || `${label} · drag to change`"
+      @pointerdown="startDrag"
+      @pointermove="moveDrag"
+      @pointerup="endDrag"
+      @pointercancel="endDrag"
+    >
+      <BaseIcon v-if="icon" :icon="icon" />
+    </span>
+    <span class="panel__number__value">
+      <input
+        type="text"
+        inputmode="decimal"
+        :aria-label="label"
+        :value="text"
+        placeholder="0"
+        :style="{ width: `${Math.max(text.length, 1) + 1}ch` }"
+        @change="typed"
+        @keydown="nudge"
+      />
+      <span v-if="unit" class="panel__number__unit">{{ unit }}</span>
+    </span>
+  </div>
+</template>
+
+<script lang="ts">
+import { computed, defineComponent, ref } from "vue";
+import BaseIcon from "@/components/icon/BaseIcon.vue";
+
+/** A number in the panel: type it, nudge it with the arrow keys, or drag the icon. */
+export default defineComponent({
+  name: "BaseNumberField",
+  components: { BaseIcon },
+  props: {
+    modelValue: {
+      type: [String, Number],
+      default: "",
+    },
+    /** What the number is, in plain words: the field's accessible name and tooltip. */
+    label: {
+      type: String,
+      required: true,
+    },
+    /** A BaseIcon name for the drag handle. */
+    icon: {
+      type: String,
+      default: "",
+    },
+    tooltip: {
+      type: String,
+      default: "",
+    },
+    /** Shown as a faint suffix right after the number; empty for none. */
+    unit: {
+      type: String,
+      default: "PX",
+    },
+    min: {
+      type: Number,
+      default: 0,
+    },
+    max: {
+      type: Number,
+      default: 999,
+    },
+    step: {
+      type: Number,
+      default: 1,
+    },
+  },
+  emits: ["update:modelValue"],
+  setup(props, { emit }) {
+    const decimals = computed(() => {
+      const [, fraction = ""] = String(props.step).split(".");
+      return fraction.length;
+    });
+
+    const clean = (n: number) => {
+      const clamped = Math.min(props.max, Math.max(props.min, n));
+      const rounded = Math.round(clamped / props.step) * props.step;
+      return Number(rounded.toFixed(decimals.value));
+    };
+
+    const current = computed(() => {
+      const n = parseFloat(String(props.modelValue));
+      return Number.isFinite(n) ? n : 0;
+    });
+
+    const dragging = ref<null | {
+      startX: number;
+      start: number;
+      value: number;
+    }>(null);
+
+    const text = computed(() =>
+      String(
+        dragging.value?.value ?? (props.modelValue === "" ? "" : current.value)
+      )
+    );
+
+    const set = (n: number) => {
+      const value = clean(n);
+      if (value !== current.value || props.modelValue === "")
+        emit("update:modelValue", String(value));
+      return value;
+    };
+
+    const typed = (event: Event) => {
+      const input = event.target as HTMLInputElement;
+      const n = parseFloat(input.value);
+      input.value = String(set(Number.isFinite(n) ? n : current.value));
+    };
+
+    const nudge = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      const by = (event.shiftKey ? 10 : 1) * props.step;
+      set(current.value + (event.key === "ArrowUp" ? by : -by));
+    };
+
+    // Dragging updates the value live; the history merges a drag into one undo step.
+    const startDrag = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+      dragging.value = {
+        startX: event.clientX,
+        start: current.value,
+        value: current.value,
+      };
+    };
+
+    const moveDrag = (event: PointerEvent) => {
+      if (!dragging.value) return;
+      const speed = (event.shiftKey ? 10 : 1) * props.step;
+      const value = clean(
+        dragging.value.start + (event.clientX - dragging.value.startX) * speed
+      );
+      if (value === dragging.value.value) return;
+      dragging.value = { ...dragging.value, value };
+      emit("update:modelValue", String(value));
+    };
+
+    const endDrag = () => {
+      dragging.value = null;
+    };
+
+    return { text, dragging, typed, nudge, startDrag, moveDrag, endDrag };
+  },
+});
+</script>

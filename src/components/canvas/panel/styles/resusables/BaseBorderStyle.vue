@@ -1,9 +1,11 @@
 <template>
   <div class="shadow__style">
     <div class="shadow__style__tab__item">
-      <BaseSliderIcon
+      <BaseNumberField
         v-model="localBorder.width"
         icon="canvas/panel/styles/border/top"
+        label="Border width"
+        :max="40"
       />
       <ColorPickerStyle
         ref="colorPickerStyleRef"
@@ -19,7 +21,7 @@
 import { defineComponent, ref, reactive, watch } from "vue";
 import ColorPickerStyle from "@/components/canvas/panel/ColorPickerStyle.vue";
 import { ColorPickerTypes } from "@/store/modules/modals/types";
-import BaseSliderIcon from "@/components/canvas/panel/BaseSliderIcon.vue";
+import BaseNumberField from "@/components/canvas/panel/BaseNumberField.vue";
 
 export default defineComponent({
   name: "BaseBorderStyle",
@@ -30,7 +32,7 @@ export default defineComponent({
     },
   },
   components: {
-    BaseSliderIcon,
+    BaseNumberField,
     ColorPickerStyle,
   },
   emits: ["update:modelValue"], // Important: declare the emit

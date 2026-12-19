@@ -1,25 +1,23 @@
 <template>
-  <PanelStyle :modifier="name" :name="name">
-    <div class="number__row__style__container">
-      <div class="panel__style__head">
-        <h5>Margin top</h5>
-      </div>
-      <div class="number__row__style">
-        <input v-model="localStyleValue" />
-        <span>PX</span>
-      </div>
-    </div>
+  <PanelStyle :modifier="name" :name="name" title="Margin top">
+    <BaseNumberField
+      v-model="localStyleValue"
+      icon="canvas/panel/styles/margin/top"
+      label="Margin top"
+      :max="400"
+    />
   </PanelStyle>
 </template>
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
+import BaseNumberField from "@/components/canvas/panel/BaseNumberField.vue";
 import { helpers } from "@/composables/helpers";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 
 export default defineComponent({
   name: "MarginTopStyle",
-  components: { PanelStyle },
+  components: { PanelStyle, BaseNumberField },
   props: {
     childId: {
       type: String,

@@ -1,26 +1,23 @@
 <template>
   <PanelStyle :modifier="name" title="Text Align">
-    <div class="align__style">
-      <BaseButtonIcon
-        v-for="option in alignOptions"
-        :key="option.align"
-        :class="{ active: option.align === modifier }"
-        :icon="option.icon"
-        @click="changeAlignment(option.align)"
-      />
-    </div>
+    <BaseSegmentedControl
+      :model-value="modifier"
+      :options="alignOptions"
+      label="Text align"
+      @update:model-value="changeAlignment"
+    />
   </PanelStyle>
 </template>
 
 <script lang="ts">
 import { defineComponent } from "vue";
 import PanelStyle from "./PanelStyle.vue";
-import BaseButtonIcon from "@/components/icon/BaseButtonIcon.vue";
+import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 
 export default defineComponent({
   name: "TextAlignStyle",
-  components: { BaseButtonIcon, PanelStyle },
+  components: { BaseSegmentedControl, PanelStyle },
   props: {
     childId: {
       type: String,
@@ -39,9 +36,21 @@ export default defineComponent({
     const { modifier } = modifiersUpdater(props, name);
 
     const alignOptions = [
-      { icon: "canvas/panel/styles/text-align/left", align: "left" },
-      { icon: "canvas/panel/styles/text-align/center", align: "center" },
-      { icon: "canvas/panel/styles/text-align/right", align: "right" },
+      {
+        icon: "canvas/panel/styles/text-align/left",
+        value: "left",
+        label: "Align text left",
+      },
+      {
+        icon: "canvas/panel/styles/text-align/center",
+        value: "center",
+        label: "Align text center",
+      },
+      {
+        icon: "canvas/panel/styles/text-align/right",
+        value: "right",
+        label: "Align text right",
+      },
     ];
 
     const changeAlignment = (option: string) => {

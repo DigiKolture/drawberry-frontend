@@ -20,9 +20,11 @@
             <span v-if="centerValue">{{ centerValue }}</span>
           </div>
         </div>
-        <BaseSliderIcon
+        <BaseNumberField
           v-model="singlePadding"
           icon="canvas/panel/styles/spacing"
+          label="Padding"
+          :max="200"
         />
       </div>
       <p class="spacing__style__description">
@@ -34,13 +36,13 @@
 <script lang="ts">
 import { defineComponent, reactive, ref, watch, nextTick } from "vue";
 import PanelStyle from "./PanelStyle.vue";
-import BaseSliderIcon from "../BaseSliderIcon.vue";
+import BaseNumberField from "../BaseNumberField.vue";
 import { styles } from "@/composables/canvas/styles";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 
 export default defineComponent({
   name: "PaddingStyle",
-  components: { BaseSliderIcon, PanelStyle },
+  components: { BaseNumberField, PanelStyle },
   props: {
     childId: {
       type: String,

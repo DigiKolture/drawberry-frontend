@@ -1,9 +1,11 @@
 <template>
   <PanelStyle :modifier="name" title="Border radius">
     <div class="border__radius__style">
-      <BaseSliderIcon
+      <BaseNumberField
         v-model="localValue"
         icon="canvas/panel/styles/border-radius"
+        label="Corner radius"
+        :max="200"
       />
     </div>
   </PanelStyle>
@@ -11,12 +13,12 @@
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
 import PanelStyle from "./PanelStyle.vue";
-import BaseSliderIcon from "../BaseSliderIcon.vue";
+import BaseNumberField from "../BaseNumberField.vue";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 
 export default defineComponent({
   name: "BorderRadiusStyle",
-  components: { BaseSliderIcon, PanelStyle },
+  components: { BaseNumberField, PanelStyle },
 
   props: {
     childId: {

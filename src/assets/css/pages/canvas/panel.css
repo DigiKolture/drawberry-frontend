@@ -69,7 +69,7 @@
 
 .panel__style{
     @apply flex flex-col;
-    row-gap: 6px;
+    row-gap: 8px;
 }
 
 .panel__style__head{
@@ -90,22 +90,34 @@
     letter-spacing: 0.04em;
 }
 
+/* Half-width fields have no room for the word: the badge becomes a dot (its tooltip still says it). */
+.canvas__panel__styles__row .panel__style__badge{
+    flex: none;
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    font-size: 0;
+    background: var(--color-brand-blue);
+}
+
+.canvas__panel__styles__row .panel__style__badge.panel__tip::after{
+    font-size: 11px;
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
 .panel__style__head h5{
     @apply uppercase;
     font-weight: 500;
     font-size: 10px;
     line-height: 13px;
     letter-spacing: 0.04em;
-    color: #848F9F;
+    color: var(--color-grey-15);
 }
 
 .border__radius__style{
-    @apply flex items-center justify-between;
-    background-color: #454856;
-    border-radius: 4px 4px 4px 4px;
-    padding-left: 12px;
-    padding-right: 11px;
-    height: 40px;
+    @apply flex flex-col;
 }
 
 .border__radius__style__icon{
@@ -125,11 +137,17 @@
 }
 
 .spacing__style__tab__item{
-    @apply flex flex-col justify-between;
-    height: 128px;
+    @apply flex flex-col;
+    row-gap: 8px;
     background: #454856;
     border-radius: 4px;
-    padding: 12px;
+    padding: 8px;
+}
+
+/* Number fields inside a raised card sit one step darker so they keep their shape. */
+.spacing__style__tab__item .panel__number,
+.shadow__style__tab__item .panel__number{
+    background: var(--color-grey-40);
 }
 
 .spacing__style__description{
@@ -138,7 +156,7 @@
     font-size: 10px;
     line-height: 13px;
     letter-spacing: 0.04em;
-    color: #848F9F;
+    color: var(--color-grey-15);
 }
 
 .spacing__style__outer__rect{
@@ -192,15 +210,15 @@
     line-height: 12px;
     text-align: center;
     letter-spacing: 0.04em;
-    color: #848F9F;
+    color: var(--color-grey-15);
 }
 
 /*SHADOW STYLE*/
 
 .shadow__style__tab__item{
     @apply flex flex-col;
-    row-gap: 10px;
-    padding: 12px;
+    row-gap: 8px;
+    padding: 8px;
     background: #454856;
     border-radius: 4px;
 }
@@ -227,10 +245,10 @@
 }
 
 .color__style__container{
-    @apply grid;
+    @apply grid items-center;
     grid-template-columns: 45px 1fr 40px;
-    height: 40px;
-    padding: 11px 12px;
+    height: 28px;
+    padding: 4px 8px;
     background: #454856;
     border-radius: 4px 4px 4px 4px;
 }
@@ -238,16 +256,16 @@
 .color__style__container h5{
     @apply text-white uppercase;
     font-weight: 400;
-    font-size: 14px;
-    line-height: 18px;
+    font-size: 12px;
+    line-height: 16px;
     color: #FFFFFF;
 }
 
 
 .color__style__container .selected__color{
     @apply justify-self-end;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     border-radius: 2px;
     background-color: white;
     border: 1px solid var(--color-grey-00);
@@ -264,8 +282,8 @@
     @apply text-white w-full;
     background: #454856;
     border-radius: 4px;
-    height: 40px;
-    padding: 8px 12px;
+    height: 28px;
+    padding: 6px 8px;
     font-weight: 400;
     font-size: 12px;
     line-height: 16px;
@@ -373,9 +391,9 @@
 
 .content__style__media__upload{
     @apply flex justify-between items-center w-full text-white cursor-pointer;
-    padding: 8px;
-    height: 40px;
-    font-size: 13px;
+    padding: 2px 8px 2px 2px;
+    height: 28px;
+    font-size: 12px;
     font-weight: 400;
     line-height: 16px;
     background: #454856;

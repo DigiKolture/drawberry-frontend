@@ -1,0 +1,185 @@
+/* PANEL CONTROLS — shared look for the edit panel's controls (see
+   .scratch/panel-ui-patterns/patterns.md). Controls are 28px tall on an 8px rhythm. */
+
+/* Keyboard focus: a ring for keyboard users only, never after a mouse click. */
+.canvas__panel button:focus-visible,
+.canvas__panel [tabindex]:focus-visible{
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 1px;
+}
+
+/* Icons inside shared controls follow the control's text color. */
+.panel__number__handle svg [fill]:not([fill="none"]),
+.panel__segmented svg [fill]:not([fill="none"]){
+    fill: currentColor;
+}
+
+.panel__number__handle svg [stroke]:not([stroke="none"]),
+.panel__segmented svg [stroke]:not([stroke="none"]){
+    stroke: currentColor;
+}
+
+/* NUMBER FIELD — BaseNumberField: drag the icon, type, or nudge with ↑/↓ (Shift ×10). */
+
+.panel__number{
+    @apply relative flex items-center;
+    height: 28px;
+    min-width: 0;
+    padding-right: 8px;
+    background: var(--color-grey-30);
+    border-radius: 4px;
+    color: var(--color-grey-15);
+}
+
+.panel__number:hover{
+    box-shadow: inset 0 0 0 1px var(--color-grey-20);
+}
+
+.panel__number:has(input:focus){
+    outline: 2px solid var(--color-brand-blue);
+    outline-offset: 1px;
+}
+
+.panel__number__handle{
+    @apply flex flex-none items-center justify-center;
+    width: 28px;
+    height: 100%;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.panel__number__handle:hover,
+.panel__number.dragging .panel__number__handle{
+    @apply text-white;
+}
+
+.panel__number__handle svg{
+    width: 16px;
+    height: 16px;
+}
+
+.panel__number__value{
+    @apply flex items-baseline;
+    flex: 1 1 auto;
+    min-width: 0;
+    column-gap: 3px;
+}
+
+.panel__number__value input{
+    min-width: 2ch;
+    max-width: 100%;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    color: var(--color-grey-00);
+    font-size: 12px;
+}
+
+.panel__number__value input::placeholder{
+    color: var(--color-grey-20);
+}
+
+.panel__number__value input:focus{
+    border: none;
+    outline: none;
+}
+
+/* The unit is a faint suffix right after the number. */
+.panel__number__unit{
+    color: var(--color-grey-20);
+    font-size: 10px;
+    line-height: 13px;
+    letter-spacing: 0.04em;
+}
+
+/* SEGMENTED CONTROL — BaseSegmentedControl: pick one of a few options. */
+
+.panel__segmented{
+    @apply grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    height: 28px;
+    padding: 2px;
+    column-gap: 2px;
+    background: var(--color-grey-40);
+    border-radius: 4px;
+}
+
+.panel__segmented button{
+    @apply flex items-center justify-center;
+    min-width: 26px;
+    border-radius: 3px;
+    color: var(--color-grey-15);
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.panel__segmented button svg{
+    width: 16px;
+    height: 16px;
+}
+
+/* Stroke-path options (no icon file) draw with the text color. */
+.panel__segmented button svg:not([width]) path{
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.panel__segmented button:hover:not(:disabled){
+    @apply text-white;
+    background: var(--color-grey-50);
+}
+
+.panel__segmented button.active{
+    @apply text-white;
+    background: var(--color-grey-30);
+}
+
+.panel__segmented button:disabled{
+    @apply cursor-not-allowed;
+    color: var(--color-grey-20);
+    opacity: 0.5;
+}
+
+/* Panel tooltip: plain-language help on hover or keyboard focus, after a short pause. */
+
+.panel__tip{
+    position: relative;
+}
+
+.panel__tip::after{
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    z-index: 30;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #000;
+    color: var(--color-grey-10);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s ease 0s, visibility 0s linear 0.12s;
+}
+
+.panel__tip:hover::after,
+.panel__tip:focus-visible::after{
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.12s ease 0.4s, visibility 0s linear 0.4s;
+}
+
+.panel__number.dragging .panel__tip::after,
+.panel__tip[aria-expanded="true"]::after{
+    display: none;
+}

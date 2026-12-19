@@ -2,21 +2,29 @@
   <PanelStyle :modifier="name" title="Shadow">
     <div class="shadow__style">
       <div class="shadow__style__tab__item">
-        <BaseSliderIcon
+        <BaseNumberField
           v-model="shadow.y"
           icon="canvas/panel/styles/shadow/y"
+          label="Shadow vertical offset"
+          :min="-99"
         />
-        <BaseSliderIcon
+        <BaseNumberField
           v-model="shadow.x"
           icon="canvas/panel/styles/shadow/x"
+          label="Shadow horizontal offset"
+          :min="-99"
         />
-        <BaseSliderIcon
+        <BaseNumberField
           v-model="shadow.blur"
           icon="canvas/panel/styles/shadow/blur"
+          label="Shadow blur"
+          :min="0"
         />
-        <BaseSliderIcon
+        <BaseNumberField
           v-model="shadow.spread"
           icon="canvas/panel/styles/shadow/spread"
+          label="Shadow spread"
+          :min="-99"
         />
         <ColorPickerStyle
           :type="ColorPickerTypes.PANEL_BOX_SHADOW_COLOR"
@@ -30,7 +38,7 @@
 <script lang="ts">
 import { defineComponent, reactive, ref, watch } from "vue";
 import PanelStyle from "./PanelStyle.vue";
-import BaseSliderIcon from "../BaseSliderIcon.vue";
+import BaseNumberField from "../BaseNumberField.vue";
 import ColorPickerStyle from "@/components/canvas/panel/ColorPickerStyle.vue";
 import { styles } from "@/composables/canvas/styles";
 import { ColorPickerTypes } from "@/store/modules/modals/types";
@@ -50,7 +58,7 @@ export default defineComponent({
       required: false,
     },
   },
-  components: { ColorPickerStyle, BaseSliderIcon, PanelStyle },
+  components: { ColorPickerStyle, BaseNumberField, PanelStyle },
 
   setup(props) {
     const name = "box-shadow";

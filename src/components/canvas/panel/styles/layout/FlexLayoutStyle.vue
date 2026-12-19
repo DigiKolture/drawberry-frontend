@@ -3,39 +3,17 @@
     v-if="isLayoutContainer"
     modifier="flex-layout"
     title="Flex layout"
+    breakpoint-scoped
   >
-    <template #badge>
-      <span v-if="breakpoint === 'mobile'" class="panel__style__badge">
-        Mobile
-      </span>
-    </template>
     <div class="flex__layout__style">
       <div class="flex__layout__columns">
         <div class="flex__layout__column">
-          <div
-            class="flex__layout__direction"
-            role="group"
-            aria-label="Direction"
-          >
-            <button
-              v-for="option in directionOptions"
-              :key="option.value"
-              type="button"
-              class="panel__tip"
-              :aria-label="option.label"
-              :data-tooltip="option.tooltip"
-              :disabled="option.disabled"
-              :aria-pressed="
-                currentDirection === option.value ? 'true' : 'false'
-              "
-              :class="{ active: currentDirection === option.value }"
-              @click="direction = option.value"
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path :d="option.icon" />
-              </svg>
-            </button>
-          </div>
+          <BaseSegmentedControl
+            :model-value="currentDirection"
+            :options="directionOptions"
+            label="Direction"
+            @update:model-value="direction = $event"
+          />
           <div
             class="flex__layout__grid"
             :class="[currentDirection, { spread }]"
@@ -168,6 +146,7 @@ import {
 } from "vue";
 import store from "@/store";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
+import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
 import ObjectId from "bson-objectid";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 import { modifiers } from "@/composables/canvas/panel/modifiers";
@@ -196,21 +175,21 @@ const DIRECTION_OPTIONS = [
     value: "column",
     label: "Vertical",
     tooltip: "Vertical layout",
-    icon: "M8 2.5v11M4 9.5l4 4 4-4",
+    path: "M8 2.5v11M4 9.5l4 4 4-4",
     disabled: false,
   },
   {
     value: "row",
     label: "Horizontal",
     tooltip: "Horizontal layout",
-    icon: "M2.5 8h11M9.5 4l4 4-4 4",
+    path: "M2.5 8h11M9.5 4l4 4-4 4",
     disabled: false,
   },
   {
     value: "wrap",
     label: "Wrap",
     tooltip: "Wrap (coming soon)",
-    icon: "M2.5 4.5h8a3 3 0 0 1 0 6h-7M5.5 8 3 10.5 5.5 13",
+    path: "M2.5 4.5h8a3 3 0 0 1 0 6h-7M5.5 8 3 10.5 5.5 13",
     disabled: true,
   },
 ];
@@ -226,7 +205,7 @@ const POSITION: Record<string, "start" | "center" | "end"> = {
 
 export default defineComponent({
   name: "FlexLayoutStyle",
-  components: { PanelStyle },
+  components: { PanelStyle, BaseSegmentedControl },
   setup() {
     const focusedElement = computed(
       () => store.getters["canvas/focusedElement"]

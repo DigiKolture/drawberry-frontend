@@ -1,11 +1,32 @@
 # Panel UI patterns from the Flex layout redesign
 
-Status: needs-triage
+Status: in progress — items 1–8 applied on `design/panel-ui-patterns`; 9 and 10 wait (see below)
 
 The Flex layout group (`FlexLayoutStyle.vue`, `flex-layout.css`) was redesigned to feel like
 Figma's Auto layout. Some of what it introduced is specific to flex; the items below are
 patterns the rest of the edit panel should share. Each lists where it lives today and what
 applying it app-wide means.
+
+## Applied (branch `design/panel-ui-patterns`, stacked on the Flex layout branch)
+
+- **1 grey-15:** section titles, hints, tab labels and colour-picker labels.
+- **2 + 3 `BaseNumberField`** (`src/components/canvas/panel/BaseNumberField.vue`): drag the icon
+  (Shift ×10), type, or ↑/↓ (Shift ×10); clamped; faint unit; faint 0 when empty. It replaces
+  `BaseSlider`/`BaseSliderIcon` (deleted with `slider.css`) in corner radius, padding, the four
+  shadow values and border width, and the plain inputs in size, line height, letter spacing and
+  margin top/bottom. A drag is one undo step: those styles are in the history's merge list.
+- **4 `BaseSegmentedControl`** (`BaseSegmentedControl.vue`): text align, horizontal and vertical
+  align, Display, and the Flex layout direction.
+- **5 + 6:** `.panel__tip` tooltips and the keyboard focus ring moved to
+  `src/assets/css/pages/canvas/panel/controls.css`; every segmented option and number field
+  has a plain-language name and tooltip.
+- **7:** selects, number inputs, colour rows, text inputs, media upload and style tabs are 28px;
+  section gaps are 8px.
+- **8:** `PanelStyle` shows the Mobile badge on its own for any style in
+  `BREAKPOINT_SCOPED_STYLES` (or with `breakpoint-scoped`); in half-width rows it's a blue dot.
+
+Not done: 9 (no second field needs an option menu yet) and 10 (padding/margin preview belongs to
+the spacing conversation). `helpers/tooltip.css` is still used outside the panel, so it stays.
 
 ## Patterns to roll out
 

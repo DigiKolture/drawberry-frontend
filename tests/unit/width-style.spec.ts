@@ -193,6 +193,17 @@ describe("Width group", () => {
     expect(stored("flex", "desktop")).toBe("");
   });
 
+  it("undo puts back a width the component sets in its markup", async () => {
+    // Not stored, only drawn from the markup, as on Sections synced before sizing was stored.
+    canvas("display:flex;", "flex:1 1 33.333%;");
+    const wrapper = await render();
+    await choose(wrapper, "Fixed");
+    const flex = mockFake.undoStack.find((a) => a.modifier === "flex");
+    expect(flex.previousValue).toBe("1 1 33.333%");
+    // The breakpoint not being edited still follows the markup.
+    expect(stored("flex", "mobile")).toBeNull();
+  });
+
   it("shows a component's own sizing as Custom, with what it says", async () => {
     canvas("display:flex;", "flex:1 1 33.333%; max-width:33.333%;");
     const wrapper = await render();

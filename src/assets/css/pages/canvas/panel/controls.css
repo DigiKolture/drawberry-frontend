@@ -20,6 +20,12 @@
     stroke: currentColor;
 }
 
+/* Outline icons: the SVG loader drops fill="none", which would fill them black. */
+.panel__number__handle svg [stroke]:not([fill]),
+.panel__segmented svg [stroke]:not([fill]){
+    fill: none;
+}
+
 /* NUMBER FIELD — BaseNumberField: drag the icon, type, or nudge with ↑/↓ (Shift ×10). */
 
 .panel__number{

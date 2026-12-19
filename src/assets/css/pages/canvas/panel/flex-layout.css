@@ -1,6 +1,7 @@
 /* FLEX LAYOUT STYLE — Container settings of a Layout container.
-   Two columns, like Figma's Auto layout: direction over the alignment grid on the left, gap on
-   the right (padding will join it later). Controls are 28px tall on an 8px rhythm. */
+   Like Figma's Auto layout: direction across the top; below it the alignment grid on the left
+   and, on the right, gap over the container's own width (when it sits in a Layout container
+   itself), lined up with the grid's edges. Controls are 28px tall on an 8px rhythm. */
 
 .flex__layout__style{
     @apply flex flex-col;
@@ -20,6 +21,7 @@
 
 .flex__layout__column--fill{
     flex: 1 1 auto;
+    justify-content: space-between;
     width: auto;
     min-width: 0;
 }

@@ -13,7 +13,8 @@
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
         <FlexLayoutStyle v-if="isFocusedLayoutContainer" />
-        <WidthStyle v-if="isFocusedLayoutChild" />
+        <!-- A Layout container's own width sits in its Flex layout group. -->
+        <WidthStyle v-if="isFocusedLayoutChild && !isFocusedLayoutContainer" />
         <!--        <HorizontalAlignStyle v-if="hasOwnAttribute('align')" />-->
         <!--        <template v-for="(child, idx) in focusedElement.children">-->
         <!--          <HorizontalAlignStyle-->

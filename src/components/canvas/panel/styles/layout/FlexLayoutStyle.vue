@@ -6,15 +6,15 @@
     breakpoint-scoped
   >
     <div class="flex__layout__style">
+      <BaseSegmentedControl
+        :model-value="directionChoice"
+        :options="directionOptions"
+        label="Direction"
+        size="small"
+        @update:model-value="setDirection"
+      />
       <div class="flex__layout__columns">
         <div class="flex__layout__column">
-          <BaseSegmentedControl
-            :model-value="directionChoice"
-            :options="directionOptions"
-            label="Direction"
-            size="small"
-            @update:model-value="setDirection"
-          />
           <div
             class="flex__layout__grid"
             :class="[currentDirection, { spread }]"
@@ -124,8 +124,11 @@
               </button>
             </div>
           </div>
+          <!-- A container that is also a child: its own width, under its children's gap. -->
+          <WidthField v-if="childLayout" caption />
         </div>
       </div>
+      <p v-if="childLayout" class="width__says">{{ childSentence }}</p>
       <p v-for="value in custom" :key="value" class="flex__layout__custom">
         Custom: {{ value }}
       </p>
@@ -171,6 +174,8 @@ import {
   previewStyles,
 } from "@/composables/canvas/panel/layout-preview";
 import { vTooltip } from "@/composables/tooltip";
+import WidthField from "@/components/canvas/panel/styles/layout/WidthField.vue";
+import { useChildWidth } from "@/composables/canvas/panel/child-width";
 
 const DIRECTION_OPTIONS = [
   {
@@ -205,7 +210,7 @@ const POSITION: Record<string, "start" | "center" | "end"> = {
 export default defineComponent({
   name: "FlexLayoutStyle",
   directives: { tooltip: vTooltip },
-  components: { PanelStyle, BaseSegmentedControl },
+  components: { WidthField, PanelStyle, BaseSegmentedControl },
   setup() {
     const focusedElement = computed(
       () => store.getters["canvas/focusedElement"]
@@ -447,7 +452,12 @@ export default defineComponent({
       clearStylePreview();
     });
 
+    // When the container is itself a child of a Layout container, its width sits here too.
+    const { layout: childLayout, sentence: childSentence } = useChildWidth();
+
     return {
+      childLayout,
+      childSentence,
       isLayoutContainer,
       breakpoint,
       direction,

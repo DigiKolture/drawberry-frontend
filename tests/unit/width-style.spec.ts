@@ -110,8 +110,12 @@ const render = async () => {
   return wrapper;
 };
 
+/** What the width field shows: a word for Fill / Fit / Custom, the px for Fixed. */
+const shown = (wrapper: any) =>
+  (wrapper.get('input[aria-label="Width"]').element as HTMLInputElement).value;
+
 const choose = async (wrapper: any, name: string) => {
-  await wrapper.get(".width__mode").trigger("click");
+  await wrapper.get('button[aria-label="Width options"]').trigger("click");
   await wrapper
     .get(`[role="menuitemradio"][aria-label="${name}"]`)
     .trigger("click");
@@ -134,7 +138,7 @@ describe("Width group", () => {
   it("shows for a child of a Layout container", async () => {
     const wrapper = await render();
     expect(wrapper.text()).toContain("Width");
-    expect(wrapper.get(".width__mode").text()).toBe("Fit");
+    expect(shown(wrapper)).toBe("Fit");
   });
 
   it("stays hidden when the parent isn't a Layout container", async () => {
@@ -172,7 +176,7 @@ describe("Width group", () => {
 
   it("typing a number makes it Fixed at that width", async () => {
     const wrapper = await render();
-    const input = wrapper.get('input[aria-label="Width in px"]');
+    const input = wrapper.get('input[aria-label="Width"]');
     await input.setValue("180");
     await input.trigger("change");
     redraw();
@@ -180,13 +184,25 @@ describe("Width group", () => {
     await settle();
     expect(stored("width")).toBe("180px");
     expect(stored("flex")).toBe("0 0 auto");
-    expect(wrapper.get(".width__mode").text()).toBe("Fixed");
+    // A Fixed width shows its number, set, with its unit.
+    expect(shown(wrapper)).toBe("180");
+    expect(wrapper.find(".width__field.set").exists()).toBe(true);
     expect(wrapper.text()).toContain("Stays 180 px wide");
+  });
+
+  it("shows the px in place of the word while it's being typed in", async () => {
+    const wrapper = await render();
+    const input = wrapper.get('input[aria-label="Width"]');
+    expect(shown(wrapper)).toBe("Fit");
+    await input.trigger("focus");
+    expect(shown(wrapper)).toMatch(/^\d+$/);
+    await input.trigger("blur");
+    expect(shown(wrapper)).toBe("Fit");
   });
 
   it("ignores a width that isn't a number", async () => {
     const wrapper = await render();
-    const input = wrapper.get('input[aria-label="Width in px"]');
+    const input = wrapper.get('input[aria-label="Width"]');
     await input.setValue("wide");
     await input.trigger("change");
     expect(mockFake.undoStack).toHaveLength(0);
@@ -214,7 +230,7 @@ describe("Width group", () => {
   it("shows a component's own sizing as Custom, with what it says", async () => {
     canvas("display:flex;", "flex:1 1 33.333%; max-width:33.333%;");
     const wrapper = await render();
-    expect(wrapper.get(".width__mode").text()).toBe("Custom");
+    expect(shown(wrapper)).toBe("Custom");
     expect(wrapper.text()).toContain(
       "Sized in the component as flex: 1 1 33.333%; max-width: 33.333%"
     );
@@ -222,11 +238,11 @@ describe("Width group", () => {
 
   it("describes each choice in words that follow the parent's direction", async () => {
     const wrapper = await render();
-    await wrapper.get(".width__mode").trigger("click");
+    await wrapper.get('button[aria-label="Width options"]').trigger("click");
     expect(wrapper.text()).toContain("Stretch into the space left in the row");
     canvas("display:flex; flex-direction:column;");
     const column = await render();
-    await column.get(".width__mode").trigger("click");
+    await column.get('button[aria-label="Width options"]').trigger("click");
     expect(column.text()).toContain("Stretch across the column");
   });
 });

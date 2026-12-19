@@ -779,3 +779,44 @@ describe("Flex layout group", () => {
     });
   });
 });
+
+describe("a Layout container that is also a child", () => {
+  const nextFrame = () =>
+    new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+
+  beforeAll(() => {
+    // jsdom has no CSS.escape, which the Canvas lookup uses.
+    (globalThis as any).CSS = { escape: (s: string) => s };
+  });
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  /** Puts the container on a fake Canvas, inside a parent with the given display. */
+  const onCanvas = (parentDisplay: string) => {
+    document.body.innerHTML =
+      `<div id="workspace-component-item-0"><div class="workspace__component__items__list">` +
+      `<div style="display:${parentDisplay};"><div id="header_row" style="display:flex;"></div></div>` +
+      `</div></div>`;
+  };
+
+  it("shows its own width under the gap, captioned, with what it does", async () => {
+    onCanvas("flex");
+    const wrapper = mount(FlexLayoutStyle, { attachTo: document.body });
+    await nextFrame();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('input[aria-label="Width"]').exists()).toBe(true);
+    expect(wrapper.get(".width__caption").text()).toBe("Width");
+    expect(wrapper.text()).toContain("As wide as what's inside it");
+    wrapper.unmount();
+  });
+
+  it("has no width field when its parent isn't a Layout container", async () => {
+    onCanvas("block");
+    const wrapper = mount(FlexLayoutStyle, { attachTo: document.body });
+    await nextFrame();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('input[aria-label="Width"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+});

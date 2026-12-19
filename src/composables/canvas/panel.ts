@@ -2,6 +2,7 @@ import store from "@/store";
 import { computed } from "vue";
 import { scroll } from "@/composables/canvas/scroll";
 import { CanvasEditableTypes } from "@/store/modules/canvas/types";
+import { isLayoutContainer } from "@/composables/canvas/panel/flex-layout";
 
 export function panel() {
   const { scrollTo } = scroll();
@@ -13,6 +14,7 @@ export function panel() {
     attributes: string[];
     isContent?: boolean;
     hasVisibility?: boolean;
+    hasFlexLayout?: boolean;
   }
 
   const tabsStyles: Record<string, TabStyles> = {
@@ -23,6 +25,7 @@ export function panel() {
       // attributes: ["align", "valign"],
       attributes: [],
       hasVisibility: true,
+      hasFlexLayout: true,
     },
     spacing: {
       title: "Spacing",
@@ -108,6 +111,10 @@ export function panel() {
     const firstElement = componentItem.json[0];
     return focusedElement.value.id === firstElement.id;
   });
+
+  const isFocusedLayoutContainer = computed(() =>
+    isLayoutContainer(focusedElement.value, store.getters["canvas/breakpoint"])
+  );
 
   const parentStyles = computed(() => {
     let keys: string[] = [];
@@ -271,6 +278,7 @@ export function panel() {
     }
 
     return (
+      (tab.hasFlexLayout && isFocusedLayoutContainer.value) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
       (tab.hasVisibility &&
         hasChildOrParentContent("visibility") &&
@@ -338,6 +346,7 @@ export function panel() {
 
   return {
     showTab,
+    isFocusedLayoutContainer,
     isParentAttribute,
     isParentStyle,
     hasCurrentOrChildrenStyles,

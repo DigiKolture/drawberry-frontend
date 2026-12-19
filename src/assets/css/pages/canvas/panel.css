@@ -72,6 +72,24 @@
     row-gap: 6px;
 }
 
+.panel__style__head{
+    @apply flex items-center justify-between;
+    min-height: 13px;
+}
+
+/* A small label beside a section title, e.g. which breakpoint is being edited. */
+.panel__style__badge{
+    @apply uppercase;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--color-brand-dark-blue);
+    color: var(--color-grey-00);
+    font-weight: 500;
+    font-size: 9px;
+    line-height: 12px;
+    letter-spacing: 0.04em;
+}
+
 .panel__style__head h5{
     @apply uppercase;
     font-weight: 500;

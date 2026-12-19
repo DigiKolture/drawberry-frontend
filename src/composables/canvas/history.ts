@@ -4,6 +4,7 @@ import { helpers } from "@/composables/helpers";
 import ObjectId from "bson-objectid";
 
 import {
+  BaseHistoryAction,
   HistoryAction,
   HistoryActionTypes,
   ProjectComponentAddDeleteHistoryAction,
@@ -13,6 +14,7 @@ import {
 } from "@/store/modules/history/types";
 import { focus } from "@/composables/canvas/focus";
 import {
+  BREAKPOINT_SCOPED_STYLES,
   CanvasBreakpoints,
   CanvasEditableTypes,
 } from "@/store/modules/canvas/types";
@@ -88,7 +90,9 @@ export function history() {
         (stack: HistoryAction) =>
           stack.type === action.type &&
           stack.workspaceComponentItemId === action.workspaceComponentItemId &&
-          stack.elementId === action.elementId
+          stack.elementId === action.elementId &&
+          stack.modifier === action.modifier &&
+          stack.breakpoint === action.breakpoint
       );
 
       if (matchingActions.length > 0) {
@@ -328,7 +332,11 @@ export function history() {
     const element = workspaceComponent.json[elementIndex];
 
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
-      Object.values(CanvasBreakpoints).forEach((bp) => {
+      const breakpoints =
+        action.breakpoint && BREAKPOINT_SCOPED_STYLES.has(modifier)
+          ? [action.breakpoint]
+          : Object.values(CanvasBreakpoints);
+      breakpoints.forEach((bp) => {
         element.attributes.style.value[modifier][bp] = value;
       });
       return await updateElementFocusAndScroll(
@@ -392,21 +400,34 @@ export function history() {
     return element;
   };
 
+  /** Pops the last action plus any actions recorded in the same group just before it. */
+  const popStep = (stack: HistoryAction[]): HistoryAction[] => {
+    const groupOf = (action: HistoryAction) =>
+      (action as BaseHistoryAction).group;
+    const step = [stack.pop() as HistoryAction];
+    const group = groupOf(step[0]);
+    while (
+      group &&
+      stack.length > 0 &&
+      groupOf(stack[stack.length - 1]) === group
+    ) {
+      step.push(stack.pop() as HistoryAction);
+    }
+    return step;
+  };
+
   const undo = () => {
     if (undoStack.value.length === 0) {
       return;
     }
 
-    const lastAction = undoStack.value.pop();
-    const result = update(lastAction, true);
+    const step = popStep(undoStack.value);
+    for (const action of step) {
+      if (update(action, true) === null) return;
+    }
 
-    if (result === null) return;
-
-    // store.commit("canvas/UPDATE_ELEMENT_IN_COMPONENTS_DOM", {
-    //   elementId,
-    //   componentIndex,
-    // });
-    redoStack.value.push(lastAction);
+    // Pushed in reverse so redo pops them in the order they were first applied.
+    for (const action of [...step].reverse()) redoStack.value.push(action);
     store.commit("history/SET_REDO_STACK", redoStack.value);
   };
 
@@ -415,15 +436,12 @@ export function history() {
       return;
     }
 
-    const lastAction: HistoryAction = redoStack.value.pop();
-    const result = update(lastAction, false);
-    if (result === null) return;
+    const step = popStep(redoStack.value);
+    for (const action of step) {
+      if (update(action, false) === null) return;
+    }
 
-    // store.commit("canvas/UPDATE_ELEMENT_IN_COMPONENTS_DOM", {
-    //   elementId,
-    //   componentIndex,
-    // });
-    undoStack.value.push(lastAction);
+    for (const action of [...step].reverse()) undoStack.value.push(action);
     store.commit("history/SET_UNDO_STACK", undoStack.value);
   };
 

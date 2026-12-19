@@ -81,3 +81,21 @@ export enum CanvasBreakpoints {
   DESKTOP = "desktop",
   MOBILE = "mobile",
 }
+
+/**
+ * Styles that can differ between breakpoints: editing one changes only the breakpoint being
+ * edited. Every other style is kept the same on all breakpoints.
+ */
+export const BREAKPOINT_SCOPED_STYLES = new Set([
+  "gap",
+  "padding",
+  "margin-bottom",
+  "margin-top",
+  "flex-direction",
+  "justify-content",
+  "align-items",
+  "font-size",
+  "line-height",
+  "letter-spacing",
+  "font-weight",
+]);

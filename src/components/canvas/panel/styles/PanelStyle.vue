@@ -2,6 +2,7 @@
   <section :id="modifier" class="panel__style">
     <div v-if="title" class="panel__style__head">
       <h5>{{ title }}</h5>
+      <slot name="badge" />
     </div>
     <div class="panel__style__body">
       <slot />

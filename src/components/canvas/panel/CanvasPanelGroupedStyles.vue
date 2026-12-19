@@ -12,6 +12,7 @@
         <VisibilityStyle
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
+        <FlexLayoutStyle v-if="isFocusedLayoutContainer" />
         <!--        <HorizontalAlignStyle v-if="hasOwnAttribute('align')" />-->
         <!--        <template v-for="(child, idx) in focusedElement.children">-->
         <!--          <HorizontalAlignStyle-->
@@ -287,10 +288,12 @@ import MarginBottomStyle from "@/components/canvas/panel/styles/spacing/MarginBo
 import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
 import BorderTopStyle from "@/components/canvas/panel/styles/BorderTopStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
+import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
 
 export default defineComponent({
   name: "CanvasPanelGroupedStyles",
   components: {
+    FlexLayoutStyle,
     VisibilityStyle,
     BorderTopStyle,
     BackgroundImageAttribute,
@@ -326,6 +329,7 @@ export default defineComponent({
       childHasStyle,
       childHasContent,
       childHasAttribute,
+      isFocusedLayoutContainer,
     } = panel();
 
     const { isFocusedTheFirstElement } = focus();
@@ -362,6 +366,7 @@ export default defineComponent({
     return {
       styles,
       isFocusedTheFirstElement,
+      isFocusedLayoutContainer,
       showStyle,
       showOwnStyle,
       childHasStyle,

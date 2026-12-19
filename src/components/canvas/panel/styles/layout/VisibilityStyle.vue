@@ -4,6 +4,7 @@
       :model-value="modifier"
       :options="alignOptions"
       label="Display"
+      size="small"
       @update:model-value="changeVisibility"
     />
   </PanelStyle>

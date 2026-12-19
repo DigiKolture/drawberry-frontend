@@ -5,8 +5,9 @@
       <slot name="badge">
         <span
           v-if="showMobileBadge"
-          class="panel__style__badge panel__tip"
-          data-tooltip="Changes here apply to mobile only"
+          v-tooltip="'Mobile only'"
+          class="panel__style__badge"
+          tabindex="0"
           >Mobile</span
         >
       </slot>
@@ -23,9 +24,11 @@ import {
   BREAKPOINT_SCOPED_STYLES,
   CanvasBreakpoints,
 } from "@/store/modules/canvas/types";
+import { vTooltip } from "@/composables/tooltip";
 
 export default defineComponent({
   name: "PanelStyle",
+  directives: { tooltip: vTooltip },
   props: {
     modifier: {
       type: String,

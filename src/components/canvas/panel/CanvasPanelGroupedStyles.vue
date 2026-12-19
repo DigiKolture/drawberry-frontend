@@ -40,31 +40,25 @@
         :properties="tabsStyles.spacing"
         :show-body="tabStates[tabsStyles.spacing.index]"
       >
-        <PaddingStyle v-if="showOwnStyle('padding')" />
+        <!-- One spacing control per element: Inner is its padding, Outer its margins. -->
+        <SpacingStyle
+          v-if="hasOwnSpacing"
+          :has-padding="showOwnStyle('padding')"
+          :has-margin="
+            showOwnStyle('margin-top') || showOwnStyle('margin-bottom')
+          "
+        />
         <template v-for="(child, idx) in focusedElement.children">
-          <PaddingStyle
-            v-if="childHasStyle(idx as number, 'padding')"
+          <SpacingStyle
+            v-if="childHasSpacing(idx as number)"
             :key="child"
             :child-id="child"
             :child-index="idx"
-          />
-        </template>
-        <MarginTopStyle v-if="showOwnStyle('margin-top')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <MarginTopStyle
-            v-if="childHasStyle(idx as number, 'margin-top')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
-        </template>
-        <MarginBottomStyle v-if="showOwnStyle('margin-bottom')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <MarginBottomStyle
-            v-if="childHasStyle(idx as number, 'margin-bottom')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
+            :has-padding="childHasStyle(idx as number, 'padding')"
+            :has-margin="
+              childHasStyle(idx as number, 'margin-top') ||
+              childHasStyle(idx as number, 'margin-bottom')
+            "
           />
         </template>
       </PanelTab>
@@ -267,7 +261,7 @@
 import { computed, defineComponent } from "vue";
 import store from "@/store";
 import PanelTab from "@/components/canvas/panel/tabs/PanelTab.vue";
-import PaddingStyle from "@/components/canvas/panel/styles/PaddingStyle.vue";
+import SpacingStyle from "@/components/canvas/panel/styles/spacing/SpacingStyle.vue";
 import FontSizeStyle from "@/components/canvas/panel/styles/FontSizeStyle.vue";
 import FontWeightStyle from "@/components/canvas/panel/styles/FontWeightStyle.vue";
 import LineHeightStyle from "@/components/canvas/panel/styles/LineHeightStyle.vue";
@@ -283,8 +277,6 @@ import BorderRadiusStyle from "@/components/canvas/panel/styles/BorderRadiusStyl
 import ImageAttribute from "@/components/canvas/panel/styles/ImageAttribute.vue";
 import { panel } from "@/composables/canvas/panel";
 import { focus } from "@/composables/canvas/focus";
-import MarginTopStyle from "@/components/canvas/panel/styles/spacing/MarginTopStyle.vue";
-import MarginBottomStyle from "@/components/canvas/panel/styles/spacing/MarginBottomStyle.vue";
 import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
 import BorderTopStyle from "@/components/canvas/panel/styles/BorderTopStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
@@ -297,8 +289,6 @@ export default defineComponent({
     VisibilityStyle,
     BorderTopStyle,
     BackgroundImageAttribute,
-    MarginBottomStyle,
-    MarginTopStyle,
     ImageAttribute,
     BorderRadiusStyle,
     TextColorStyle,
@@ -312,7 +302,7 @@ export default defineComponent({
     LineHeightStyle,
     FontWeightStyle,
     FontSizeStyle,
-    PaddingStyle,
+    SpacingStyle,
     PanelTab,
   },
   setup() {
@@ -355,6 +345,11 @@ export default defineComponent({
       );
     });
 
+    const SPACING = ["padding", "margin-top", "margin-bottom"];
+    const hasOwnSpacing = computed(() => SPACING.some((s) => showOwnStyle(s)));
+    const childHasSpacing = (index: number) =>
+      SPACING.some((s) => childHasStyle(index, s));
+
     const toggleTabContents = (index: number) => {
       store.commit("panel/TOGGLE_TAB_STATE", index.toString());
     };
@@ -364,6 +359,8 @@ export default defineComponent({
     };
 
     return {
+      hasOwnSpacing,
+      childHasSpacing,
       styles,
       isFocusedTheFirstElement,
       isFocusedLayoutContainer,

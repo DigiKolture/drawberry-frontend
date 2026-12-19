@@ -280,9 +280,11 @@ export function panel() {
     return (
       (tab.hasFlexLayout && isFocusedLayoutContainer.value) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
+      // Same rule as the Layout group's Display control, so the group never opens empty.
+      // Display shows only for the element itself, and never for a component's first element.
       (tab.hasVisibility &&
-        hasChildOrParentContent("visibility") &&
-        !isFocusedTheFirstElement.value) //Show visibility only if not the first element
+        hasContent("visibility") &&
+        !isFocusedTheFirstElement.value)
     );
   };
 

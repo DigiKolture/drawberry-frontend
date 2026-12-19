@@ -7,7 +7,7 @@
       <LineHeightStyle v-if="showStyle('line-height')" />
       <LetterSpacingStyle v-if="showStyle('letter-spacing')" />
     </div>
-    <PaddingStyle v-if="showStyle('padding')" />
+    <SpacingStyle v-if="showStyle('padding')" has-padding />
     <ShadowStyle v-if="showStyle('box-shadow')" />
 
     <TextColorStyle v-if="showStyle('color')" />
@@ -36,7 +36,7 @@ import LetterSpacingStyle from "@/components/canvas/panel/styles/LetterSpacingSt
 import HorizontalAlignStyle from "@/components/canvas/panel/styles/HorizontalAlignStyle.vue";
 import store from "@/store";
 import HrefAttribute from "@/components/canvas/panel/styles/HrefAttribute.vue";
-import PaddingStyle from "@/components/canvas/panel/styles/PaddingStyle.vue";
+import SpacingStyle from "@/components/canvas/panel/styles/spacing/SpacingStyle.vue";
 import VerticalAlignStyle from "@/components/canvas/panel/styles/VerticalAlignStyle.vue";
 import TextAlignStyle from "@/components/canvas/panel/styles/TextAlignStyle.vue";
 
@@ -45,7 +45,7 @@ export default defineComponent({
   components: {
     TextAlignStyle,
     VerticalAlignStyle,
-    PaddingStyle,
+    SpacingStyle,
     HrefAttribute,
     HorizontalAlignStyle,
     LetterSpacingStyle,

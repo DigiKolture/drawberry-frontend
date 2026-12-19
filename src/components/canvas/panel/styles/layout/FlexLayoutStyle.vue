@@ -12,6 +12,7 @@
             :model-value="currentDirection"
             :options="directionOptions"
             label="Direction"
+            size="small"
             @update:model-value="direction = $event"
           />
           <div
@@ -52,12 +53,8 @@
             @mouseleave="hoveringGap = false"
           >
             <span
-              class="flex__layout__gap__handle panel__tip"
-              :data-tooltip="
-                spread
-                  ? 'Gap: Auto spreads items edge to edge'
-                  : 'Gap between items · drag to change'
-              "
+              v-tooltip="spread ? 'Auto gap' : 'Gap'"
+              class="flex__layout__gap__handle"
               @pointerdown="startDrag"
               @pointermove="moveDrag"
               @pointerup="endDrag"
@@ -94,9 +91,9 @@
             </span>
             <button
               type="button"
-              class="flex__layout__gap__toggle panel__tip"
+              v-tooltip="'Gap options'"
+              class="flex__layout__gap__toggle"
               aria-label="Gap options"
-              data-tooltip="Fixed or Auto gap"
               :aria-expanded="menuOpen ? 'true' : 'false'"
               @click="menuOpen = !menuOpen"
             >
@@ -169,26 +166,25 @@ import {
   layoutPreview,
   previewStyles,
 } from "@/composables/canvas/panel/layout-preview";
+import { vTooltip } from "@/composables/tooltip";
 
 const DIRECTION_OPTIONS = [
   {
     value: "column",
     label: "Vertical",
-    tooltip: "Vertical layout",
     path: "M8 2.5v11M4 9.5l4 4 4-4",
     disabled: false,
   },
   {
     value: "row",
     label: "Horizontal",
-    tooltip: "Horizontal layout",
     path: "M2.5 8h11M9.5 4l4 4-4 4",
     disabled: false,
   },
   {
     value: "wrap",
     label: "Wrap",
-    tooltip: "Wrap (coming soon)",
+    tooltip: "Wrap (soon)",
     path: "M2.5 4.5h8a3 3 0 0 1 0 6h-7M5.5 8 3 10.5 5.5 13",
     disabled: true,
   },
@@ -205,6 +201,7 @@ const POSITION: Record<string, "start" | "center" | "end"> = {
 
 export default defineComponent({
   name: "FlexLayoutStyle",
+  directives: { tooltip: vTooltip },
   components: { PanelStyle, BaseSegmentedControl },
   setup() {
     const focusedElement = computed(

@@ -303,6 +303,3 @@
     color: var(--color-brand-orange);
 }
 
-.flex__layout__gap.dragging .panel__tip::after{
-    display: none;
-}

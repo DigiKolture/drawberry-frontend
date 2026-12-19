@@ -3,6 +3,14 @@ import { reactive } from "vue";
 import BaseNumberField from "@/components/canvas/panel/BaseNumberField.vue";
 import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
+import { tooltip, TOOLTIP_ID } from "@/composables/tooltip";
+
+// Hovers an element and waits out the tooltip's delay; returns what the tooltip says.
+const hoverTip = async (el: { trigger: (event: string) => Promise<void> }) => {
+  await el.trigger("mouseenter");
+  jest.advanceTimersByTime(500);
+  return tooltip.visible ? tooltip.text : "";
+};
 
 const mockFake = reactive({ breakpoint: "desktop" });
 
@@ -25,7 +33,13 @@ jest.mock("@/components/icon/BaseIcon.vue", () => ({
 }));
 
 beforeEach(() => {
+  jest.useFakeTimers();
   mockFake.breakpoint = "desktop";
+  tooltip.visible = false;
+});
+
+afterEach(() => {
+  jest.useRealTimers();
 });
 
 describe("number field", () => {
@@ -51,10 +65,18 @@ describe("number field", () => {
     );
   });
 
-  it("explains itself in plain words", () => {
-    expect(
-      field().get(".panel__number__handle").attributes("data-tooltip")
-    ).toBe("Font size · drag to change");
+  it("names itself in a short tooltip", async () => {
+    expect(await hoverTip(field().get(".panel__number__handle"))).toBe(
+      "Font size"
+    );
+  });
+
+  it("can sit beside a slider", async () => {
+    const wrapper = field({ slider: true, sliderMax: 50 });
+    const range = wrapper.get('input[type="range"]');
+    expect(range.attributes("max")).toBe("50");
+    await range.setValue("30");
+    expect(emitted(wrapper)).toEqual(["30"]);
   });
 
   it.each([
@@ -134,17 +156,85 @@ describe("segmented control", () => {
     expect(wrapper.emitted("update:modelValue")).toEqual([["center"]]);
   });
 
-  it("uses the label as the tooltip unless one is given", () => {
+  it("uses the label as the tooltip unless one is given", async () => {
     const wrapper = control();
-    expect(
-      wrapper.get('[aria-label="Align text left"]').attributes("data-tooltip")
-    ).toBe("Align text left");
-    expect(wrapper.get('[aria-label="Wrap"]').attributes("data-tooltip")).toBe(
+    expect(await hoverTip(wrapper.get('[aria-label="Align text left"]'))).toBe(
+      "Align text left"
+    );
+    expect(await hoverTip(wrapper.get('[aria-label="Wrap"]'))).toBe(
       "Wrap (coming soon)"
     );
     expect(
-      wrapper.get('[aria-label="Wrap"]').attributes("disabled")
+      wrapper.get('[aria-label="Wrap"]').attributes("aria-disabled")
     ).toBeDefined();
+  });
+
+  it("ignores a click on a locked option", async () => {
+    const wrapper = control();
+    await wrapper.get('[aria-label="Wrap"]').trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+
+  it("can show words instead of icons, and a small size", async () => {
+    const wrapper = mount(BaseSegmentedControl, {
+      props: {
+        modelValue: "inner",
+        label: "Spacing",
+        display: "text",
+        size: "small",
+        options: [
+          { value: "inner", label: "Inner", tooltip: "Padding" },
+          { value: "outer", label: "Outer" },
+        ],
+      },
+    });
+    const [inner, outer] = wrapper.findAll("button");
+    expect(inner.text()).toBe("Inner");
+    expect(wrapper.classes()).toContain("panel__segmented--small");
+    // The words are the name; a tooltip shows only when it adds something.
+    expect(await hoverTip(inner)).toBe("Padding");
+    await inner.trigger("mouseleave");
+    expect(await hoverTip(outer)).toBe("");
+  });
+});
+
+describe("tooltip", () => {
+  const control = () =>
+    mount(BaseSegmentedControl, {
+      props: {
+        modelValue: "a",
+        label: "Group",
+        options: [{ value: "a", label: "Align left" }],
+      },
+    });
+
+  it("waits a moment before showing, and links itself for screen readers", async () => {
+    const button = control().get("button");
+    await button.trigger("mouseenter");
+    jest.advanceTimersByTime(100);
+    expect(tooltip.visible).toBe(false);
+    jest.advanceTimersByTime(400);
+    expect(tooltip.visible).toBe(true);
+    expect(button.attributes("aria-describedby")).toBe(TOOLTIP_ID);
+  });
+
+  it("hides when the pointer leaves or presses", async () => {
+    const button = control().get("button");
+    expect(await hoverTip(button)).toBe("Align left");
+    await button.trigger("mouseleave");
+    expect(tooltip.visible).toBe(false);
+
+    expect(await hoverTip(button)).toBe("Align left");
+    await button.trigger("pointerdown");
+    expect(tooltip.visible).toBe(false);
+    expect(button.attributes("aria-describedby")).toBeUndefined();
+  });
+
+  it("hides on Escape", async () => {
+    const button = control().get("button");
+    await hoverTip(button);
+    await button.trigger("keydown", { key: "Escape" });
+    expect(tooltip.visible).toBe(false);
   });
 });
 

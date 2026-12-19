@@ -1,6 +1,6 @@
 # Panel UI patterns from the Flex layout redesign
 
-Status: in progress — items 1–8 applied on `design/panel-ui-patterns`; 9 and 10 wait (see below)
+Status: in progress — items 1–8 and the review pass applied on `design/panel-ui-patterns`; 9 and 10 wait (see below)
 
 The Flex layout group (`FlexLayoutStyle.vue`, `flex-layout.css`) was redesigned to feel like
 Figma's Auto layout. Some of what it introduced is specific to flex; the items below are
@@ -24,6 +24,28 @@ applying it app-wide means.
   section gaps are 8px.
 - **8:** `PanelStyle` shows the Mobile badge on its own for any style in
   `BREAKPOINT_SCOPED_STYLES` (or with `breakpoint-scoped`); in half-width rows it's a blue dot.
+
+### Review pass (Figma file `fHDEnfEC4JrvxAUgbaWDZI`)
+
+- **Tooltip:** `v-tooltip` directive (`src/composables/tooltip.ts`) + one `BaseTooltip`
+  teleported to `body`, so it's never clipped by the panel's scroll area. Shows after 400ms on
+  hover or keyboard focus, hides on leave, press or Escape, sets `aria-describedby`, flips above
+  near the bottom edge. Replaces `.panel__tip` / `data-tooltip` and `.tooltip-wrapper`. Copy is
+  one or two words ("Gap", "Mobile only", "Pick color").
+- **Tabs** (node 3967-10981): `BaseSegmentedControl` takes `display` (icon, text, both) and
+  `size` (default 32px, small 28px). Display and Flex direction use small. Text tabs get a
+  tooltip only when one adds something. Locked options use `aria-disabled`, so they still
+  explain themselves on hover ("Wrap (soon)", "No margin here").
+- **Spacing** (nodes 3965-11431, 6642-12636, 6642-12635): `SpacingStyle.vue` replaces
+  PaddingStyle and Margin top/bottom. Inner = padding, Outer = top and bottom margin (left and
+  right locked). Pick a side in the box, or the middle for all sides, then drag the icon, the
+  slider (0–100) or type (up to 400). Both tabs always show; the one the element lacks is
+  locked. Outer "all sides" is one undo step.
+- **Hex colour row** (node 3968-11594): `HEX` label, typed hex value (#RRGGBB, RRGGBB or #RGB;
+  keeps alpha; reverts bad input), swatch opens the picker.
+- **Hide rule:** the Layout group's visibility check now matches its field. Card corner radius
+  and shadow show at their baseline values (fixed in `32c3719`). Font weights show names
+  (`89bde48`).
 
 Not done: 9 (no second field needs an option menu yet) and 10 (padding/margin preview belongs to
 the spacing conversation). `helpers/tooltip.css` is still used outside the panel, so it stays.

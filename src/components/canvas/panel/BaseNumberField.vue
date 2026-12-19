@@ -1,8 +1,11 @@
 <template>
-  <div class="panel__number" :class="{ dragging: dragging !== null }">
+  <div
+    class="panel__number"
+    :class="{ dragging: dragging !== null, 'panel__number--slider': slider }"
+  >
     <span
-      class="panel__number__handle panel__tip"
-      :data-tooltip="tooltip || `${label} · drag to change`"
+      v-tooltip="tooltip || label"
+      class="panel__number__handle"
       @pointerdown="startDrag"
       @pointermove="moveDrag"
       @pointerup="endDrag"
@@ -10,6 +13,17 @@
     >
       <BaseIcon v-if="icon" :icon="icon" />
     </span>
+    <input
+      v-if="slider"
+      class="panel__number__range"
+      type="range"
+      :min="min"
+      :max="sliderMax ?? max"
+      :step="step"
+      :value="dragging?.value ?? current"
+      :aria-label="`${label} slider`"
+      @input="slid"
+    />
     <span class="panel__number__value">
       <input
         type="text"
@@ -29,10 +43,12 @@
 <script lang="ts">
 import { computed, defineComponent, ref } from "vue";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
+import { vTooltip } from "@/composables/tooltip";
 
 /** A number in the panel: type it, nudge it with the arrow keys, or drag the icon. */
 export default defineComponent({
   name: "BaseNumberField",
+  directives: { tooltip: vTooltip },
   components: { BaseIcon },
   props: {
     modelValue: {
@@ -69,6 +85,16 @@ export default defineComponent({
     step: {
       type: Number,
       default: 1,
+    },
+    /** Adds a slider between the icon and the number (the spacing layout). */
+    slider: {
+      type: Boolean,
+      default: false,
+    },
+    /** The slider's top end, when it should cover a smaller range than typing allows. */
+    sliderMax: {
+      type: Number,
+      default: undefined,
     },
   },
   emits: ["update:modelValue"],
@@ -148,7 +174,20 @@ export default defineComponent({
       dragging.value = null;
     };
 
-    return { text, dragging, typed, nudge, startDrag, moveDrag, endDrag };
+    const slid = (event: Event) =>
+      set(parseFloat((event.target as HTMLInputElement).value));
+
+    return {
+      text,
+      current,
+      dragging,
+      typed,
+      nudge,
+      slid,
+      startDrag,
+      moveDrag,
+      endDrag,
+    };
   },
 });
 </script>

@@ -87,11 +87,7 @@ applying it app-wide means.
   strips. Previews never touch stored data and are cleared before a change is committed.
 - **Apply:** any control whose result is hard to imagine (padding, margins, gap, alignment)
   previews on hover. The strip overlay generalises to padding and margins.
-- **Decision pending:** strip color — grey (`--color-grey-20`) or orange
-  (`--color-brand-orange`) — is chosen from the **testing strip** at the bottom of the Flex
-  layout group (stored in `localStorage` under `drawberry:flex-layout-canvas-preview`). Once
-  chosen: keep one color, delete the strip (marked `TESTING` in the template and CSS), and
-  drop the unused CSS variant.
+- **Decided:** strips are orange (`--color-brand-orange`); the testing strip was removed.
 
 ## Not patterns (flex-specific)
 

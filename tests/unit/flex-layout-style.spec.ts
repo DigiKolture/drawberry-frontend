@@ -410,22 +410,6 @@ describe("Flex layout group", () => {
     });
   });
 
-  describe("canvas preview testing strip", () => {
-    it("switches the canvas preview color and remembers it", async () => {
-      const wrapper = render();
-      const strip = wrapper.get('[aria-label="Canvas preview (testing)"]');
-      const option = (label: string) =>
-        strip.findAll("button").find((button) => button.text() === label);
-      await option("grey")?.trigger("click");
-      expect(option("grey")?.attributes("aria-pressed")).toBe("true");
-      expect(localStorage.getItem("drawberry:flex-layout-canvas-preview")).toBe(
-        "grey"
-      );
-      await option("off")?.trigger("click");
-      expect(option("off")?.attributes("aria-pressed")).toBe("true");
-    });
-  });
-
   describe("breakpoint badge", () => {
     it("says when mobile is being edited", async () => {
       const wrapper = render();

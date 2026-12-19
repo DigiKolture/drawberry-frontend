@@ -4,7 +4,6 @@
   <div
     v-if="strips.length"
     class="layout-preview"
-    :class="`layout-preview--${color}`"
     data-canvas-chrome
     aria-hidden="true"
   >
@@ -43,12 +42,10 @@ export default defineComponent({
   },
   setup(props) {
     const strips = ref<Strip[]>([]);
-    const color = computed(() => layoutPreview.color);
 
     const active = computed(
       () =>
         layoutPreview.showGaps &&
-        layoutPreview.color !== "off" &&
         store.getters["canvas/focusedIndex"] === props.itemIndex &&
         !!store.getters["canvas/focusedElement"]
     );
@@ -147,7 +144,7 @@ export default defineComponent({
       { immediate: true }
     );
 
-    return { strips, color };
+    return { strips };
   },
 });
 </script>

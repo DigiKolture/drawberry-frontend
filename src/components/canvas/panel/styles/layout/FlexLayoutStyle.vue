@@ -91,9 +91,12 @@
                 viewBox="0 0 16 16"
                 aria-hidden="true"
               >
-                <rect x="1" y="3" width="4" height="10" rx="1" />
-                <rect x="11" y="3" width="4" height="10" rx="1" />
-                <path d="M6.5 8h3" />
+                <!-- Two items, and the space between them measured by an arrow. -->
+                <rect x="1" y="2" width="2" height="12" rx="1" />
+                <rect x="13" y="2" width="2" height="12" rx="1" />
+                <path
+                  d="M5 8h6M6.75 6.25 5 8l1.75 1.75M9.25 6.25 11 8l-1.75 1.75"
+                />
               </svg>
             </span>
             <span class="flex__layout__gap__value">
@@ -151,26 +154,6 @@
       <p v-for="value in custom" :key="value" class="flex__layout__custom">
         Custom: {{ value }}
       </p>
-      <!-- TESTING: lets the team try the Canvas preview colors before one is chosen. -->
-      <div
-        class="flex__layout__testing"
-        role="group"
-        aria-label="Canvas preview (testing)"
-      >
-        <span>Testing · canvas preview</span>
-        <div class="flex__layout__testing__options">
-          <button
-            v-for="color in previewColors"
-            :key="color"
-            type="button"
-            :aria-pressed="previewColor === color ? 'true' : 'false'"
-            :class="{ active: previewColor === color }"
-            @click="setCanvasPreviewColor(color)"
-          >
-            {{ color }}
-          </button>
-        </div>
-      </div>
     </div>
   </PanelStyle>
 </template>
@@ -203,11 +186,9 @@ import {
   isSquareLit,
 } from "@/composables/canvas/panel/flex-layout";
 import {
-  CANVAS_PREVIEW_COLORS,
   clearStylePreview,
   layoutPreview,
   previewStyles,
-  setCanvasPreviewColor,
 } from "@/composables/canvas/panel/layout-preview";
 
 const DIRECTION_OPTIONS = [
@@ -300,7 +281,6 @@ export default defineComponent({
     );
 
     // ── Canvas preview ────────────────────────────────────────────────────────────────────
-    const previewOn = computed(() => layoutPreview.color !== "off");
     const preview = (styles: Record<string, string>) => {
       if (focusedIndex.value === null || !focusedElement.value) return;
       previewStyles(focusedIndex.value, focusedElement.value.id, styles);
@@ -417,7 +397,7 @@ export default defineComponent({
       POSITION[currentDirection.value === "column" ? column : row];
 
     const previewAlign = (row: GridRow, column: GridColumn) => {
-      if (!previewOn.value || isLit(row, column)) return endAlignPreview();
+      if (isLit(row, column)) return endAlignPreview();
       const next = alignToSquare(
         currentDirection.value,
         alignment.value,
@@ -484,9 +464,6 @@ export default defineComponent({
       alignTo,
       spread,
       custom,
-      previewColors: CANVAS_PREVIEW_COLORS,
-      previewColor: computed(() => layoutPreview.color),
-      setCanvasPreviewColor,
     };
   },
 });

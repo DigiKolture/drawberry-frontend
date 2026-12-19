@@ -52,6 +52,15 @@ export interface Alignment {
 export const directionOf = (flexDirection: string): FlexDirection =>
   flexDirection?.startsWith("column") ? "column" : "row";
 
+/** The flex-direction for a picked direction, keeping a stored reverse (eCommerce 4 puts
+ *  its image on the right with `row-reverse`), so flipping and flipping back changes nothing. */
+export const withDirection = (stored: string, picked: FlexDirection) =>
+  stored?.endsWith("-reverse") ? `${picked}-reverse` : picked;
+
+/** How a flex container aligns items when it doesn't say: CSS's "normal" stretches them. */
+export const alignItemsOf = (stored: string) =>
+  !stored || stored === "normal" ? "stretch" : stored;
+
 export const isSpread = (alignment: Alignment) =>
   alignment.justifyContent === SPACE_BETWEEN;
 
@@ -86,10 +95,18 @@ export const alignToSquare = (
 export const isPacked = (alignment: Alignment) =>
   toPosition(alignment.justifyContent) !== null;
 
-/** True when the element arranges its children as a Layout container on this breakpoint. */
+/** True when the element arranges its children as a Layout container on this breakpoint.
+ *  An inline-flex element (a button, a logo link) counts when it holds two or more parts,
+ *  such as a "See more" label and its arrow; one label alone has nothing to arrange. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const isLayoutContainer = (element: any, breakpoint: string) =>
-  element?.attributes?.style?.value?.display?.[breakpoint] === "flex";
+export const isLayoutContainer = (element: any, breakpoint: string) => {
+  const display = element?.attributes?.style?.value?.display?.[breakpoint];
+  if (display === "flex") return true;
+  return (
+    display === "inline-flex" &&
+    Object.keys(element?.children ?? {}).length >= 2
+  );
+};
 
 /** "property: value" for each stored value the controls can't represent. */
 export const customValues = (alignment: Alignment): string[] => {

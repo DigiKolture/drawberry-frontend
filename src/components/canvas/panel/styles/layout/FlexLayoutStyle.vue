@@ -13,7 +13,7 @@
             :options="directionOptions"
             label="Direction"
             size="small"
-            @update:model-value="direction = $event"
+            @update:model-value="setDirection"
           />
           <div
             class="flex__layout__grid"
@@ -157,6 +157,8 @@ import {
   SPACE_BETWEEN,
   directionOf,
   isLayoutContainer as isLayoutContainerOn,
+  alignItemsOf,
+  withDirection,
   isPacked,
   isSpread,
   isSquareLit,
@@ -218,6 +220,9 @@ export default defineComponent({
     const { modifier: direction } = modifiersUpdater({}, "flex-direction");
     // A container that doesn't store a direction renders CSS's initial value, horizontal.
     const currentDirection = computed(() => directionOf(direction.value));
+    const setDirection = (picked: "row" | "column") => {
+      direction.value = withDirection(direction.value, picked);
+    };
 
     const { modifier: gap } = modifiersUpdater({}, "gap");
 
@@ -233,10 +238,11 @@ export default defineComponent({
     );
     const { modifier: alignItems } = modifiersUpdater({}, "align-items");
 
-    // A container that doesn't store an alignment renders CSS's initial value, "normal".
+    // A container that doesn't store an alignment renders CSS's initial value, "normal":
+    // items packed at the start, and stretched across the other axis.
     const alignment = computed(() => ({
       justifyContent: justifyContent.value || "normal",
-      alignItems: alignItems.value || "normal",
+      alignItems: alignItemsOf(alignItems.value),
     }));
     const spread = computed(() => isSpread(alignment.value));
     const custom = computed(() => customValues(alignment.value));
@@ -416,6 +422,7 @@ export default defineComponent({
       isLayoutContainer,
       breakpoint,
       direction,
+      setDirection,
       currentDirection,
       directionOptions: DIRECTION_OPTIONS,
       gapPx,

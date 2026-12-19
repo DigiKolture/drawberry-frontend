@@ -547,7 +547,7 @@ describe("Flex layout group", () => {
       expect(vueErrors()).toEqual([]);
     });
 
-    it("shows what the Canvas renders: side by side, no gap, items at the start", () => {
+    it("shows what the Canvas renders: side by side, no gap, items stretched", () => {
       mockFake.focusedElement = bareContainer();
       const wrapper = render();
       expect(vueErrors()).toEqual([]);
@@ -557,10 +557,11 @@ describe("Flex layout group", () => {
       const gap = wrapper.get('input[aria-label="Gap"]')
         .element as HTMLInputElement;
       expect(gap.value).toBe("0");
+      // No align-items means CSS's "normal": items stretch across, so no square is lit.
       expect(
         wrapper.get('[aria-label="Align top left"]').attributes("aria-pressed")
-      ).toBe("true");
-      expect(wrapper.text()).not.toContain("Custom");
+      ).toBe("false");
+      expect(wrapper.text()).toContain("Custom: align-items: stretch");
       expect(wrapper.get(".flex__layout__grid").classes()).toContain("row");
     });
 
@@ -634,6 +635,53 @@ describe("Flex layout group", () => {
       expect(stored("align-items", "desktop")).toBe("flex-start");
       expect(stored("justify-content", "desktop")).toBe("flex-start");
       expect(stored("flex-direction", "desktop")).toBe("row");
+    });
+  });
+
+  describe("reversed containers", () => {
+    it("keeps the reverse when the direction is flipped", async () => {
+      mockFake.focusedElement = layoutContainer({
+        "flex-direction": both("row-reverse"),
+      });
+      const wrapper = render();
+      expect(
+        wrapper.get('[aria-label="Horizontal"]').attributes("aria-pressed")
+      ).toBe("true");
+      await wrapper.get('[aria-label="Vertical"]').trigger("click");
+      expect(stored("flex-direction")).toBe("column-reverse");
+      await wrapper.get('[aria-label="Horizontal"]').trigger("click");
+      expect(stored("flex-direction")).toBe("row-reverse");
+    });
+  });
+
+  describe("inline-flex elements", () => {
+    const button = (parts: string[]) => ({
+      id: "see_more",
+      children: Object.fromEntries(parts.map((id, i) => [i, id])),
+      attributes: {
+        style: {
+          value: {
+            display: both("inline-flex"),
+            "align-items": both("center"),
+            gap: both("8px"),
+          },
+        },
+      },
+    });
+
+    it("count as a Layout container when they hold two or more parts", () => {
+      mockFake.focusedElement = button(["see_more_label", "see_more_icon"]);
+      const wrapper = render();
+      expect(wrapper.text()).toContain("Flex layout");
+      expect(
+        (wrapper.get('input[aria-label="Gap"]').element as HTMLInputElement)
+          .value
+      ).toBe("8");
+    });
+
+    it("don't when they hold a single label", () => {
+      mockFake.focusedElement = button(["shop_now_label"]);
+      expect(render().text()).not.toContain("Flex layout");
     });
   });
 });

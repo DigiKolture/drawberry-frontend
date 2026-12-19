@@ -4,97 +4,185 @@
     modifier="flex-layout"
     title="Flex layout"
   >
+    <template #badge>
+      <span v-if="breakpoint === 'mobile'" class="panel__style__badge">
+        Mobile
+      </span>
+    </template>
     <div class="flex__layout__style">
-      <div class="flex__layout__row">
-        <div class="flex__layout__direction">
-          <button
-            v-for="option in directionOptions"
-            :key="option.value"
-            type="button"
-            :aria-label="option.label"
-            :aria-pressed="currentDirection === option.value ? 'true' : 'false'"
-            :title="`flex-direction: ${option.value}`"
-            :class="{ active: currentDirection === option.value }"
-            @click="direction = option.value"
+      <div class="flex__layout__columns">
+        <div class="flex__layout__column">
+          <div
+            class="flex__layout__direction"
+            role="group"
+            aria-label="Direction"
           >
-            {{ option.symbol }}
-          </button>
-        </div>
-        <label class="flex__layout__gap" title="gap">
-          <svg
-            class="flex__layout__gap__icon"
-            :class="currentDirection"
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-          >
-            <rect x="1" y="3" width="4" height="10" rx="1" />
-            <rect x="11" y="3" width="4" height="10" rx="1" />
-            <path d="M6.5 8h3" />
-          </svg>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            aria-label="Gap"
-            class="canvas__input__number"
-            :value="gapPx"
-            @change="changeGap"
-          />
-          <span class="flex__layout__unit">PX</span>
-        </label>
-      </div>
-      <div class="flex__layout__row">
-        <div
-          class="flex__layout__grid"
-          :class="currentDirection"
-          title="justify-content / align-items"
-        >
-          <template v-for="row in rows" :key="row">
             <button
-              v-for="column in columns"
-              :key="row + column"
+              v-for="option in directionOptions"
+              :key="option.value"
               type="button"
-              class="flex__layout__square"
-              :aria-label="`Align ${row} ${column}`"
-              :aria-pressed="isLit(row, column) ? 'true' : 'false'"
-              :class="{ active: isLit(row, column) }"
-              @click="alignTo(row, column)"
+              class="panel__tip"
+              :aria-label="option.label"
+              :data-tooltip="option.tooltip"
+              :disabled="option.disabled"
+              :aria-pressed="
+                currentDirection === option.value ? 'true' : 'false'
+              "
+              :class="{ active: currentDirection === option.value }"
+              @click="direction = option.value"
             >
-              <span />
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path :d="option.icon" />
+              </svg>
             </button>
-          </template>
+          </div>
+          <div
+            class="flex__layout__grid"
+            :class="[currentDirection, { spread }]"
+            role="group"
+            aria-label="Alignment"
+            @mouseleave="endAlignPreview"
+          >
+            <template v-for="row in rows" :key="row">
+              <button
+                v-for="column in columns"
+                :key="row + column"
+                type="button"
+                class="flex__layout__square"
+                :aria-label="`Align ${row} ${column}`"
+                :aria-pressed="isLit(row, column) ? 'true' : 'false'"
+                :class="{ active: isLit(row, column) }"
+                @mouseenter="previewAlign(row, column)"
+                @click="alignTo(row, column)"
+              >
+                <span
+                  class="flex__layout__bars"
+                  :class="`cross-${crossOf(row, column)}`"
+                >
+                  <i /><i /><i />
+                </span>
+              </button>
+            </template>
+          </div>
         </div>
-        <div class="flex__layout__distribution">
-          <button
-            type="button"
-            aria-label="Packed"
-            title="justify-content: flex-start / center / flex-end"
-            :aria-pressed="packed ? 'true' : 'false'"
-            :class="{ active: packed }"
-            @click="distribute(false)"
+        <div class="flex__layout__column flex__layout__column--fill">
+          <div
+            ref="gapField"
+            class="flex__layout__gap"
+            :class="{ auto: spread, dragging: !!dragging }"
+            @mouseenter="hoveringGap = true"
+            @mouseleave="hoveringGap = false"
           >
-            Packed
-          </button>
-          <button
-            type="button"
-            aria-label="Space between"
-            title="justify-content: space-between"
-            :aria-pressed="spread ? 'true' : 'false'"
-            :class="{ active: spread }"
-            @click="distribute(true)"
-          >
-            Space between
-          </button>
+            <span
+              class="flex__layout__gap__handle panel__tip"
+              :data-tooltip="
+                spread
+                  ? 'Gap: Auto spreads items edge to edge'
+                  : 'Gap between items · drag to change'
+              "
+              @pointerdown="startDrag"
+              @pointermove="moveDrag"
+              @pointerup="endDrag"
+              @pointercancel="endDrag"
+            >
+              <svg
+                class="flex__layout__gap__icon"
+                :class="currentDirection"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <rect x="1" y="3" width="4" height="10" rx="1" />
+                <rect x="11" y="3" width="4" height="10" rx="1" />
+                <path d="M6.5 8h3" />
+              </svg>
+            </span>
+            <span class="flex__layout__gap__value">
+              <input
+                type="text"
+                inputmode="numeric"
+                aria-label="Gap"
+                class="canvas__input__number"
+                :value="gapText"
+                :style="{ width: `${gapText.length + 1}ch` }"
+                @focus="focusedGap = true"
+                @blur="focusedGap = false"
+                @change="changeGap"
+                @keydown="nudgeGap"
+              />
+              <span v-if="!spread" class="flex__layout__unit">PX</span>
+            </span>
+            <button
+              type="button"
+              class="flex__layout__gap__toggle panel__tip"
+              aria-label="Gap options"
+              data-tooltip="Fixed or Auto gap"
+              :aria-expanded="menuOpen ? 'true' : 'false'"
+              @click="menuOpen = !menuOpen"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 6.5 8 10l3.5-3.5" />
+              </svg>
+            </button>
+            <div v-show="menuOpen" class="flex__layout__menu" role="menu">
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-label="Fixed gap"
+                :aria-checked="spread ? 'false' : 'true'"
+                @click="chooseAuto(false)"
+              >
+                <span>Fixed</span>
+                <small>{{ gapPx }} px between items</small>
+              </button>
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-label="Auto gap"
+                :aria-checked="spread ? 'true' : 'false'"
+                @click="chooseAuto(true)"
+              >
+                <span>Auto</span>
+                <small>Spread items edge to edge</small>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <p v-for="value in custom" :key="value" class="flex__layout__custom">
         Custom: {{ value }}
       </p>
+      <!-- TESTING: lets the team try the Canvas preview colors before one is chosen. -->
+      <div
+        class="flex__layout__testing"
+        role="group"
+        aria-label="Canvas preview (testing)"
+      >
+        <span>Testing · canvas preview</span>
+        <div class="flex__layout__testing__options">
+          <button
+            v-for="color in previewColors"
+            :key="color"
+            type="button"
+            :aria-pressed="previewColor === color ? 'true' : 'false'"
+            :class="{ active: previewColor === color }"
+            @click="setCanvasPreviewColor(color)"
+          >
+            {{ color }}
+          </button>
+        </div>
+      </div>
     </div>
   </PanelStyle>
 </template>
 <script lang="ts">
-import { computed, defineComponent, ref, watch } from "vue";
+import {
+  computed,
+  defineComponent,
+  onBeforeUnmount,
+  ref,
+  watch,
+  watchEffect,
+} from "vue";
 import store from "@/store";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
 import ObjectId from "bson-objectid";
@@ -114,6 +202,46 @@ import {
   isSpread,
   isSquareLit,
 } from "@/composables/canvas/panel/flex-layout";
+import {
+  CANVAS_PREVIEW_COLORS,
+  clearStylePreview,
+  layoutPreview,
+  previewStyles,
+  setCanvasPreviewColor,
+} from "@/composables/canvas/panel/layout-preview";
+
+const DIRECTION_OPTIONS = [
+  {
+    value: "column",
+    label: "Vertical",
+    tooltip: "Vertical layout",
+    icon: "M8 2.5v11M4 9.5l4 4 4-4",
+    disabled: false,
+  },
+  {
+    value: "row",
+    label: "Horizontal",
+    tooltip: "Horizontal layout",
+    icon: "M2.5 8h11M9.5 4l4 4-4 4",
+    disabled: false,
+  },
+  {
+    value: "wrap",
+    label: "Wrap",
+    tooltip: "Wrap (coming soon)",
+    icon: "M2.5 4.5h8a3 3 0 0 1 0 6h-7M5.5 8 3 10.5 5.5 13",
+    disabled: true,
+  },
+];
+
+const POSITION: Record<string, "start" | "center" | "end"> = {
+  top: "start",
+  left: "start",
+  middle: "center",
+  center: "center",
+  bottom: "end",
+  right: "end",
+};
 
 export default defineComponent({
   name: "FlexLayoutStyle",
@@ -122,6 +250,7 @@ export default defineComponent({
     const focusedElement = computed(
       () => store.getters["canvas/focusedElement"]
     );
+    const focusedIndex = computed(() => store.getters["canvas/focusedIndex"]);
     const breakpoint = computed(() => store.getters["canvas/breakpoint"]);
 
     const isLayoutContainer = computed(() =>
@@ -130,8 +259,7 @@ export default defineComponent({
 
     const { updateStyle } = modifiers();
     const { modifier: direction } = modifiersUpdater({}, "flex-direction");
-
-    // A container that doesn't store a direction renders CSS's initial value, side by side.
+    // A container that doesn't store a direction renders CSS's initial value, horizontal.
     const currentDirection = computed(() => directionOf(direction.value));
 
     const { modifier: gap } = modifiersUpdater({}, "gap");
@@ -141,13 +269,6 @@ export default defineComponent({
       const n = parseFloat(gap.value);
       return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
     });
-
-    const changeGap = (event: Event) => {
-      const input = event.target as HTMLInputElement;
-      const n = Math.max(0, Math.round(Number(input.value) || 0));
-      input.value = String(n);
-      gap.value = `${n}px`;
-    };
 
     const { modifier: justifyContent } = modifiersUpdater(
       {},
@@ -161,9 +282,9 @@ export default defineComponent({
       alignItems: alignItems.value || "normal",
     }));
     const spread = computed(() => isSpread(alignment.value));
-    const packed = computed(() => isPacked(alignment.value));
+    const custom = computed(() => customValues(alignment.value));
 
-    // Where the items sat before they were spread, so Packed can put them back.
+    // Where the items sat before they were spread, so Fixed can put them back.
     const lastPackedJustify = ref("flex-start");
     watch(
       [() => focusedElement.value?.id, breakpoint],
@@ -177,14 +298,143 @@ export default defineComponent({
       },
       { immediate: true }
     );
-    const custom = computed(() => customValues(alignment.value));
 
+    // ── Canvas preview ────────────────────────────────────────────────────────────────────
+    const previewOn = computed(() => layoutPreview.color !== "off");
+    const preview = (styles: Record<string, string>) => {
+      if (focusedIndex.value === null || !focusedElement.value) return;
+      previewStyles(focusedIndex.value, focusedElement.value.id, styles);
+    };
+
+    // ── Gap ───────────────────────────────────────────────────────────────────────────────
+    const dragging = ref<null | {
+      startX: number;
+      start: number;
+      value: number;
+    }>(null);
+    const hoveringGap = ref(false);
+    const focusedGap = ref(false);
+    watchEffect(() => {
+      layoutPreview.showGaps =
+        hoveringGap.value || focusedGap.value || !!dragging.value;
+    });
+
+    const gapText = computed(() =>
+      spread.value ? "Auto" : String(dragging.value?.value ?? gapPx.value)
+    );
+
+    /** Sets a fixed gap; leaves Auto if it was on. One undo step. */
+    const commitGap = (n: number) => {
+      const group = new ObjectId().toHexString();
+      if (spread.value)
+        updateStyle("justify-content", lastPackedJustify.value, -1, group);
+      if (`${n}px` !== gap.value) updateStyle("gap", `${n}px`, -1, group);
+    };
+
+    const changeGap = (event: Event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.value.trim().toLowerCase() === "auto") {
+        chooseAuto(true);
+        input.value = gapText.value;
+        return;
+      }
+      const n = Math.max(0, Math.round(Number(input.value) || 0));
+      commitGap(n);
+      input.value = String(n);
+    };
+
+    const nudgeGap = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      const step =
+        (event.shiftKey ? 10 : 1) * (event.key === "ArrowUp" ? 1 : -1);
+      commitGap(Math.max(0, gapPx.value + step));
+    };
+
+    const startDrag = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+      dragging.value = {
+        startX: event.clientX,
+        start: gapPx.value,
+        value: gapPx.value,
+      };
+    };
+
+    const moveDrag = (event: PointerEvent) => {
+      if (!dragging.value) return;
+      const speed = event.shiftKey ? 10 : 1;
+      const value = Math.max(
+        0,
+        Math.round(
+          dragging.value.start + (event.clientX - dragging.value.startX) * speed
+        )
+      );
+      if (value === dragging.value.value) return;
+      dragging.value = { ...dragging.value, value };
+      preview({ gap: `${value}px` });
+    };
+
+    const endDrag = () => {
+      const drag = dragging.value;
+      if (!drag) return;
+      dragging.value = null;
+      clearStylePreview();
+      if (drag.value !== drag.start) commitGap(drag.value);
+    };
+
+    // ── Auto (space between) ──────────────────────────────────────────────────────────────
+    const menuOpen = ref(false);
+    const gapField = ref<HTMLElement | null>(null);
+    const closeMenuOutside = (event: PointerEvent) => {
+      if (!gapField.value?.contains(event.target as Node))
+        menuOpen.value = false;
+    };
+    const closeMenuOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") menuOpen.value = false;
+    };
+    watch(menuOpen, (open) => {
+      if (open) document.addEventListener("pointerdown", closeMenuOutside);
+      else document.removeEventListener("pointerdown", closeMenuOutside);
+      if (open) document.addEventListener("keydown", closeMenuOnEscape);
+      else document.removeEventListener("keydown", closeMenuOnEscape);
+    });
+
+    const chooseAuto = (auto: boolean) => {
+      menuOpen.value = false;
+      if (auto && !spread.value) justifyContent.value = SPACE_BETWEEN;
+      else if (!auto && spread.value)
+        justifyContent.value = lastPackedJustify.value;
+    };
+
+    // ── Alignment grid ────────────────────────────────────────────────────────────────────
     const isLit = (row: GridRow, column: GridColumn) =>
-      isSquareLit(directionOf(direction.value), alignment.value, row, column);
+      isSquareLit(currentDirection.value, alignment.value, row, column);
+
+    /** Where a square's bars sit across the flow: columns for vertical, rows for horizontal. */
+    const crossOf = (row: GridRow, column: GridColumn) =>
+      POSITION[currentDirection.value === "column" ? column : row];
+
+    const previewAlign = (row: GridRow, column: GridColumn) => {
+      if (!previewOn.value || isLit(row, column)) return endAlignPreview();
+      const next = alignToSquare(
+        currentDirection.value,
+        alignment.value,
+        row,
+        column
+      );
+      preview({
+        "justify-content": next.justifyContent,
+        "align-items": next.alignItems,
+      });
+    };
+    const endAlignPreview = () => clearStylePreview();
 
     const alignTo = (row: GridRow, column: GridColumn) => {
+      clearStylePreview();
       const next = alignToSquare(
-        directionOf(direction.value),
+        currentDirection.value,
         alignment.value,
         row,
         column
@@ -197,34 +447,46 @@ export default defineComponent({
         updateStyle("align-items", next.alignItems, -1, group);
     };
 
-    const distribute = (toSpread: boolean) => {
-      if (toSpread) {
-        if (!spread.value) justifyContent.value = SPACE_BETWEEN;
-      } else if (!packed.value) {
-        justifyContent.value = lastPackedJustify.value;
-      }
-    };
-
-    const directionOptions = [
-      { value: "row", label: "Side by side", symbol: "→" },
-      { value: "column", label: "Stacked", symbol: "↓" },
-    ];
+    onBeforeUnmount(() => {
+      menuOpen.value = false;
+      dragging.value = null;
+      hoveringGap.value = false;
+      focusedGap.value = false;
+      layoutPreview.showGaps = false;
+      clearStylePreview();
+    });
 
     return {
       isLayoutContainer,
+      breakpoint,
       direction,
       currentDirection,
-      directionOptions,
+      directionOptions: DIRECTION_OPTIONS,
       gapPx,
+      gapText,
+      gapField,
       changeGap,
+      nudgeGap,
+      dragging,
+      startDrag,
+      moveDrag,
+      endDrag,
+      hoveringGap,
+      focusedGap,
+      menuOpen,
+      chooseAuto,
       rows: GRID_ROWS,
       columns: GRID_COLUMNS,
       isLit,
+      crossOf,
+      previewAlign,
+      endAlignPreview,
       alignTo,
       spread,
-      packed,
-      distribute,
       custom,
+      previewColors: CANVAS_PREVIEW_COLORS,
+      previewColor: computed(() => layoutPreview.color),
+      setCanvasPreviewColor,
     };
   },
 });

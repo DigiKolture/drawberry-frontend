@@ -259,3 +259,32 @@
     transition: opacity 0.2s ease;
 }
 /**/
+/* Flex layout: marks the gaps between a Layout container's items while its gap is adjusted.
+   Colors come from the testing strip in the panel (grey or orange). */
+.layout-preview{
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+}
+
+.layout-preview__gap{
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid var(--layout-preview-color);
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--layout-preview-fill) 0 2px,
+        transparent 2px 6px
+    );
+}
+
+.layout-preview--orange{
+    --layout-preview-color: var(--color-brand-orange);
+    --layout-preview-fill: rgba(236, 155, 64, 0.55);
+}
+
+.layout-preview--grey{
+    --layout-preview-color: var(--color-grey-20);
+    --layout-preview-fill: rgba(132, 143, 159, 0.55);
+}

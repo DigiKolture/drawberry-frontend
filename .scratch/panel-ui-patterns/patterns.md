@@ -1,0 +1,108 @@
+# Panel UI patterns from the Flex layout redesign
+
+Status: needs-triage
+
+The Flex layout group (`FlexLayoutStyle.vue`, `flex-layout.css`) was redesigned to feel like
+Figma's Auto layout. Some of what it introduced is specific to flex; the items below are
+patterns the rest of the edit panel should share. Each lists where it lives today and what
+applying it app-wide means.
+
+## Patterns to roll out
+
+### 1. Readable secondary text token — `--color-grey-15: #b4bcc8`
+- **Now:** added to `src/assets/css/base.css`; used only by the Flex layout group.
+- **Why:** `--color-grey-20` (#848f9f) is used for labels, inactive icons and hints across the
+  panel. On `grey-40` it's about 3.6:1, on `grey-30` about 2.8:1 — below the 4.5:1 that 11–12px
+  text needs. `grey-15` reaches 6.1:1 and 4.7:1.
+- **Apply:** use `grey-15` for secondary text and inactive icons on panel surfaces. Keep
+  `grey-20` only for deliberately faint marks (units, disabled states).
+- **Where:** `panel.css` (`.panel__style__head h5`, `.number__row__style span`,
+  `.spacing__style__description`, `.align__style` icons, `.base__icons__style`), every
+  `#848F9F` literal in `src/assets/css/pages/canvas/`.
+
+### 2. Faint unit suffix
+- **Now:** `.flex__layout__unit` — the unit sits right after the number, in `grey-20`, 10px.
+- **Apply:** number fields that show a unit (font size, line height, letter spacing, padding,
+  margins, border radius) put the unit straight after the value instead of at the far edge.
+- **Where:** `.number__row__style`, `BaseSlider` / `BaseSliderIcon`, `PaddingStyle.vue`.
+
+### 3. Scrubbable number fields
+- **Now:** the gap field — drag its icon left/right to change the value (Shift = ×10), ↑/↓ to
+  nudge by 1 (Shift = ×10), typed values clamp and round. The value previews live on the
+  Canvas while dragging and is committed as **one** undo step on release.
+- **Apply:** extract a shared `BaseNumberField` (icon handle + input + faint unit) and use it
+  for every numeric style. This is the single biggest usability gain for designers.
+- **Where:** `FlexLayoutStyle.vue` (`startDrag` / `moveDrag` / `endDrag`, `nudgeGap`) is the
+  reference implementation; `layout-preview.ts` (`previewStyles` / `clearStylePreview`) is the
+  live-preview half and is not flex-specific.
+
+### 4. Segmented icon control
+- **Now:** `.flex__layout__direction` — icon buttons in a 28px track, `aria-pressed`, a
+  disabled option for "coming soon".
+- **Apply:** one shared segmented control for every pick-one setting.
+- **Where:** `TextAlignStyle.vue` (`.align__style`), `VisibilityStyle.vue` /
+  `.base__icons__style`, `HorizontalAlignStyle.vue`, `VerticalAlignStyle.vue`.
+
+### 5. Plain-language tooltips — `.panel__tip` + `data-tooltip`
+- **Now:** in `flex-layout.css`. Shows on hover after 0.4s or on keyboard focus; hidden while
+  its menu is open or a drag is running. Replaces developer text like
+  `title="flex-direction: row"`.
+- **Apply:** move `.panel__tip` to `panel.css` and give every icon-only panel control a
+  tooltip in designer words ("Align left", "Hide on mobile"). The older
+  `helpers/tooltip.css` (wrapper + span, no delay, no keyboard) can then be retired.
+- **Where:** all icon-only buttons in the panel (visibility, text align, shadow, border).
+
+### 6. Keyboard focus ring
+- **Now:** `:focus-visible` → 2px `--color-brand-blue` outline, 1px offset; a field shows it
+  while its input has focus. Mouse clicks don't show it.
+- **Apply:** one panel-wide rule. Today most panel buttons have no visible focus at all, and
+  `form.css` removes the outline from inputs.
+- **Where:** `panel.css`; review `form.css` `input:focus-visible { outline: none }`.
+
+### 7. 28px controls on an 8px rhythm
+- **Now:** every Flex layout control is 28px tall with 8px between rows and columns.
+- **Apply:** panel controls are 40px today, which makes the panel long and heavy. Move them
+  to 28px (Figma's density) and 8px gaps. Do this with patterns 3 and 4 so each control is
+  resized once.
+- **Where:** `.border__radius__style`, `.color__style__container`, `.input__style__text`,
+  `.content__style__media__upload` (all 40px).
+
+### 8. Section badge — `PanelStyle` `#badge` slot + `.panel__style__badge`
+- **Now:** `PanelStyle.vue` has a `badge` slot beside the title; Flex layout uses it to say
+  **Mobile** when the mobile breakpoint is being edited.
+- **Apply:** every section whose values are saved per breakpoint shows the badge (padding,
+  margins, font size, line height, letter spacing, font weight — see
+  `BREAKPOINT_SCOPED_STYLES`). Shared styles show nothing.
+
+### 9. Option menu on a field
+- **Now:** the gap field's chevron opens a small menu (`.flex__layout__menu`) of
+  `menuitemradio` items with a title and a one-line explanation; closes on pick, outside click
+  or Escape.
+- **Apply:** a shared `BaseFieldMenu` for fields that have a mode as well as a value (e.g.
+  font size Fixed/Auto later, line height Auto, padding Same/Separate).
+
+### 10. Live Canvas preview
+- **Now:** `layout-preview.ts` + `WorkspaceLayoutPreview.vue`. Hovering an alignment square
+  previews it on the Canvas; hovering/focusing/dragging the gap marks the gaps with striped
+  strips. Previews never touch stored data and are cleared before a change is committed.
+- **Apply:** any control whose result is hard to imagine (padding, margins, gap, alignment)
+  previews on hover. The strip overlay generalises to padding and margins.
+- **Decision pending:** strip color — grey (`--color-grey-20`) or orange
+  (`--color-brand-orange`) — is chosen from the **testing strip** at the bottom of the Flex
+  layout group (stored in `localStorage` under `drawberry:flex-layout-canvas-preview`). Once
+  chosen: keep one color, delete the strip (marked `TESTING` in the template and CSS), and
+  drop the unused CSS variant.
+
+## Not patterns (flex-specific)
+
+- The alignment grid with direction-aware bars.
+- Auto gap = space-between.
+- The Vertical / Horizontal / Wrap order and icons.
+
+## Still open from the redesign
+
+- Spacing: padding (and possibly margins) to merge into the layout section — to be discussed.
+- Wrap: shown disabled ("coming soon").
+- Backend: saved histories drop undo `group`s because the backend validator rejects unknown
+  keys (`historiesForSave`). If the backend should keep grouping, allow `group` in
+  `project.validator.ts`.

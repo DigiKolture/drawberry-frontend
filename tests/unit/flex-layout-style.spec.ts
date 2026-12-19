@@ -112,14 +112,14 @@ describe("Flex layout group", () => {
 
   it("stacks the container's items on the breakpoint being edited", async () => {
     const wrapper = render();
-    await wrapper.get('[aria-label="Stacked"]').trigger("click");
+    await wrapper.get('[aria-label="Vertical"]').trigger("click");
     expect(stored("flex-direction", "desktop")).toBe("column");
     expect(stored("flex-direction", "mobile")).toBe("row");
   });
 
   it("records one undo step per change", async () => {
     const wrapper = render();
-    await wrapper.get('[aria-label="Stacked"]').trigger("click");
+    await wrapper.get('[aria-label="Vertical"]').trigger("click");
     expect(mockFake.undoStack).toHaveLength(1);
     expect(mockFake.undoStack[0]).toMatchObject({
       modifier: "flex-direction",
@@ -135,10 +135,10 @@ describe("Flex layout group", () => {
     });
     const wrapper = render();
     expect(
-      wrapper.get('[aria-label="Stacked"]').attributes("aria-pressed")
+      wrapper.get('[aria-label="Vertical"]').attributes("aria-pressed")
     ).toBe("true");
     expect(
-      wrapper.get('[aria-label="Side by side"]').attributes("aria-pressed")
+      wrapper.get('[aria-label="Horizontal"]').attributes("aria-pressed")
     ).toBe("false");
   });
 
@@ -280,24 +280,46 @@ describe("Flex layout group", () => {
         "align-items": both("flex-end"),
       });
       const wrapper = render();
-      await wrapper.get('[aria-label="Stacked"]').trigger("click");
+      await wrapper.get('[aria-label="Vertical"]').trigger("click");
       expect(stored("justify-content")).toBe("center");
       expect(stored("align-items")).toBe("flex-end");
       expect(litSquares(wrapper)).toEqual(["middle right"]);
     });
   });
 
-  describe("distribution", () => {
+  // Auto gap is Figma's name for space-between: the items spread edge to edge.
+  describe("Auto gap", () => {
     const pressed = (wrapper: ReturnType<typeof render>, label: string) =>
       wrapper.get(`[aria-label="${label}"]`).attributes("aria-pressed");
+    const checked = (wrapper: ReturnType<typeof render>, label: string) =>
+      wrapper.get(`[aria-label="${label}"]`).attributes("aria-checked");
+    const gapInput = (wrapper: ReturnType<typeof render>) =>
+      wrapper.get('input[aria-label="Gap"]').element as HTMLInputElement;
+
+    it("opens the gap options from the field", async () => {
+      const wrapper = render();
+      const toggle = wrapper.get('[aria-label="Gap options"]');
+      expect(toggle.attributes("aria-expanded")).toBe("false");
+      await toggle.trigger("click");
+      expect(toggle.attributes("aria-expanded")).toBe("true");
+    });
 
     it("spreads the items edge to edge", async () => {
       const wrapper = render();
-      await wrapper.get('[aria-label="Space between"]').trigger("click");
+      await wrapper.get('[aria-label="Auto gap"]').trigger("click");
       expect(stored("justify-content")).toBe("space-between");
       expect(stored("align-items")).toBe("flex-start");
-      expect(pressed(wrapper, "Space between")).toBe("true");
-      expect(pressed(wrapper, "Packed")).toBe("false");
+      expect(checked(wrapper, "Auto gap")).toBe("true");
+      expect(checked(wrapper, "Fixed gap")).toBe("false");
+      expect(gapInput(wrapper).value).toBe("Auto");
+    });
+
+    it("turns on Auto when 'auto' is typed", async () => {
+      const wrapper = render();
+      const gap = wrapper.get('input[aria-label="Gap"]');
+      await gap.setValue("auto");
+      await gap.trigger("change");
+      expect(stored("justify-content")).toBe("space-between");
     });
 
     it("lights the whole line the spread items sit on", () => {
@@ -322,32 +344,95 @@ describe("Flex layout group", () => {
       expect(stored("align-items")).toBe("flex-end");
     });
 
-    it("packs spread items back at the start", async () => {
+    it("goes back to a fixed gap with the items at the start", async () => {
       mockFake.focusedElement = layoutContainer({
         "justify-content": both("space-between"),
       });
       const wrapper = render();
-      await wrapper.get('[aria-label="Packed"]').trigger("click");
+      await wrapper.get('[aria-label="Fixed gap"]').trigger("click");
       expect(stored("justify-content")).toBe("flex-start");
+      expect(gapInput(wrapper).value).toBe("20");
     });
 
-    it("packs items back where they were before they were spread", async () => {
+    it("puts the items back where they were before Auto", async () => {
       mockFake.focusedElement = layoutContainer({
         "justify-content": both("center"),
       });
       const wrapper = render();
-      await wrapper.get('[aria-label="Space between"]').trigger("click");
-      await wrapper.get('[aria-label="Packed"]').trigger("click");
+      await wrapper.get('[aria-label="Auto gap"]').trigger("click");
+      await wrapper.get('[aria-label="Fixed gap"]').trigger("click");
       expect(stored("justify-content")).toBe("center");
     });
 
-    it("doesn't claim Packed for a distribution it can't show", () => {
+    it("leaves Auto when a gap is typed, in one undo step", async () => {
+      mockFake.focusedElement = layoutContainer({
+        "justify-content": both("space-between"),
+      });
+      const wrapper = render();
+      const gap = wrapper.get('input[aria-label="Gap"]');
+      await gap.setValue("12");
+      await gap.trigger("change");
+      expect(stored("justify-content")).toBe("flex-start");
+      expect(stored("gap")).toBe("12px");
+      const groups = new Set(mockFake.undoStack.map((action) => action.group));
+      expect(groups.size).toBe(1);
+    });
+
+    it("doesn't claim Fixed or Auto for a distribution it can't show", () => {
       mockFake.focusedElement = layoutContainer({
         "justify-content": both("space-around"),
       });
       const wrapper = render();
-      expect(pressed(wrapper, "Packed")).toBe("false");
-      expect(pressed(wrapper, "Space between")).toBe("false");
+      expect(checked(wrapper, "Auto gap")).toBe("false");
+      expect(wrapper.text()).toContain("Custom: justify-content: space-around");
+    });
+  });
+
+  describe("gap keys", () => {
+    it.each([
+      [{ key: "ArrowUp" }, "21px"],
+      [{ key: "ArrowDown" }, "19px"],
+      [{ key: "ArrowUp", shiftKey: true }, "30px"],
+      [{ key: "ArrowDown", shiftKey: true }, "10px"],
+    ])("%p changes the gap to %p", async (keys, expected) => {
+      const wrapper = render();
+      await wrapper.get('input[aria-label="Gap"]').trigger("keydown", keys);
+      expect(stored("gap")).toBe(expected);
+    });
+
+    it("never goes below 0", async () => {
+      mockFake.focusedElement = layoutContainer({ gap: both("4px") });
+      const wrapper = render();
+      await wrapper
+        .get('input[aria-label="Gap"]')
+        .trigger("keydown", { key: "ArrowDown", shiftKey: true });
+      expect(stored("gap")).toBe("0px");
+    });
+  });
+
+  describe("canvas preview testing strip", () => {
+    it("switches the canvas preview color and remembers it", async () => {
+      const wrapper = render();
+      const strip = wrapper.get('[aria-label="Canvas preview (testing)"]');
+      const option = (label: string) =>
+        strip.findAll("button").find((button) => button.text() === label);
+      await option("grey")?.trigger("click");
+      expect(option("grey")?.attributes("aria-pressed")).toBe("true");
+      expect(localStorage.getItem("drawberry:flex-layout-canvas-preview")).toBe(
+        "grey"
+      );
+      await option("off")?.trigger("click");
+      expect(option("off")?.attributes("aria-pressed")).toBe("true");
+    });
+  });
+
+  describe("breakpoint badge", () => {
+    it("says when mobile is being edited", async () => {
+      const wrapper = render();
+      expect(wrapper.find(".panel__style__badge").exists()).toBe(false);
+      mockFake.breakpoint = "mobile";
+      await wrapper.vm.$nextTick();
+      expect(wrapper.get(".panel__style__badge").text()).toBe("Mobile");
     });
   });
 
@@ -449,7 +534,7 @@ describe("Flex layout group", () => {
       .element as HTMLInputElement;
     expect(gap.value).toBe("6");
     expect(
-      wrapper.get('[aria-label="Stacked"]').attributes("aria-pressed")
+      wrapper.get('[aria-label="Vertical"]').attributes("aria-pressed")
     ).toBe("true");
   });
 
@@ -483,7 +568,7 @@ describe("Flex layout group", () => {
       const wrapper = render();
       expect(vueErrors()).toEqual([]);
       expect(
-        wrapper.get('[aria-label="Side by side"]').attributes("aria-pressed")
+        wrapper.get('[aria-label="Horizontal"]').attributes("aria-pressed")
       ).toBe("true");
       const gap = wrapper.get('input[aria-label="Gap"]')
         .element as HTMLInputElement;
@@ -545,7 +630,7 @@ describe("Flex layout group", () => {
         .element as HTMLInputElement;
       expect(gap.value).toBe("8");
       expect(
-        wrapper.get('[aria-label="Stacked"]').attributes("aria-pressed")
+        wrapper.get('[aria-label="Vertical"]').attributes("aria-pressed")
       ).toBe("true");
       expect(
         wrapper
@@ -559,7 +644,7 @@ describe("Flex layout group", () => {
       mockFake.breakpoint = "mobile";
       const wrapper = render();
       await wrapper.get('[aria-label="Align bottom right"]').trigger("click");
-      await wrapper.get('[aria-label="Side by side"]').trigger("click");
+      await wrapper.get('[aria-label="Horizontal"]').trigger("click");
       expect(stored("align-items", "mobile")).toBe("flex-end");
       expect(stored("flex-direction", "mobile")).toBe("row");
       expect(stored("align-items", "desktop")).toBe("flex-start");

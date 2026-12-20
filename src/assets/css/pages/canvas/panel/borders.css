@@ -1,0 +1,69 @@
+/* BORDERS — Radius | Outline tabs. Each has one field for every corner or side, and a
+   toggle that opens a field per corner or side. Outline adds a style and a colour. */
+
+.borders__style .panel__style__body{
+    @apply flex flex-col;
+    row-gap: 8px;
+}
+
+.borders__row{
+    @apply flex items-center;
+    column-gap: 8px;
+}
+
+.borders__row .panel__number{
+    @apply flex-1;
+}
+
+.borders__toggle{
+    @apply flex flex-none items-center justify-center;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    color: var(--color-grey-15);
+    background: var(--color-grey-30);
+}
+
+.borders__toggle:hover{
+    @apply text-white;
+}
+
+.borders__toggle[aria-pressed="true"]{
+    @apply text-white;
+    background: var(--color-grey-40);
+    box-shadow: inset 0 0 0 1px var(--color-grey-20);
+}
+
+.borders__toggle svg{
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.borders__grid{
+    @apply grid grid-cols-2;
+    gap: 8px;
+}
+
+.borders__grid label{
+    @apply flex flex-col;
+    row-gap: 4px;
+}
+
+.borders__caption{
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-grey-15);
+}
+
+.borders__note{
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--color-grey-15);
+}

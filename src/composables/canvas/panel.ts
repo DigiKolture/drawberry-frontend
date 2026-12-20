@@ -8,6 +8,7 @@ import { computed } from "vue";
 import { scroll } from "@/composables/canvas/scroll";
 import { CanvasEditableTypes } from "@/store/modules/canvas/types";
 import { isLayoutContainer } from "@/composables/canvas/panel/flex-layout";
+import { canHaveBorders } from "@/composables/canvas/panel/borders";
 
 export function panel() {
   const { scrollTo } = scroll();
@@ -18,6 +19,8 @@ export function panel() {
     styles: string[];
     attributes: string[];
     isContent?: boolean;
+    /** Shown for any element that can take Borders, whatever its markup stores. */
+    hasBorders?: boolean;
     hasVisibility?: boolean;
     hasFlexLayout?: boolean;
   }
@@ -62,8 +65,16 @@ export function panel() {
     borders: {
       title: "Borders",
       index: 4,
-      styles: ["border-radius", "border-top"],
+      styles: [
+        "border-radius",
+        "border",
+        "border-top",
+        "border-right",
+        "border-bottom",
+        "border-left",
+      ],
       attributes: [],
+      hasBorders: true,
     },
     effects: {
       title: "Effects",
@@ -92,6 +103,13 @@ export function panel() {
   const focusedChildrenElements = computed(() => {
     return store.getters["canvas/focusedChildrenElements"];
   });
+
+  /** The focused element, or one of its children, can take Borders. */
+  const showsBorders = computed(
+    () =>
+      canHaveBorders(focusedElement.value) ||
+      (focusedChildrenElements.value ?? []).some(canHaveBorders)
+  );
 
   const focusedIndex = computed(() => {
     return store.getters["canvas/focusedIndex"];
@@ -294,6 +312,7 @@ export function panel() {
     }
 
     return (
+      (tab.hasBorders && showsBorders.value) ||
       (tab.hasFlexLayout &&
         (isFocusedLayoutContainer.value || isFocusedLayoutChild.value)) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
@@ -380,6 +399,7 @@ export function panel() {
     hasOwnContent,
     childHasContent,
     tabsStyles,
+    canHaveBorders,
     getIndexOfTab,
     resetTabStates,
     openModifierTab,

@@ -22,6 +22,7 @@
 @import "css/pages/canvas/panel/controls.css";
 @import "css/pages/canvas/panel/flex-layout.css";
 @import "css/pages/canvas/panel/width.css";
+@import "css/pages/canvas/panel/borders.css";
 @import "css/pages/canvas/panel/color-picker.css";
 @import "css/connectors/manage-connectors.css";
 @import "css/helpers/toast.css";

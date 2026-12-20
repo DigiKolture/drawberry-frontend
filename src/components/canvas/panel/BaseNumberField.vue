@@ -42,7 +42,7 @@
         inputmode="decimal"
         :aria-label="label"
         :value="text"
-        placeholder="0"
+        :placeholder="placeholder"
         :style="{ width: `${Math.max(text.length, 1) + 1}ch` }"
         @change="typed"
         @keydown="nudge"
@@ -82,6 +82,11 @@ export default defineComponent({
       default: "",
     },
     /** Shown as a faint suffix right after the number; empty for none. */
+    /** Shown when there's no value: "–" for corners or sides that differ. */
+    placeholder: {
+      type: String,
+      default: "0",
+    },
     unit: {
       type: String,
       default: "PX",

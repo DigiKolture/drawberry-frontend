@@ -42,6 +42,10 @@ export function history() {
     "box-shadow",
     "color",
     "border-top",
+    "border",
+    "border-right",
+    "border-bottom",
+    "border-left",
     // Number fields: a drag sends many values; these merge it into one undo step.
     "font-size",
     "line-height",

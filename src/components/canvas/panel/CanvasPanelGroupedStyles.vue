@@ -183,23 +183,19 @@
         :properties="tabsStyles.borders"
         :show-body="tabStates[tabsStyles.borders.index]"
       >
-        <BorderRadiusStyle v-if="showOwnStyle('border-radius')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <BorderRadiusStyle
-            v-if="childHasStyle(idx as number, 'border-radius')"
+        <!-- One Borders control: the element's own, or (for an image link) its image's. -->
+        <BordersStyle v-if="canHaveBorders(focusedElement)" />
+        <template v-else>
+          <template
+            v-for="(child, idx) in focusedElement.children"
             :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
-        </template>
-        <BorderTopStyle v-if="showOwnStyle('border-top')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <BorderTopStyle
-            v-if="childHasStyle(idx as number, 'border-top')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
+          >
+            <BordersStyle
+              v-if="canHaveBorders(focusedChildrenElements[idx as number])"
+              :child-id="child"
+              :child-index="idx"
+            />
+          </template>
         </template>
       </PanelTab>
       <PanelTab
@@ -275,12 +271,11 @@ import BackgroundColorStyle from "@/components/canvas/panel/styles/BackgroundCol
 import HrefAttribute from "@/components/canvas/panel/styles/HrefAttribute.vue";
 import ShadowStyle from "@/components/canvas/panel/styles/ShadowStyle.vue";
 import TextColorStyle from "@/components/canvas/panel/styles/TextColorStyle.vue";
-import BorderRadiusStyle from "@/components/canvas/panel/styles/BorderRadiusStyle.vue";
+import BordersStyle from "@/components/canvas/panel/styles/BordersStyle.vue";
 import ImageAttribute from "@/components/canvas/panel/styles/ImageAttribute.vue";
 import { panel } from "@/composables/canvas/panel";
 import { focus } from "@/composables/canvas/focus";
 import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
-import BorderTopStyle from "@/components/canvas/panel/styles/BorderTopStyle.vue";
 import WidthStyle from "@/components/canvas/panel/styles/layout/WidthStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
 import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
@@ -291,10 +286,9 @@ export default defineComponent({
     WidthStyle,
     FlexLayoutStyle,
     VisibilityStyle,
-    BorderTopStyle,
     BackgroundImageAttribute,
     ImageAttribute,
-    BorderRadiusStyle,
+    BordersStyle,
     TextColorStyle,
     ShadowStyle,
     HrefAttribute,
@@ -325,6 +319,7 @@ export default defineComponent({
       childHasAttribute,
       isFocusedLayoutContainer,
       isFocusedLayoutChild,
+      canHaveBorders,
     } = panel();
 
     const { isFocusedTheFirstElement } = focus();
@@ -336,6 +331,10 @@ export default defineComponent({
     const styles = computed(() => {
       return Object.keys(focusedElement.value.attributes?.style?.value || []);
     });
+
+    const focusedChildrenElements = computed(
+      () => store.getters["canvas/focusedChildrenElements"] ?? []
+    );
 
     const tabStates = computed(() => {
       return store.getters["panel/tabStates"];
@@ -386,6 +385,8 @@ export default defineComponent({
       tabStates,
       closeAllTabs,
       showTypographyRow,
+      canHaveBorders,
+      focusedChildrenElements,
     };
   },
 });

@@ -56,14 +56,18 @@ export function modifiers() {
 
   /**
    * @param historyGroup changes made with the same group are undone and redone together
+   * @param atBreakpoint the breakpoint to write a breakpoint-scoped style to, when it isn't
+   * the one being edited
    */
   const updateStyle = (
     style: string,
     value: string | number,
     childIndex = -1,
-    historyGroup?: string
+    historyGroup?: string,
+    atBreakpoint?: string
   ) => {
     const syncAcrossBreakpoints = !BREAKPOINT_SCOPED_STYLES.has(style);
+    const bp = atBreakpoint ?? breakpoint.value;
     ensureStyleEntry(
       childIndex === -1
         ? focusedElement.value
@@ -78,10 +82,9 @@ export function modifiers() {
           workspaceComponents.value[focusedIndex.value].id,
         elementId: focusedElement.value.id,
         modifier: style,
-        previousValue:
-          focusedElement.value.attributes.style.value[style][breakpoint.value],
+        previousValue: focusedElement.value.attributes.style.value[style][bp],
         value,
-        breakpoint: breakpoint.value,
+        breakpoint: bp,
         group: historyGroup,
       });
       if (syncAcrossBreakpoints) {
@@ -89,8 +92,7 @@ export function modifiers() {
           focusedElement.value.attributes.style.value[style][bp] = value;
         });
       } else {
-        focusedElement.value.attributes.style.value[style][breakpoint.value] =
-          value;
+        focusedElement.value.attributes.style.value[style][bp] = value;
       }
       store.dispatch("canvas/updateFocusedElement", focusedElement.value);
     } else {
@@ -103,9 +105,9 @@ export function modifiers() {
         previousValue:
           focusedChildrenElements.value[childIndex].attributes.style.value[
             style
-          ][breakpoint.value],
+          ][bp],
         value,
-        breakpoint: breakpoint.value,
+        breakpoint: bp,
         group: historyGroup,
       });
       if (syncAcrossBreakpoints) {
@@ -116,7 +118,7 @@ export function modifiers() {
         });
       } else {
         focusedChildrenElements.value[childIndex].attributes.style.value[style][
-          breakpoint.value
+          bp
         ] = value;
       }
 

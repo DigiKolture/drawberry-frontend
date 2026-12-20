@@ -12,6 +12,7 @@
         <VisibilityStyle
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
+        <EdgeToEdgeStyle v-if="canGoEdgeToEdge(focusedElement)" />
         <FlexLayoutStyle v-if="isFocusedLayoutContainer" />
         <!-- A Layout container's own width sits in its Flex layout group. -->
         <WidthStyle v-if="isFocusedLayoutChild && !isFocusedLayoutContainer" />
@@ -279,10 +280,13 @@ import BackgroundImageAttribute from "@/components/canvas/panel/styles/attribute
 import WidthStyle from "@/components/canvas/panel/styles/layout/WidthStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
 import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
+import EdgeToEdgeStyle from "@/components/canvas/panel/styles/layout/EdgeToEdgeStyle.vue";
+import { canGoEdgeToEdge } from "@/composables/canvas/panel/edge-to-edge";
 
 export default defineComponent({
   name: "CanvasPanelGroupedStyles",
   components: {
+    EdgeToEdgeStyle,
     WidthStyle,
     FlexLayoutStyle,
     VisibilityStyle,
@@ -386,6 +390,7 @@ export default defineComponent({
       closeAllTabs,
       showTypographyRow,
       canHaveBorders,
+      canGoEdgeToEdge,
       focusedChildrenElements,
     };
   },

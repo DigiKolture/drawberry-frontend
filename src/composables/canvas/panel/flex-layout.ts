@@ -112,12 +112,33 @@ export const isLayoutContainer = (element: any, breakpoint: string) => {
   );
 };
 
-/** "property: value" for each stored value the controls can't represent. */
-export const customValues = (alignment: Alignment): string[] => {
-  const custom: string[] = [];
-  if (!isSpread(alignment) && !toPosition(alignment.justifyContent))
-    custom.push(`justify-content: ${alignment.justifyContent}`);
-  if (!toPosition(alignment.alignItems))
-    custom.push(`align-items: ${alignment.alignItems}`);
-  return custom;
+/**
+ * What the alignment grid can't show, as one short sentence; null when the grid shows it.
+ * Spread (space-between) and the nine squares are shown by the grid itself.
+ */
+export const alignmentNote = (
+  alignment: Alignment,
+  direction: FlexDirection
+): string | null => {
+  const justify = alignment.justifyContent;
+  const align = alignment.alignItems;
+  const odd = !isSpread(alignment) && !toPosition(justify);
+  const oddAlign = !toPosition(align);
+  if (odd && oddAlign)
+    return "Spaced and aligned in a way the grid can't show.";
+  if (odd) {
+    if (justify === "space-around") return "Equal space around each item.";
+    if (justify === "space-evenly")
+      return "Equal space between and around items.";
+    return "Spaced in a way the grid can't show.";
+  }
+  if (oddAlign) {
+    if (align === "stretch")
+      return direction === "column"
+        ? "Items stretch across the full width."
+        : "Items stretch to the same height.";
+    if (align === "baseline") return "Items line up along their text.";
+    return "Aligned in a way the grid can't show.";
+  }
+  return null;
 };

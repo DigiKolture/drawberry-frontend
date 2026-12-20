@@ -187,7 +187,8 @@ describe("Width group", () => {
     // A Fixed width shows its number, set, with its unit.
     expect(shown(wrapper)).toBe("180");
     expect(wrapper.find(".width__field.set").exists()).toBe(true);
-    expect(wrapper.text()).toContain("Stays 180 px wide");
+    // The field says it; no extra sentence.
+    expect(wrapper.find(".width__says").exists()).toBe(false);
   });
 
   it("shows the px in place of the word while it's being typed in", async () => {
@@ -227,12 +228,15 @@ describe("Width group", () => {
     expect(stored("flex", "mobile")).toBe("1 1 33.333%");
   });
 
-  it("shows a component's own sizing as Custom, with what it says", async () => {
+  it("shows a component's own sizing as Custom, in plain words", async () => {
     canvas("display:flex;", "flex:1 1 33.333%; max-width:33.333%;");
     const wrapper = await render();
     expect(shown(wrapper)).toBe("Custom");
-    expect(wrapper.text()).toContain(
-      "Sized in the component as flex: 1 1 33.333%; max-width: 33.333%"
+    const note = wrapper.get(".width__says");
+    expect(note.text()).toBe("Set by the component to a third of the width.");
+    // The CSS stays out of the sentence, in a tooltip for whoever needs it.
+    expect(note.attributes("title")).toBe(
+      "flex: 1 1 33.333%; max-width: 33.333%"
     );
   });
 

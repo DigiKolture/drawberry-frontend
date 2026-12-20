@@ -128,9 +128,15 @@
           <WidthField v-if="childLayout" caption />
         </div>
       </div>
-      <p v-if="childLayout" class="width__says">{{ childSentence }}</p>
-      <p v-for="value in custom" :key="value" class="flex__layout__custom">
-        Custom: {{ value }}
+      <!-- One note at most. The grid's comes first: with no square lit, it's the more
+           confusing control; the Width field already says Custom. -->
+      <p v-if="alignmentHint" class="flex__layout__note">{{ alignmentHint }}</p>
+      <p
+        v-else-if="childLayout && childSentence"
+        class="width__says"
+        :title="childSentenceDetail"
+      >
+        {{ childSentence }}
       </p>
     </div>
   </PanelStyle>
@@ -156,7 +162,7 @@ import {
   GridColumn,
   GridRow,
   alignToSquare,
-  customValues,
+  alignmentNote,
   SPACE_BETWEEN,
   directionOf,
   isLayoutContainer as isLayoutContainerOn,
@@ -279,7 +285,9 @@ export default defineComponent({
       alignItems: alignItemsOf(alignItems.value),
     }));
     const spread = computed(() => isSpread(alignment.value));
-    const custom = computed(() => customValues(alignment.value));
+    const alignmentHint = computed(() =>
+      alignmentNote(alignment.value, currentDirection.value)
+    );
 
     // Where the items sat before they were spread, so Fixed can put them back.
     const lastPackedJustify = ref("flex-start");
@@ -453,11 +461,16 @@ export default defineComponent({
     });
 
     // When the container is itself a child of a Layout container, its width sits here too.
-    const { layout: childLayout, sentence: childSentence } = useChildWidth();
+    const {
+      layout: childLayout,
+      sentence: childSentence,
+      sentenceDetail: childSentenceDetail,
+    } = useChildWidth();
 
     return {
       childLayout,
       childSentence,
+      childSentenceDetail,
       isLayoutContainer,
       breakpoint,
       direction,
@@ -486,7 +499,7 @@ export default defineComponent({
       endAlignPreview,
       alignTo,
       spread,
-      custom,
+      alignmentHint,
     };
   },
 });

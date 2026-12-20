@@ -407,7 +407,7 @@ describe("Flex layout group", () => {
       });
       const wrapper = render();
       expect(checked(wrapper, "Auto gap")).toBe("false");
-      expect(wrapper.text()).toContain("Custom: justify-content: space-around");
+      expect(wrapper.text()).toContain("Equal space around each item.");
     });
   });
 
@@ -443,13 +443,43 @@ describe("Flex layout group", () => {
     });
   });
 
+  describe("what the grid can't show", () => {
+    it("says it in grey, plain words, not as orange CSS", () => {
+      mockFake.focusedElement = layoutContainer({
+        "align-items": both("stretch"),
+      });
+      const note = render().get(".flex__layout__note");
+      expect(note.text()).toBe("Items stretch to the same height.");
+      expect(note.text()).not.toContain("align-items");
+    });
+
+    it("says nothing when the grid shows the alignment", () => {
+      mockFake.focusedElement = layoutContainer({
+        "align-items": both("center"),
+        "justify-content": both("center"),
+      });
+      expect(render().find(".flex__layout__note").exists()).toBe(false);
+    });
+  });
+
+  it("says one sentence when both spacing and alignment can't be shown", () => {
+    mockFake.focusedElement = layoutContainer({
+      "align-items": both("baseline"),
+      "justify-content": both("space-around"),
+    });
+    expect(render().findAll(".flex__layout__note")).toHaveLength(1);
+    expect(render().get(".flex__layout__note").text()).toBe(
+      "Spaced and aligned in a way the grid can't show."
+    );
+  });
+
   describe("custom values", () => {
     it("says when the items use an alignment the grid can't show", () => {
       mockFake.focusedElement = layoutContainer({
         "align-items": both("stretch"),
       });
       const wrapper = render();
-      expect(wrapper.text()).toContain("Custom: align-items: stretch");
+      expect(wrapper.text()).toContain("Items stretch to the same height.");
       expect(
         wrapper.findAll('[aria-pressed="true"][aria-label^="Align"]')
       ).toHaveLength(0);
@@ -459,8 +489,8 @@ describe("Flex layout group", () => {
       mockFake.focusedElement = layoutContainer({
         "justify-content": both("space-around"),
       });
-      expect(render().text()).toContain(
-        "Custom: justify-content: space-around"
+      expect(render().get(".flex__layout__note").text()).toBe(
+        "Equal space around each item."
       );
     });
 
@@ -584,7 +614,7 @@ describe("Flex layout group", () => {
       expect(
         wrapper.get('[aria-label="Align top left"]').attributes("aria-pressed")
       ).toBe("false");
-      expect(wrapper.text()).toContain("Custom: align-items: stretch");
+      expect(wrapper.text()).toContain("Items stretch to the same height.");
       expect(wrapper.get(".flex__layout__grid").classes()).toContain("row");
     });
 
@@ -800,14 +830,14 @@ describe("a Layout container that is also a child", () => {
       `</div></div>`;
   };
 
-  it("shows its own width under the gap, captioned, with what it does", async () => {
+  it("shows its own width under the gap, captioned, with no note when it's Fit", async () => {
     onCanvas("flex");
     const wrapper = mount(FlexLayoutStyle, { attachTo: document.body });
     await nextFrame();
     await wrapper.vm.$nextTick();
     expect(wrapper.find('input[aria-label="Width"]').exists()).toBe(true);
     expect(wrapper.get(".width__caption").text()).toBe("Width");
-    expect(wrapper.text()).toContain("As wide as what's inside it");
+    expect(wrapper.find(".width__says").exists()).toBe(false);
     wrapper.unmount();
   });
 

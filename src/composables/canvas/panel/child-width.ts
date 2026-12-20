@@ -126,21 +126,15 @@ export const useChildWidth = () => {
     return "Keep a set width";
   };
 
-  const sentence = computed(() => {
-    if (mode.value === "fill")
-      return inRow.value
-        ? "Stretches to fill the space left in the row. Other Fill items share it equally."
-        : "Stretches across the full width of the column.";
-    if (mode.value === "fit")
-      return "As wide as what's inside it, so it grows and shrinks with its content.";
-    if (mode.value === "fixed")
-      return `Stays ${
-        px.value
-      } px wide. On a screen too narrow for it, it shrinks to fit the ${
-        inRow.value ? "row" : "column"
-      }.`;
-    return `Sized in the component as ${reading.value?.raw}. Pick Fill, Fit or Fixed to replace it.`;
-  });
+  // Only when the field can't say it: Fill, Fit and Fixed explain themselves in the menu.
+  const sentence = computed(() =>
+    mode.value === "custom" ? reading.value?.note ?? "" : ""
+  );
+
+  /** The component's own sizing as CSS, for a tooltip on the Custom note. */
+  const sentenceDetail = computed(() =>
+    mode.value === "custom" ? reading.value?.raw ?? "" : ""
+  );
 
   /** Writes a width choice on the breakpoint being edited: one undo step. */
   const apply = (choice: WidthMode, fixedPx = px.value) => {
@@ -175,6 +169,7 @@ export const useChildWidth = () => {
     modeName,
     px,
     sentence,
+    sentenceDetail,
     menuHint,
     apply,
     typed,

@@ -299,9 +299,11 @@
     display: none;
 }
 
-.flex__layout__custom{
+/* What the grid can't show, in plain words. Grey like the Width note: it's information,
+   not a warning. */
+.flex__layout__note{
     font-size: 11px;
-    line-height: 14px;
-    color: var(--color-brand-orange);
+    line-height: 15px;
+    color: var(--color-grey-15);
 }
 

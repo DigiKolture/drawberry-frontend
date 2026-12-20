@@ -2,7 +2,9 @@
   <PanelStyle v-if="layout" modifier="width" title="Width" breakpoint-scoped>
     <div class="width__style">
       <WidthField />
-      <p class="width__says">{{ sentence }}</p>
+      <p v-if="sentence" class="width__says" :title="sentenceDetail">
+        {{ sentence }}
+      </p>
     </div>
   </PanelStyle>
 </template>
@@ -20,8 +22,8 @@ export default defineComponent({
   name: "WidthStyle",
   components: { PanelStyle, WidthField },
   setup() {
-    const { layout, sentence } = useChildWidth();
-    return { layout, sentence };
+    const { layout, sentence, sentenceDetail } = useChildWidth();
+    return { layout, sentence, sentenceDetail };
   },
 });
 </script>

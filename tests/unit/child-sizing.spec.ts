@@ -1,4 +1,5 @@
 import {
+  customWidthNote,
   readWidth,
   widthStyles,
   SizingInline,
@@ -182,5 +183,42 @@ describe("readWidth: how component items size their children today", () => {
         "row"
       ).raw
     ).toBe("flex: 1 1 33.333%; max-width: 33.333%");
+  });
+});
+
+describe("customWidthNote: a component's sizing in one short sentence", () => {
+  it.each([
+    [
+      { flex: "1 1 33.333%", "max-width": "33.333%" },
+      "Set by the component to a third of the width.",
+    ],
+    [
+      { flex: "1 1 50%", "max-width": "50%" },
+      "Set by the component to half the width.",
+    ],
+    [{ width: "40%" }, "Set by the component to 40% of the width."],
+    [
+      { width: "300px", "max-width": "50%" },
+      "Set by the component to 300 px, at most half the width.",
+    ],
+    [
+      { flex: "1 1 auto", "max-width": "300px" },
+      "Grows with the space, up to 300 px.",
+    ],
+    [{ "max-width": "640px" }, "Set by the component to at most 640 px."],
+  ])("%p reads as %p", (inline, note) => {
+    expect(customWidthNote(inline)).toBe(note);
+  });
+
+  it("never shows CSS, even for sizing it can't describe", () => {
+    expect(customWidthNote({ "max-width": "calc(100% - 20px)" })).toBe(
+      "Set by the component."
+    );
+  });
+
+  it("comes with every Custom reading, and only with Custom", () => {
+    const r = { flexGrow: 1, alignSelf: "auto", parentAlignItems: "stretch" };
+    expect(readWidth({ flex: "1 1 50%" }, r, "row").note).toContain("half");
+    expect(readWidth({ flex: "1 1 0px" }, r, "row").note).toBe("");
   });
 });

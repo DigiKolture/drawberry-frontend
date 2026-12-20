@@ -20,7 +20,9 @@ export function project() {
       // Mobile values equal to desktop's follow desktop (backlog 13).
       json: tidyJson(json),
       html,
-      defaultJson: componentItem.json,
+      // Its own copy: the add path passes this same array as json, and edits to the
+      // Section would otherwise edit the library version it was made from.
+      defaultJson: JSON.parse(JSON.stringify(componentItem.json)),
       defaultHtml: componentItem.html,
       version: componentItem.version,
       componentItemHistory: componentItem.componentItemHistory,

@@ -118,6 +118,20 @@ div.components__container{
     padding-left: 24px;
 }
 
+/* Components | Templates, above the Category list. */
+.components__tabs{
+    margin: 24px 24px 0 24px;
+}
+
+.components__tabs + .components__container{
+    padding-top: 16px;
+}
+
+/* Whole emails: a little more room between them than between components. */
+.template__items__container{
+    row-gap: 20px;
+}
+
 .components__title{
     @apply uppercase;
     font-weight: 500;

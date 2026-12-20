@@ -86,6 +86,8 @@ export default defineComponent({
       // Await asynchronous tasks and set project data
       await Promise.all([
         store.dispatch("components/getComponents"),
+        // Templates are optional: the Canvas opens without them if they fail to load.
+        store.dispatch("templates/getTemplates").catch(() => undefined),
         store.dispatch("canvas/getGoogleFonts"),
         store
           .dispatch("canvas/getProjectComponentItems", projectId)

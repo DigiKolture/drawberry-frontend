@@ -244,7 +244,10 @@ export function history() {
     undo: boolean
   ) => {
     const { modifier } = action;
-    store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "style");
+    // A grouped style change came with other changes (e.g. a Template's Sections), so
+    // the Styles panel isn't where the user is looking.
+    if (!action.group)
+      store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "style");
     style.value[modifier] = undo ? action.previousValue : action.value;
     return style.value;
   };

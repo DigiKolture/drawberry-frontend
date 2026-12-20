@@ -62,6 +62,8 @@ export interface ProjectComponentAddDeleteHistoryAction {
   positionIndex: number;
   modifier?: string;
   timestamp?: number;
+  /** Actions sharing a group are one undo step (e.g. every Section of a Template). */
+  group?: string;
 }
 
 export interface ProjectComponentModifyPositionHistoryAction {

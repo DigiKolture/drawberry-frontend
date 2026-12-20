@@ -27,19 +27,34 @@ export function modifiersProjectActions() {
   });
 
   /**
-   * @param componentItem
+   * @param componentItem - the Component item the new Section is linked to
    * @param positionIndex
+   * @param options.content - the Section's own html and json, e.g. a Template Section's;
+   *   the Component item's are still its defaults, so a later Library upgrade keeps them
+   * @param options.group - a history group, so several adds undo as one step
+   * @param options.save - false to leave saving to the caller, after several adds
    */
-  const addProjectComponent = (componentItem: any, positionIndex: number) => {
+  const addProjectComponent = (
+    componentItem: any,
+    positionIndex: number,
+    options: {
+      content?: { html: string; json: any[] };
+      group?: string;
+      save?: boolean;
+    } = {}
+  ) => {
     const projectId = route.params.id as string;
 
     const projectComponentId = new ObjectId().toHexString();
     const componentItemCopy = copyObject(componentItem);
+    const content = options.content
+      ? JSON.parse(JSON.stringify(options.content))
+      : componentItemCopy;
 
     const { html, json } = updateComponentBorder(
       style.value.layout,
-      componentItemCopy.json,
-      componentItemCopy.html
+      content.json,
+      content.html
     );
 
     const projectComponent = createProjectComponentObj(
@@ -57,6 +72,7 @@ export function modifiersProjectActions() {
       projectComponent,
       positionIndex: positionIndex,
       workspaceComponentItemId: projectComponentId,
+      group: options.group,
     });
 
     workspaceComponents.value.splice(positionIndex, 0, projectComponent);
@@ -79,7 +95,8 @@ export function modifiersProjectActions() {
       breakpoints: Object.values(CanvasBreakpoints),
     });
 
-    store.dispatch("canvas/updateProjectComponentsAndStyles").then();
+    if (options.save !== false)
+      store.dispatch("canvas/updateProjectComponentsAndStyles").then();
   };
 
   /**

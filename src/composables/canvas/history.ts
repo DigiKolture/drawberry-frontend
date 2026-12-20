@@ -126,11 +126,14 @@ export function history() {
     action.id = new ObjectId().toHexString();
     const lastUndo = undoStack.value[undoStack.value.length - 1];
     //Dont log the action if its a special modifier and the last undo action is the same component action
+    // on the same breakpoint: an edit to desktop and one to mobile are two steps to undo.
     if (
       lastUndo &&
       isComponentActionsEqual(action, lastUndo) &&
       SPECIAL_MODIFIERS.includes(action.modifier) &&
-      isRecentComponentAction(lastUndo)
+      isRecentComponentAction(lastUndo) &&
+      (lastUndo as { breakpoint?: string }).breakpoint ===
+        (action as { breakpoint?: string }).breakpoint
     ) {
       lastUndo.value = action.value;
       lastUndo.timestamp = Date.now();

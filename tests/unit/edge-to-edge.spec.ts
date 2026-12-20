@@ -250,6 +250,16 @@ describe("the switch", () => {
     expect(button.attributes("aria-checked")).toBe("true");
     const groups = new Set(mockFake.undoStack.map((step) => step.group));
     expect(groups.size).toBe(1);
+    // Desktop and mobile are each kept, so undo puts both back.
+    const padding = mockFake.undoStack.filter(
+      (step) => step.modifier === "padding"
+    );
+    expect(
+      padding.map((step) => [step.breakpoint, step.previousValue])
+    ).toEqual([
+      ["desktop", "0 40px"],
+      ["mobile", "0 20px"],
+    ]);
   });
 
   it("turns off back to the Section's defaults", async () => {

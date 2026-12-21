@@ -20,6 +20,7 @@ import { computed, defineComponent, ref } from "vue";
 import store from "@/store";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
 import router from "@/router";
+import { retryImageUpload } from "@/composables/canvas/uploads/image-uploads";
 
 export default defineComponent({
   name: "ToastMessage",
@@ -62,6 +63,11 @@ export default defineComponent({
                 });
               });
             });
+          break;
+        }
+        case "retry_image_upload": {
+          store.commit("toast/HIDE_TOAST");
+          retryImageUpload(data.value.body.uploadId);
           break;
         }
         case "undo_folder": {

@@ -1,0 +1,52 @@
+name: PR limit
+
+# Each person may have at most 3 open, ready-for-review pull requests into dev.
+# Their 3 oldest pass; a 4th or later fails until one of the others merges or
+# closes. Draft PRs don't count. See "Git rules" in the agent instructions.
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, reopened, ready_for_review, synchronize, edited]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  limit:
+    name: At most 3 open PRs per person
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const MAX = 3;
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+
+            const open = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: "open",
+              base: "dev",
+              per_page: 100,
+            });
+            const mine = open
+              .filter(p => p.user.login === author && !p.draft)
+              .sort((a, b) => a.number - b.number);
+
+            if (mine.slice(0, MAX).some(p => p.number === pr.number)) {
+              core.info(`${author} has ${mine.length} open PR(s) into dev (max ${MAX}).`);
+              return;
+            }
+
+            const list = mine
+              .filter(p => p.number !== pr.number)
+              .map(p => `  #${p.number} ${p.title}`)
+              .join("\n");
+            core.setFailed(
+              `${author} already has ${MAX} open PRs into dev:\n${list}\n\n` +
+                `Get one merged or closed first, or add this work to one of those branches. ` +
+                `To keep sharing it meanwhile, mark this PR as a draft. ` +
+                `Once one merges, re-run this check or push a commit.`
+            );

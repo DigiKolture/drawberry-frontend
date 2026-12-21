@@ -70,6 +70,8 @@ When every ticket is done, type:
 
 Claude pushes your branch and opens the PR. Send the link to an engineer. They review it and merge it into `dev`. You never merge yourself.
 
+You can have at most 3 pull requests waiting for review at once. If you already have 3, Claude will tell you before opening a 4th. Get one merged first, add the work to one of your open branches, or ask Claude to open it as a draft.
+
 ## When you're stuck
 
 - Ask Claude: "Explain what just happened in plain words."

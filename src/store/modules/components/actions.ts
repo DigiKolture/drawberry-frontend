@@ -2,6 +2,7 @@ import { ActionTree } from "vuex";
 import { ComponentState } from "@/store/modules/components/types";
 import { RootState } from "@/store/types";
 import AxiosClient from "@/services/api";
+import { fetchAllPages } from "@/services/api/fetch-all-pages";
 
 const baseUrl = "/components";
 
@@ -79,13 +80,16 @@ export const actions: ActionTree<ComponentState, RootState> = {
       });
   },
   getComponentItems({ commit }, componentId: string): Promise<void> {
-    return AxiosClient.get(
-      `${baseUrl}/${componentId}/items?sort=name&order=desc`
+    return fetchAllPages(
+      (params) =>
+        AxiosClient.get(`${baseUrl}/${componentId}/items`, { params }).then(
+          (res: any) => res.data
+        ),
+      { sort: "name", order: "desc" }
     )
-      .then((res: any) => {
-        const data = res.data;
+      .then((data: any) => {
         commit("SET_COMPONENT_ITEMS", data.data.rows);
-        return res.data;
+        return data;
       })
       .catch((err: any): any => {
         if (err instanceof Error) {

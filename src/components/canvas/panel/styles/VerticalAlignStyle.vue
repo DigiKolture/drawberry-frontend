@@ -1,26 +1,23 @@
 <template>
   <PanelStyle :modifier="name" title="Vertical Align">
-    <div class="align__style">
-      <BaseButtonIcon
-        :key="key"
-        v-for="(option, key) in alignOptions"
-        :class="{ active: option.align === modifier }"
-        :icon="option.icon"
-        @click="changeAlignment(option.align)"
-      />
-    </div>
+    <BaseSegmentedControl
+      :model-value="modifier"
+      :options="alignOptions"
+      label="Vertical align"
+      @update:model-value="changeAlignment"
+    />
   </PanelStyle>
 </template>
 <script lang="ts">
 import { defineComponent } from "vue";
 import PanelStyle from "./PanelStyle.vue";
-import BaseButtonIcon from "@/components/icon/BaseButtonIcon.vue";
+import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 import { HistoryActionTypes } from "@/store/modules/history/types";
 
 export default defineComponent({
   name: "VerticalAlignStyle",
-  components: { BaseButtonIcon, PanelStyle },
+  components: { BaseSegmentedControl, PanelStyle },
   props: {
     childId: {
       type: String,
@@ -45,15 +42,18 @@ export default defineComponent({
     const alignOptions = [
       {
         icon: "canvas/panel/styles/vertical-align/top",
-        align: "top",
+        value: "top",
+        label: "Align top",
       },
       {
         icon: "canvas/panel/styles/vertical-align/middle",
-        align: "middle",
+        value: "middle",
+        label: "Align middle",
       },
       {
         icon: "canvas/panel/styles/vertical-align/bottom",
-        align: "bottom",
+        value: "bottom",
+        label: "Align bottom",
       },
     ];
     const changeAlignment = (option: string) => {

@@ -1,18 +1,22 @@
 <template>
   <PanelStyle :modifier="name" title="Line height">
-    <div class="font__size__style">
-      <input v-model="localValue" class="canvas__input__number" type="number" />
-    </div>
+    <BaseNumberField
+      v-model="localValue"
+      icon="canvas/panel/styles/typography/line-height"
+      label="Line height"
+      :max="400"
+    />
   </PanelStyle>
 </template>
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
 import PanelStyle from "./PanelStyle.vue";
+import BaseNumberField from "@/components/canvas/panel/BaseNumberField.vue";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
 
 export default defineComponent({
   name: "LineHeightStyle",
-  components: { PanelStyle },
+  components: { PanelStyle, BaseNumberField },
   props: {
     childId: {
       type: String,

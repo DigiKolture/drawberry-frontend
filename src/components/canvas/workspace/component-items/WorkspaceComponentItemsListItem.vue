@@ -33,6 +33,10 @@
       v-if="focusedIndex === itemIndex"
       :item-index="itemIndex"
     />
+    <WorkspaceLayoutPreview
+      v-if="focusedIndex === itemIndex"
+      :item-index="itemIndex"
+    />
     <WorkspaceComponentItemsActions
       v-if="showActions"
       :component-item="componentItem"
@@ -64,11 +68,13 @@ import { duplicateElements } from "@/composables/canvas/duplicate";
 import { elementsDragAndDrop } from "@/composables/canvas/elements/el_drag_and_drop";
 import { arrange } from "@/composables/canvas/elements/arrange";
 import WorkspaceComponentItemFocusedEdit from "@/components/canvas/workspace/component-items/WorkspaceComponentItemFocusedEdit.vue";
+import WorkspaceLayoutPreview from "@/components/canvas/workspace/component-items/WorkspaceLayoutPreview.vue";
 
 export default defineComponent({
   name: "WorkspaceComponentItemsListItem",
   components: {
     WorkspaceComponentItemFocusedEdit,
+    WorkspaceLayoutPreview,
     WorkspaceComponentDropIndicator,
     WorkspaceComponentDropSkeleton,
     WorkspaceComponentItemsActions,

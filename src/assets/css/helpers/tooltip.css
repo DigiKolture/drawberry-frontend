@@ -1,41 +1,41 @@
-.tooltip-wrapper {
-    position: relative;
-    display: inline-block;
-    cursor: pointer;
-}
+/* TOOLTIP — BaseTooltip (src/components/helpers/BaseTooltip.vue), shown with v-tooltip.
+   Drawn on <body> above everything, so no panel or canvas can clip it. */
 
-.tooltip-text {
+.tooltip{
     @apply bg-black;
+    position: fixed;
+    z-index: 2000;
+    max-width: 220px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: var(--color-grey-10);
     font-weight: 400;
     font-size: 12px;
     line-height: 133%;
     text-align: center;
-    color: var(--color-grey-10);
-    visibility: hidden;
-    border-radius: 4px;
-    padding: 4px 8px;
-    position: absolute;
-    z-index: 1;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 0.3s;
+    pointer-events: none;
+    animation: tooltip-in 0.12s ease-out;
 }
 
-.tooltip-text::after {
-    content: "";
+.tooltip__arrow{
     position: absolute;
-    bottom: 100%;
-    left: 50%;
+    width: 0;
+    height: 0;
     margin-left: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: transparent transparent black transparent;
+    border: 5px solid transparent;
 }
 
-.tooltip-wrapper:hover .tooltip-text {
-    visibility: visible;
-    opacity: 1;
+.tooltip--below .tooltip__arrow{
+    bottom: 100%;
+    border-bottom-color: black;
+}
+
+.tooltip--above .tooltip__arrow{
+    top: 100%;
+    border-top-color: black;
+}
+
+@keyframes tooltip-in{
+    from{ opacity: 0; }
+    to{ opacity: 1; }
 }

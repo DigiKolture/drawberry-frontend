@@ -1,14 +1,29 @@
 <template>
   <div class="color__style">
+    <!-- HEX · editable value · swatch (opens the picker), per the Figma colour design. -->
     <div ref="colorDisplay" class="color__style__container">
-      <h5>{{ title }}</h5>
-      <h5>{{ hex8ToHex(localColor.hex8) }}</h5>
+      <span class="color__style__label">{{ title }}</span>
+      <input
+        class="color__style__hex"
+        type="text"
+        :value="hex8ToHex(localColor.hex8)"
+        :aria-label="`${title === 'HEX' ? 'Color' : title} hex`"
+        maxlength="7"
+        spellcheck="false"
+        autocomplete="off"
+        @change="typedHex"
+        @keydown.enter="$event.target.blur()"
+      />
       <button
         id="modals-trigger"
+        v-tooltip="'Pick color'"
+        type="button"
+        class="color__style__swatch"
+        aria-label="Pick color"
         @click="toggle"
-        class="selected__color"
-        :style="{ background: localColor.hex8 }"
-      ></button>
+      >
+        <span :style="{ background: localColor.hex8 }" />
+      </button>
     </div>
 
     <div ref="colorPicker" class="flex">
@@ -35,6 +50,7 @@ import {
 } from "vue";
 import BaseColorPicker from "@/components/canvas/panel/BaseColorPicker.vue";
 import store from "@/store";
+import { vTooltip } from "@/composables/tooltip";
 
 const props = defineProps({
   type: {
@@ -136,6 +152,25 @@ onBeforeUnmount(() => {
 
 const hex8ToHex = (hex8) => {
   return hex8.slice(0, 7).toUpperCase();
+};
+
+// Accepts "#1E1F26", "1e1f26" or "#abc"; keeps the colour's transparency.
+const typedHex = (event) => {
+  const input = event.target;
+  const raw = input.value.trim().replace(/^#/, "");
+  const full = /^[0-9a-f]{3}$/i.test(raw)
+    ? raw.replace(/./g, (c) => c + c)
+    : raw;
+  if (!/^[0-9a-f]{6}$/i.test(full)) {
+    input.value = hex8ToHex(localColor.value.hex8);
+    return;
+  }
+  const alpha = localColor.value.hex8?.slice(7, 9) || "FF";
+  localColor.value = {
+    ...localColor.value,
+    hex8: `#${full.toUpperCase()}${alpha}`,
+  };
+  input.value = `#${full.toUpperCase()}`;
 };
 
 const toggle = () => {

@@ -79,6 +79,24 @@ the conflict gets resolved here.
   light-only and reasserts its own colors, so clients leave the design's colors alone
   instead of recoloring them. Not a dark *theme* — the deliberate absence of one.
 
+- **Layout container** — an element on the Canvas that arranges its child elements along
+  one direction, with spacing and alignment between them. Not every element is one: text,
+  images and links never are.
+
+- **Container settings** — how a Layout container arranges its children: direction, gap,
+  alignment and distribution. Set per breakpoint, so desktop and mobile can differ.
+
+- **Child settings** — how a single child behaves inside its Layout container: whether it
+  grows, how it is sized, and its own alignment. In the panel, its width is one **Width**
+  field: under Gap in Flex layout when the child is a Layout container itself, otherwise in
+  its own Width group.
+
+- **Width** (Fill / Fit / Fixed) — a Layout container child's width, set per breakpoint.
+  **Fill** stretches into the space left in a row (Fill siblings share it equally), or
+  across a column. **Fit** is as wide as its content (Figma's "Hug"). **Fixed** is a set
+  width in px that still gives way on a screen too narrow for it. A size written in the
+  component that is none of these shows as **Custom** until one is picked.
+
 ## Designs & Components
 
 - **Section** — one horizontal block inside a project's design. A design is an ordered

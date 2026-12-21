@@ -131,6 +131,56 @@ describe("emit(MeasuredTree)", () => {
     });
   });
 
+  describe("a row that wraps", () => {
+    // flex-wrap with a 160px gap: two items share the first line, the third flows onto a
+    // second line 160px below (as Feature 2's items do with Wrap on).
+    const item = (id: string, x: number, y: number) =>
+      node("container", [x, y, 180, 188], {
+        id,
+        children: [
+          node("text", [x, y, 180, 40], { id: `${id}Text`, text: id }),
+        ],
+      });
+    const t = tree(
+      520,
+      node("root", [0, 0, 520, 536], {
+        id: "root",
+        children: [
+          item("itemA", 0, 0),
+          item("itemB", 340, 0),
+          item("itemC", 0, 348),
+        ],
+      })
+    );
+    const rowOf = ($: cheerio.CheerioAPI, id: string) =>
+      $("tr")
+        .filter((_, el) => $(el).children("td").find(`#${id}`).length > 0)
+        .first();
+
+    it("keeps the items on each line side by side", () => {
+      const $ = load(emit(t));
+      expect(rowOf($, "itemA").find("#itemB").length).toBe(1);
+    });
+
+    it("puts the wrapped item on its own line below, with the gap above it", () => {
+      const $ = load(emit(t));
+      const first = rowOf($, "itemA");
+      expect(first.find("#itemC").length).toBe(0);
+      const html = $.html();
+      expect(html.indexOf('id="itemC"')).toBeGreaterThan(
+        html.indexOf('id="itemB"')
+      );
+      const widths = $("td[width]")
+        .toArray()
+        .map((el) => $(el).attr("width"));
+      expect(widths).toContain("160");
+      const heights = $("td[height]")
+        .toArray()
+        .map((el) => $(el).attr("height"));
+      expect(heights).toContain("160");
+    });
+  });
+
   describe("position from measured x-offset (lone narrow child)", () => {
     // A lone child narrower than its parent is placed by spacer cells that reproduce its
     // measured x, and its measured width is pinned on its cell — so it lands where the

@@ -1,6 +1,11 @@
 <template>
   <div class="layers__container">
-    <div class="layers__component__items">
+    <div
+      class="layers__component__items"
+      role="tree"
+      aria-label="Layers"
+      @keydown="onKeydown"
+    >
       <LayersContainerItem
         :key="component.id"
         v-for="(component, itemIndex) in workspaceComponents"
@@ -17,6 +22,7 @@ import { computed, defineComponent } from "vue";
 import LayersContainerItem from "@/components/canvas/sidebar/layers/LayersContainerItem.vue";
 import store from "@/store";
 import LayerLastContainerElementDecoy from "@/components/canvas/sidebar/layers/LayerLastContainerElementDecoy.vue";
+import { layerTreeKey } from "@/composables/canvas/layer-keyboard";
 
 export default defineComponent({
   name: "LayersContainer",
@@ -34,7 +40,12 @@ export default defineComponent({
       return store.getters["layers/tabStates"];
     });
 
+    const onKeydown = (e: KeyboardEvent) => {
+      if (layerTreeKey(e, e.currentTarget as HTMLElement)) e.preventDefault();
+    };
+
     return {
+      onKeydown,
       tabStates,
       workspaceComponents,
     };

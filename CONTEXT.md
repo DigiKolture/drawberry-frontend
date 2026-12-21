@@ -114,6 +114,11 @@ the conflict gets resolved here.
   Workspace. A Section only becomes one when a user deliberately saves it — never
   automatically.
 
+- **Layers** — the Canvas sidebar panel that shows each Section as a tree, nested the
+  way the Canvas nests it. A row's icon says what it is (text, image, button, or a
+  container laid out as a row, column or wrap). Elements grouped into a parent (a
+  button's text and icon) are not rows of their own; the parent row says what it holds.
+
 - **Category** — a grouping of Component items (Headers, Banners, CTA, Footers…).
   *(code: `Component`)* Avoid bare "Component" in conversation: it is ambiguous between
   Category, Component item and Section. Renaming the code is deferred.

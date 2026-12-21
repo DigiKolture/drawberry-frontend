@@ -1,7 +1,14 @@
 import store from "@/store";
+import {
+  canvasElement,
+  layoutPreview,
+} from "@/composables/canvas/panel/layout-preview";
+import { layoutParentOf } from "@/composables/canvas/panel/child-sizing";
 import { computed } from "vue";
 import { scroll } from "@/composables/canvas/scroll";
 import { CanvasEditableTypes } from "@/store/modules/canvas/types";
+import { isLayoutContainer } from "@/composables/canvas/panel/flex-layout";
+import { canHaveBorders } from "@/composables/canvas/panel/borders";
 
 export function panel() {
   const { scrollTo } = scroll();
@@ -12,7 +19,10 @@ export function panel() {
     styles: string[];
     attributes: string[];
     isContent?: boolean;
+    /** Shown for any element that can take Borders, whatever its markup stores. */
+    hasBorders?: boolean;
     hasVisibility?: boolean;
+    hasFlexLayout?: boolean;
   }
 
   const tabsStyles: Record<string, TabStyles> = {
@@ -23,6 +33,7 @@ export function panel() {
       // attributes: ["align", "valign"],
       attributes: [],
       hasVisibility: true,
+      hasFlexLayout: true,
     },
     spacing: {
       title: "Spacing",
@@ -54,8 +65,16 @@ export function panel() {
     borders: {
       title: "Borders",
       index: 4,
-      styles: ["border-radius", "border-top"],
+      styles: [
+        "border-radius",
+        "border",
+        "border-top",
+        "border-right",
+        "border-bottom",
+        "border-left",
+      ],
       attributes: [],
+      hasBorders: true,
     },
     effects: {
       title: "Effects",
@@ -85,6 +104,13 @@ export function panel() {
     return store.getters["canvas/focusedChildrenElements"];
   });
 
+  /** The focused element, or one of its children, can take Borders. */
+  const showsBorders = computed(
+    () =>
+      canHaveBorders(focusedElement.value) ||
+      (focusedChildrenElements.value ?? []).some(canHaveBorders)
+  );
+
   const focusedIndex = computed(() => {
     return store.getters["canvas/focusedIndex"];
   });
@@ -107,6 +133,21 @@ export function panel() {
     const componentItem = workspaceComponents.value[focusedIndex.value];
     const firstElement = componentItem.json[0];
     return focusedElement.value.id === firstElement.id;
+  });
+
+  const isFocusedLayoutContainer = computed(() =>
+    isLayoutContainer(focusedElement.value, store.getters["canvas/breakpoint"])
+  );
+
+  // A child of a Layout container gets the Width group. Read off the Canvas, because its
+  // flex parent can be a non-editable wrapper. Images keep their size controls in Media.
+  const isFocusedLayoutChild = computed(() => {
+    void layoutPreview.tick;
+    const index = store.getters["canvas/focusedIndex"];
+    if (index === null || index === undefined || !focusedElement.value)
+      return false;
+    const el = canvasElement(index, focusedElement.value.id);
+    return !!el && el.tagName !== "IMG" && !!layoutParentOf(el);
   });
 
   const parentStyles = computed(() => {
@@ -271,10 +312,15 @@ export function panel() {
     }
 
     return (
+      (tab.hasBorders && showsBorders.value) ||
+      (tab.hasFlexLayout &&
+        (isFocusedLayoutContainer.value || isFocusedLayoutChild.value)) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
+      // Same rule as the Layout group's Display control, so the group never opens empty.
+      // Display shows only for the element itself, and never for a component's first element.
       (tab.hasVisibility &&
-        hasChildOrParentContent("visibility") &&
-        !isFocusedTheFirstElement.value) //Show visibility only if not the first element
+        hasContent("visibility") &&
+        !isFocusedTheFirstElement.value)
     );
   };
 
@@ -338,6 +384,8 @@ export function panel() {
 
   return {
     showTab,
+    isFocusedLayoutContainer,
+    isFocusedLayoutChild,
     isParentAttribute,
     isParentStyle,
     hasCurrentOrChildrenStyles,
@@ -351,6 +399,7 @@ export function panel() {
     hasOwnContent,
     childHasContent,
     tabsStyles,
+    canHaveBorders,
     getIndexOfTab,
     resetTabStates,
     openModifierTab,

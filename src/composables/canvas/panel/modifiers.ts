@@ -1,22 +1,15 @@
 import { computed } from "vue";
+import * as cheerio from "cheerio";
 import store from "@/store";
 import { history } from "@/composables/canvas/history";
 import { HistoryActionTypes } from "@/store/modules/history/types";
-import { CanvasBreakpoints } from "@/store/modules/canvas/types";
+import {
+  BREAKPOINT_SCOPED_STYLES,
+  CanvasBreakpoints,
+} from "@/store/modules/canvas/types";
 
 export function modifiers() {
   const { updateHistory } = history();
-  const breakpointScopedStyles = new Set([
-    "gap",
-    "padding",
-    "margin-bottom",
-    "margin-top",
-    "flex-direction",
-    "font-size",
-    "line-height",
-    "letter-spacing",
-    "font-weight",
-  ]);
 
   const focusedElement = computed(() => {
     return store.getters["canvas/focusedElement"];
@@ -38,12 +31,49 @@ export function modifiers() {
   const getTargetElement = (childId: string, childIndex: number) =>
     childId ? focusedChildrenElements.value[childIndex] : focusedElement.value;
 
+  /** The value the Section's saved markup gives `style` on an element, or "". */
+  const markupStyle = (elementId: string, style: string): string => {
+    const html = workspaceComponents.value?.[focusedIndex.value]?.html;
+    if (!html) return "";
+    return cheerio.load(html)(`[id="${elementId}"]`).css(style) || "";
+  };
+
+  /**
+   * Makes sure the element stores `style` per breakpoint, so it can be read and written. A plain
+   * value is copied to each breakpoint. A style it doesn't store yet starts as what its markup
+   * says (or "" if nothing), so undo puts that back: the Canvas reads a stored "" as "remove
+   * this style", which would strip a value the component sets only in its markup.
+   */
+  const ensureStyleEntry = (element: any, style: string) => {
+    const styles = element.attributes.style.value;
+    const current = styles[style];
+    if (current !== null && typeof current === "object") return;
+    const value = current ?? markupStyle(element.id, style);
+    styles[style] = Object.fromEntries(
+      Object.values(CanvasBreakpoints).map((bp) => [bp, value])
+    );
+  };
+
+  /**
+   * @param historyGroup changes made with the same group are undone and redone together
+   * @param atBreakpoint the breakpoint to write a breakpoint-scoped style to, when it isn't
+   * the one being edited
+   */
   const updateStyle = (
     style: string,
     value: string | number,
-    childIndex = -1
+    childIndex = -1,
+    historyGroup?: string,
+    atBreakpoint?: string
   ) => {
-    const syncAcrossBreakpoints = !breakpointScopedStyles.has(style);
+    const syncAcrossBreakpoints = !BREAKPOINT_SCOPED_STYLES.has(style);
+    const bp = atBreakpoint ?? breakpoint.value;
+    ensureStyleEntry(
+      childIndex === -1
+        ? focusedElement.value
+        : focusedChildrenElements.value[childIndex],
+      style
+    );
 
     if (childIndex === -1) {
       updateHistory({
@@ -52,18 +82,17 @@ export function modifiers() {
           workspaceComponents.value[focusedIndex.value].id,
         elementId: focusedElement.value.id,
         modifier: style,
-        previousValue:
-          focusedElement.value.attributes.style.value[style][breakpoint.value],
+        previousValue: focusedElement.value.attributes.style.value[style][bp],
         value,
-        breakpoint: breakpoint.value,
+        breakpoint: bp,
+        group: historyGroup,
       });
       if (syncAcrossBreakpoints) {
         Object.values(CanvasBreakpoints).forEach((bp) => {
           focusedElement.value.attributes.style.value[style][bp] = value;
         });
       } else {
-        focusedElement.value.attributes.style.value[style][breakpoint.value] =
-          value;
+        focusedElement.value.attributes.style.value[style][bp] = value;
       }
       store.dispatch("canvas/updateFocusedElement", focusedElement.value);
     } else {
@@ -76,9 +105,10 @@ export function modifiers() {
         previousValue:
           focusedChildrenElements.value[childIndex].attributes.style.value[
             style
-          ][breakpoint.value],
+          ][bp],
         value,
-        breakpoint: breakpoint.value,
+        breakpoint: bp,
+        group: historyGroup,
       });
       if (syncAcrossBreakpoints) {
         Object.values(CanvasBreakpoints).forEach((bp) => {
@@ -88,7 +118,7 @@ export function modifiers() {
         });
       } else {
         focusedChildrenElements.value[childIndex].attributes.style.value[style][
-          breakpoint.value
+          bp
         ] = value;
       }
 

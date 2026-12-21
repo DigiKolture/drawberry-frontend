@@ -93,7 +93,7 @@ section.canvas__layout{
 
 .canvas__panel__styles__row{
     @apply flex flex-wrap justify-between;
-    row-gap: 12px;
+    row-gap: 8px;
 }
 
 .canvas__panel__styles__row .panel__style{
@@ -145,11 +145,11 @@ input.canvas__input__text:focus{
     @apply text-white w-full;
     background: #454856;
     border-radius: 4px;
-    height: 40px;
+    height: 28px;
     font-weight: 400;
-    font-size: 14px;
-    line-height: 18px;
-    padding: 11px 12px;
+    font-size: 12px;
+    line-height: 16px;
+    padding: 4px 8px;
 }
 
 .canvas__select:focus{
@@ -164,10 +164,10 @@ input.canvas__input__text:focus{
     @apply text-white w-full;
     background: #454856;
     border-radius: 4px;
-    height: 40px;
-    padding: 11px 12px;
+    height: 28px;
+    padding: 6px 8px;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 12px;
     line-height: 18px;
 }
 
@@ -190,7 +190,7 @@ input.canvas__input__text:focus{
     scroll-margin-bottom: 80px;
 }
 
-.layers__component__item .layers__component__item__element, .layers__component__item__header{
+.layer__row{
     scroll-margin-top: 80px;
     scroll-margin-bottom: 40px;
 }

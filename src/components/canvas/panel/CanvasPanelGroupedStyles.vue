@@ -12,6 +12,10 @@
         <VisibilityStyle
           v-if="!isFocusedTheFirstElement && hasContent('visibility')"
         />
+        <EdgeToEdgeStyle v-if="canGoEdgeToEdge(focusedElement)" />
+        <FlexLayoutStyle v-if="isFocusedLayoutContainer" />
+        <!-- A Layout container's own width sits in its Flex layout group. -->
+        <WidthStyle v-if="isFocusedLayoutChild && !isFocusedLayoutContainer" />
         <!--        <HorizontalAlignStyle v-if="hasOwnAttribute('align')" />-->
         <!--        <template v-for="(child, idx) in focusedElement.children">-->
         <!--          <HorizontalAlignStyle-->
@@ -39,31 +43,25 @@
         :properties="tabsStyles.spacing"
         :show-body="tabStates[tabsStyles.spacing.index]"
       >
-        <PaddingStyle v-if="showOwnStyle('padding')" />
+        <!-- One spacing control per element: Inner is its padding, Outer its margins. -->
+        <SpacingStyle
+          v-if="hasOwnSpacing"
+          :has-padding="showOwnStyle('padding')"
+          :has-margin="
+            showOwnStyle('margin-top') || showOwnStyle('margin-bottom')
+          "
+        />
         <template v-for="(child, idx) in focusedElement.children">
-          <PaddingStyle
-            v-if="childHasStyle(idx as number, 'padding')"
+          <SpacingStyle
+            v-if="childHasSpacing(idx as number)"
             :key="child"
             :child-id="child"
             :child-index="idx"
-          />
-        </template>
-        <MarginTopStyle v-if="showOwnStyle('margin-top')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <MarginTopStyle
-            v-if="childHasStyle(idx as number, 'margin-top')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
-        </template>
-        <MarginBottomStyle v-if="showOwnStyle('margin-bottom')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <MarginBottomStyle
-            v-if="childHasStyle(idx as number, 'margin-bottom')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
+            :has-padding="childHasStyle(idx as number, 'padding')"
+            :has-margin="
+              childHasStyle(idx as number, 'margin-top') ||
+              childHasStyle(idx as number, 'margin-bottom')
+            "
           />
         </template>
       </PanelTab>
@@ -186,23 +184,19 @@
         :properties="tabsStyles.borders"
         :show-body="tabStates[tabsStyles.borders.index]"
       >
-        <BorderRadiusStyle v-if="showOwnStyle('border-radius')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <BorderRadiusStyle
-            v-if="childHasStyle(idx as number, 'border-radius')"
+        <!-- One Borders control: the element's own, or (for an image link) its image's. -->
+        <BordersStyle v-if="canHaveBorders(focusedElement)" />
+        <template v-else>
+          <template
+            v-for="(child, idx) in focusedElement.children"
             :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
-        </template>
-        <BorderTopStyle v-if="showOwnStyle('border-top')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <BorderTopStyle
-            v-if="childHasStyle(idx as number, 'border-top')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
+          >
+            <BordersStyle
+              v-if="canHaveBorders(focusedChildrenElements[idx as number])"
+              :child-id="child"
+              :child-index="idx"
+            />
+          </template>
         </template>
       </PanelTab>
       <PanelTab
@@ -266,7 +260,7 @@
 import { computed, defineComponent } from "vue";
 import store from "@/store";
 import PanelTab from "@/components/canvas/panel/tabs/PanelTab.vue";
-import PaddingStyle from "@/components/canvas/panel/styles/PaddingStyle.vue";
+import SpacingStyle from "@/components/canvas/panel/styles/spacing/SpacingStyle.vue";
 import FontSizeStyle from "@/components/canvas/panel/styles/FontSizeStyle.vue";
 import FontWeightStyle from "@/components/canvas/panel/styles/FontWeightStyle.vue";
 import LineHeightStyle from "@/components/canvas/panel/styles/LineHeightStyle.vue";
@@ -278,26 +272,27 @@ import BackgroundColorStyle from "@/components/canvas/panel/styles/BackgroundCol
 import HrefAttribute from "@/components/canvas/panel/styles/HrefAttribute.vue";
 import ShadowStyle from "@/components/canvas/panel/styles/ShadowStyle.vue";
 import TextColorStyle from "@/components/canvas/panel/styles/TextColorStyle.vue";
-import BorderRadiusStyle from "@/components/canvas/panel/styles/BorderRadiusStyle.vue";
+import BordersStyle from "@/components/canvas/panel/styles/BordersStyle.vue";
 import ImageAttribute from "@/components/canvas/panel/styles/ImageAttribute.vue";
 import { panel } from "@/composables/canvas/panel";
 import { focus } from "@/composables/canvas/focus";
-import MarginTopStyle from "@/components/canvas/panel/styles/spacing/MarginTopStyle.vue";
-import MarginBottomStyle from "@/components/canvas/panel/styles/spacing/MarginBottomStyle.vue";
 import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
-import BorderTopStyle from "@/components/canvas/panel/styles/BorderTopStyle.vue";
+import WidthStyle from "@/components/canvas/panel/styles/layout/WidthStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
+import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
+import EdgeToEdgeStyle from "@/components/canvas/panel/styles/layout/EdgeToEdgeStyle.vue";
+import { canGoEdgeToEdge } from "@/composables/canvas/panel/edge-to-edge";
 
 export default defineComponent({
   name: "CanvasPanelGroupedStyles",
   components: {
+    EdgeToEdgeStyle,
+    WidthStyle,
+    FlexLayoutStyle,
     VisibilityStyle,
-    BorderTopStyle,
     BackgroundImageAttribute,
-    MarginBottomStyle,
-    MarginTopStyle,
     ImageAttribute,
-    BorderRadiusStyle,
+    BordersStyle,
     TextColorStyle,
     ShadowStyle,
     HrefAttribute,
@@ -309,7 +304,7 @@ export default defineComponent({
     LineHeightStyle,
     FontWeightStyle,
     FontSizeStyle,
-    PaddingStyle,
+    SpacingStyle,
     PanelTab,
   },
   setup() {
@@ -326,6 +321,9 @@ export default defineComponent({
       childHasStyle,
       childHasContent,
       childHasAttribute,
+      isFocusedLayoutContainer,
+      isFocusedLayoutChild,
+      canHaveBorders,
     } = panel();
 
     const { isFocusedTheFirstElement } = focus();
@@ -337,6 +335,10 @@ export default defineComponent({
     const styles = computed(() => {
       return Object.keys(focusedElement.value.attributes?.style?.value || []);
     });
+
+    const focusedChildrenElements = computed(
+      () => store.getters["canvas/focusedChildrenElements"] ?? []
+    );
 
     const tabStates = computed(() => {
       return store.getters["panel/tabStates"];
@@ -351,6 +353,11 @@ export default defineComponent({
       );
     });
 
+    const SPACING = ["padding", "margin-top", "margin-bottom"];
+    const hasOwnSpacing = computed(() => SPACING.some((s) => showOwnStyle(s)));
+    const childHasSpacing = (index: number) =>
+      SPACING.some((s) => childHasStyle(index, s));
+
     const toggleTabContents = (index: number) => {
       store.commit("panel/TOGGLE_TAB_STATE", index.toString());
     };
@@ -360,8 +367,12 @@ export default defineComponent({
     };
 
     return {
+      hasOwnSpacing,
+      childHasSpacing,
       styles,
       isFocusedTheFirstElement,
+      isFocusedLayoutContainer,
+      isFocusedLayoutChild,
       showStyle,
       showOwnStyle,
       childHasStyle,
@@ -378,6 +389,9 @@ export default defineComponent({
       tabStates,
       closeAllTabs,
       showTypographyRow,
+      canHaveBorders,
+      canGoEdgeToEdge,
+      focusedChildrenElements,
     };
   },
 });

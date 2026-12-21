@@ -1,82 +1,135 @@
+/* Layers panel. Rows follow the Figma "layer-indicator" component:
+   32px rows, 23px start, 12px per level, 4px gaps, 8px caret, 16px type icon.
+   Default #2D3039 (the panel), Hover #353843, Selected #494B57 with a white icon. */
+
 .layers__component__items{
     margin-top: 4px;
     @apply flex flex-col h-full overflow-y-auto;
 }
 
-.layers__component__item__header{
-    @apply flex items-center cursor-pointer;
-    /*column-gap: 5px;*/
-    padding-top: 8px;
-    padding-bottom: 8px;
-}
-
 .layers__component__item__header.decoy{
-    height: 40px;
-}
-
-.layers__component__item__header__move{
-    @apply flex items-center justify-center;
-    width: 24px;
-    height: 24px;
-}
-.layers__component__item__header__move button{
-    @apply flex items-center justify-center;
-}
-.layers__component__item__header__replace{
-    @apply flex items-center justify-center;
-}
-
-.layers__component__item__header__switch{
-    @apply flex items-center justify-center;
-    width: 15px;
-    height: 15px;
-}
-
-.layers__component__item.hovered .layers__component__item__header.hover,
-.layers__component__item.hovered .layers__component__item__element.hover{
-  background-color: #353843;
-}
-
-.layers__component__item.focused .layers__component__item__header.focus,
-.layers__component__item.focused .layers__component__item__element.focus{
-    background-color: #494B57;
+    height: 32px;
 }
 
 .layer__element__drop__indicator{
     @apply w-full;
     height: 2px;
     background-color: #1873CD;
-
 }
 
-.layers__component__item__header:hover svg path{
-    fill: white;
+.layer__row{
+    @apply relative flex items-center cursor-pointer select-none;
+    height: 32px;
+    padding-right: 8px;
+    column-gap: 4px;
+    outline: none;
 }
 
-.layers__component__item__header h5{
-    padding-left: 5px;
+.layer__row:hover,
+.layer__row--hovered{
+    background-color: #353843;
 }
 
-.layers__component__items h5{
-    @apply text-white capitalize;
-    font-weight: 400;
+.layer__row--selected,
+.layer__row--selected:hover{
+    background-color: #494B57;
+}
+
+.layer__row:focus-visible{
+    box-shadow: inset 0 0 0 1px var(--color-brand-blue);
+}
+
+/* Drag handle: 24px, top 4px, at the row's left edge (Section rows only). */
+.layer__row__drag{
+    @apply absolute flex items-center justify-center;
+    left: 0;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+    cursor: grab;
+}
+
+/* 8px caret slot on every row, so names at one level line up. */
+.layer__row__caret{
+    @apply flex flex-none items-center justify-center;
+    width: 8px;
+    height: 8px;
+    transform: rotate(90deg);
+}
+.layer__row__caret--open{
+    transform: rotate(180deg);
+}
+/* Bigger hit area than the 8px glyph. */
+button.layer__row__caret::before{
+    content: "";
+    position: absolute;
+    inset: -4px;
+}
+button.layer__row__caret{
+    position: relative;
+}
+
+.layer__row__icon{
+    @apply flex-none;
+    width: 16px;
+    height: 16px;
+}
+
+.layer__row__name{
+    @apply truncate text-white;
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: 12px;
     line-height: 16px;
+    font-weight: 400;
     letter-spacing: 0.04em;
 }
-
-
-.layers__component__item__elements{
-    @apply flex flex-col;
+.layer__row--section .layer__row__name{
+    font-weight: 500;
 }
 
-.layers__component__item__element{
-    @apply flex items-center cursor-pointer;
-    column-gap: 6px;
-    padding: 8px 40px 8px 53px;
+/* What a row holds that isn't its own row, e.g. "text + icon". */
+.layer__row__holds{
+    @apply flex-none truncate;
+    max-width: 40%;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--color-grey-20);
 }
 
-.layers__component__item__element:hover svg path, .layers__component__item__element.active svg path{
+/* Show / hide: on hover or keyboard focus, and always when hidden. */
+.layer__row__eye{
+    @apply flex flex-none items-center justify-center rounded;
+    margin-left: auto;
+    width: 20px;
+    height: 20px;
+    visibility: hidden;
+}
+.layer__row__eye svg{
+    width: 16px;
+    height: 16px;
+}
+.layer__row__eye:hover svg path{
     fill: white;
 }
+.layer__row:hover .layer__row__eye,
+.layer__row:focus-visible .layer__row__eye,
+.layer__row--hidden .layer__row__eye{
+    visibility: visible;
+}
 
+.layer__row--hidden .layer__row__icon,
+.layer__row--hidden .layer__row__name,
+.layer__row--hidden .layer__row__holds{
+    opacity: 0.5;
+}
+
+/* Selected row, and the containers above it, get the white icon. */
+.layer__row--selected .layer__row__icon path[fill]:not([fill="none"]),
+.layer__row--on-path .layer__row__icon path[fill]:not([fill="none"]){
+    fill: white;
+}
+.layer__row--selected .layer__row__icon path[stroke],
+.layer__row--on-path .layer__row__icon path[stroke]{
+    stroke: white;
+}

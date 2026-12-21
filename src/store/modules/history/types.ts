@@ -26,6 +26,8 @@ export interface BaseHistoryAction {
   value: string | number;
   previousValue: string;
   timestamp?: number; //in milliseconds
+  /** Actions sharing a group are one undo step (e.g. both axes of an alignment change). */
+  group?: string;
 }
 
 export enum HistoryComponentUpdateTypes {

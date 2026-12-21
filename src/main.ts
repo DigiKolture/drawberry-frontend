@@ -3,6 +3,7 @@ import App from "./App.vue";
 import router from "./router";
 import store from "./store";
 import "./assets/tailwind.css";
+import { vTooltip } from "@/composables/tooltip";
 import * as Sentry from "@sentry/vue";
 import VueGtag from "vue-gtag";
 import Clarity from "@microsoft/clarity";
@@ -11,6 +12,7 @@ import Clarity from "@microsoft/clarity";
 import GAuth from "vue3-google-oauth2";
 
 const app = createApp(App);
+app.directive("tooltip", vTooltip);
 
 // @ts-ignore
 const VUE_APP_BASE_URL: string = process.env.VUE_APP_BASE_URL

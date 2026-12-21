@@ -259,3 +259,21 @@
     transition: opacity 0.2s ease;
 }
 /**/
+/* Flex layout: marks the gaps between a Layout container's items while its gap is adjusted. */
+.layout-preview{
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+}
+
+.layout-preview__gap{
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid var(--color-brand-orange);
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(236, 155, 64, 0.55) 0 2px,
+        transparent 2px 6px
+    );
+}

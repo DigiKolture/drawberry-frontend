@@ -368,7 +368,8 @@ const emitLeaf = (
     }
     case "text":
     default: {
-      const content = escapeHtml(node.text || "");
+      // Inline formatting (line breaks, bold, links) arrives already sanitised by measurement.
+      const content = node.html ?? escapeHtml(node.text || "");
       const wrapPairs: StylePairs = isSingleLine(node)
         ? [["white-space", "nowrap"]]
         : [];

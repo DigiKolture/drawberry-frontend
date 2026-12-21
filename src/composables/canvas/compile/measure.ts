@@ -109,6 +109,107 @@ const readBorder = (
     ? `${width} ${borderStyle} ${color}`
     : undefined;
 
+// Inline text formatting that survives the compile (backlog 26). A text element can hold
+// line breaks (`<br>`) and inline phrasing (`<strong>`, `<em>`, `<a>`, …). Counting any child
+// element as a reason to treat the text as a container made measurement recurse, measure
+// nothing and drop the whole text. These helpers live here, not in their own module, because
+// the golden-diff harness loads measure.ts without a bundler: it must have no runtime imports.
+
+/** Inline phrasing tags a text element may contain and still be emitted as one text leaf. */
+export const INLINE_TAGS = new Set([
+  "br",
+  "b",
+  "strong",
+  "i",
+  "em",
+  "u",
+  "s",
+  "a",
+  "span",
+  "sup",
+  "sub",
+]);
+
+const ELEMENT_NODE = 1;
+const TEXT_NODE = 3;
+
+/**
+ * True when the element has element children and every descendant element is an inline
+ * phrasing tag: a text with line breaks or inline formatting, not a layout container.
+ *
+ * An inline child with its own id is an editable element in its own right (a link element
+ * inside a paragraph). When it is all the paragraph holds, keep measuring it on its own as
+ * before; only when the paragraph also has its own text (which the container path would
+ * drop) is it folded into the text, keeping its id.
+ */
+export const isInlineFormattedText = (el: Element): boolean => {
+  const descendants = Array.from(el.querySelectorAll("*"));
+  if (descendants.length === 0) return false;
+  if (
+    !descendants.every((child) => INLINE_TAGS.has(child.tagName.toLowerCase()))
+  )
+    return false;
+  if (!descendants.some((child) => child.id)) return true;
+  return Array.from(el.childNodes).some(
+    (child) => child.nodeType === TEXT_NODE && (child.textContent || "").trim()
+  );
+};
+
+const escapeText = (text: string): string =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const escapeAttr = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+/** Only real links survive; `javascript:` and other schemes are dropped. */
+const safeHref = (href: string | null): string | undefined => {
+  if (!href) return undefined;
+  const trimmed = href.trim();
+  return /^(https?:|mailto:|tel:|#|\/)/i.test(trimmed) ? trimmed : undefined;
+};
+
+/**
+ * Serialise an element's content as sanitised inline HTML: text is escaped, allowed tags
+ * are kept with no attributes but their id (links keep a safe `href`), anything else is unwrapped to its
+ * text. `styleFor` may add an inline style to a kept tag (measurement uses it to bake a
+ * link's measured colour, since email clients otherwise paint links blue and underlined).
+ * Whitespace at the ends is trimmed to match the plain-text path.
+ */
+export const sanitizeInlineHtml = (
+  el: Element,
+  styleFor?: (child: Element) => string | undefined
+): string => {
+  const walk = (parent: Node): string =>
+    Array.from(parent.childNodes)
+      .map((child) => {
+        if (child.nodeType === TEXT_NODE)
+          return escapeText(child.textContent || "");
+        if (child.nodeType !== ELEMENT_NODE) return "";
+        const element = child as Element;
+        const tag = element.tagName.toLowerCase();
+        if (!INLINE_TAGS.has(tag)) return walk(element);
+        if (tag === "br") return "<br />";
+        const attrs: string[] = [];
+        if (element.id) attrs.push(`id="${escapeAttr(element.id)}"`);
+        if (tag === "a") {
+          const href = safeHref(element.getAttribute("href"));
+          if (href) attrs.push(`href="${escapeAttr(href)}"`);
+        }
+        const style = styleFor?.(element);
+        if (style) attrs.push(`style="${escapeAttr(style)}"`);
+        const open = attrs.length ? `<${tag} ${attrs.join(" ")}>` : `<${tag}>`;
+        return `${open}${walk(element)}</${tag}>`;
+      })
+      .join("");
+  return walk(el)
+    .replace(/^(\s|<br \/>)+/, "")
+    .replace(/(\s|<br \/>)+$/, "");
+};
+
 const hasElementChildren = (el: Element): boolean =>
   Array.from(el.children).some((child) => child.nodeType === 1);
 
@@ -137,7 +238,9 @@ const roleOf = (el: Element, style: CSSStyleDeclaration): MeasuredRole => {
   // dimensions/colour/radius drive the bulletproof VML button. A bare link stays text
   // (below) so it keeps its href.
   if (normalizeColor(style.backgroundColor) && buttonLink(el)) return "button";
-  if (hasElementChildren(el)) return "container";
+  // Line breaks and inline phrasing (<br>, <strong>, <a>, …) inside a text keep it a text.
+  // Recursing into them as a container measured nothing and dropped the whole text.
+  if (hasElementChildren(el) && !isInlineFormattedText(el)) return "container";
   // A childless element with no text is a visual block (divider, colour bar, spacer): keep
   // its measured height + background rather than collapsing it to an empty text node.
   return (el.textContent || "").trim() === "" ? "box" : "text";
@@ -200,6 +303,19 @@ const measureElement = (
     }
   } else if (role === "text") {
     node.text = (el.textContent || "").trim();
+    if (hasElementChildren(el)) {
+      node.html = sanitizeInlineHtml(el, (child) => {
+        // Email clients paint links blue and underlined: bake the Canvas's own look.
+        if (child.tagName.toLowerCase() !== "a") return undefined;
+        const linkStyle = window.getComputedStyle(child);
+        return [
+          linkStyle.color ? `color: ${linkStyle.color};` : "",
+          `text-decoration: ${linkStyle.textDecorationLine || "none"};`,
+        ]
+          .filter(Boolean)
+          .join(" ");
+      });
+    }
     // A bare link leaf keeps its href so the emitter renders it as an anchor.
     if (el.tagName.toLowerCase() === "a") {
       node.href = el.getAttribute("href") || "";

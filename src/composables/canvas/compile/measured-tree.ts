@@ -74,6 +74,11 @@ export interface MeasuredNode {
   styles: MeasuredStyles;
   /** Text leaves only. */
   text?: string;
+  /**
+   * Text leaves with line breaks or inline formatting only: the content as sanitised inline
+   * HTML (`<br />`, `<strong>`, `<a href>`, …), emitted in place of the escaped `text`.
+   */
+  html?: string;
   /** Buttons and any linked leaf. */
   href?: string;
   /** Images only. */

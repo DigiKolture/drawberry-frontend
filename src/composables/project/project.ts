@@ -56,8 +56,10 @@ export function project() {
         componentItemName: projectComponent.componentItem.name,
         json: projectComponent.json,
         html: projectComponent.html,
-        defaultJson: projectComponent.json,
-        defaultHtml: projectComponent.html,
+        // The library version the Section was made from. Not the Section itself: saves
+        // send this back, and upgrades measure the user's edits against it.
+        defaultJson: projectComponent.defaultJson ?? projectComponent.json,
+        defaultHtml: projectComponent.defaultHtml ?? projectComponent.html,
         version: projectComponent.version,
         componentItemHistory: projectComponent.componentItemHistory,
       };

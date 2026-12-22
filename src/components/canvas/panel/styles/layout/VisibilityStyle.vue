@@ -7,6 +7,19 @@
       size="small"
       @update:model-value="changeVisibility"
     />
+    <div class="visibility__view-only">
+      <span id="visibility-view-only-label">On this view only</span>
+      <button
+        type="button"
+        role="switch"
+        class="panel__switch"
+        :aria-checked="viewOnly ? 'true' : 'false'"
+        aria-labelledby="visibility-view-only-label"
+        @click="toggleViewOnly"
+      >
+        <span class="panel__switch__knob" aria-hidden="true" />
+      </button>
+    </div>
   </PanelStyle>
 </template>
 <script lang="ts">
@@ -15,10 +28,14 @@ import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
 import store from "@/store";
 import {
+  hasOwnMobileVisibility,
   Visibility,
   visibilityOf,
 } from "@/composables/canvas/elements/layer-visibility";
-import { setLayerVisibility } from "@/composables/canvas/panel/visibility-writer";
+import {
+  setLayerViewOnly,
+  setLayerVisibility,
+} from "@/composables/canvas/panel/visibility-writer";
 
 export default defineComponent({
   name: "VisibilityStyle",
@@ -29,7 +46,14 @@ export default defineComponent({
     const focusedElement = computed(
       () => store.getters["canvas/focusedElement"]
     );
-    const modifier = computed(() => visibilityOf(focusedElement.value));
+    const breakpoint = computed(() => store.getters["canvas/breakpoint"]);
+    const modifier = computed(() =>
+      visibilityOf(focusedElement.value, breakpoint.value)
+    );
+    // On: showing or hiding it here leaves the other view alone (backlog 13).
+    const viewOnly = computed(() =>
+      hasOwnMobileVisibility(focusedElement.value)
+    );
 
     const alignOptions = [
       {
@@ -57,7 +81,18 @@ export default defineComponent({
       if (!component || !focusedElement.value) return;
       setLayerVisibility(
         { componentItemId: component.id, elementId: focusedElement.value.id },
-        option
+        option,
+        breakpoint.value
+      );
+    };
+
+    const toggleViewOnly = () => {
+      const index = store.getters["canvas/focusedIndex"];
+      const component = store.getters["canvas/workspaceComponents"]?.[index];
+      if (!component || !focusedElement.value) return;
+      setLayerViewOnly(
+        { componentItemId: component.id, elementId: focusedElement.value.id },
+        !viewOnly.value
       );
     };
 
@@ -66,7 +101,20 @@ export default defineComponent({
       alignOptions,
       modifier,
       changeVisibility,
+      viewOnly,
+      toggleViewOnly,
     };
   },
 });
 </script>
+<style scoped>
+.visibility__view-only {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-grey-15);
+}
+</style>

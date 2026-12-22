@@ -98,8 +98,13 @@ export const applyJson = (
     }
     // As update_dom draws it: "takes no space" removes it, "keeps its space" only makes it
     // invisible and leaves its own display alone.
-    if (ej.visibility === "none") el.css("display", "none");
-    else if (ej.visibility === "ghost") el.css("visibility", "hidden");
+    // Mobile's own visibility, when it has one (backlog 13).
+    const visibility =
+      bp === "mobile" && ej.mobileVisibility != null
+        ? ej.mobileVisibility
+        : ej.visibility;
+    if (visibility === "none") el.css("display", "none");
+    else if (visibility === "ghost") el.css("visibility", "hidden");
   }
   return $.html();
 };

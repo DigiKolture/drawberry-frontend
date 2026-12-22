@@ -1,3 +1,4 @@
+import { styleValueAt } from "@/composables/canvas/modifiers/style-value";
 import { computed, nextTick, ref, watch } from "vue";
 import store from "@/store";
 import ObjectId from "bson-objectid";
@@ -46,9 +47,11 @@ export const useChildWidth = () => {
     nextTick(() => requestAnimationFrame(() => drawn.value++));
   };
   const storedSizing = computed(() =>
-    SIZING_STYLES.map(
-      (k) =>
-        focusedElement.value?.attributes?.style?.value?.[k]?.[breakpoint.value]
+    SIZING_STYLES.map((k) =>
+      styleValueAt(
+        focusedElement.value?.attributes?.style?.value?.[k],
+        breakpoint.value
+      )
     ).join("|")
   );
   watch(
@@ -143,7 +146,7 @@ export const useChildWidth = () => {
     const group = new ObjectId().toHexString();
     const current = focusedElement.value.attributes.style.value;
     for (const k of SIZING_STYLES) {
-      if (current[k]?.[breakpoint.value] === styles[k]) continue;
+      if (styleValueAt(current[k], breakpoint.value) === styles[k]) continue;
       updateStyle(k, styles[k], -1, group);
     }
   };

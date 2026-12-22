@@ -10,6 +10,13 @@
           tabindex="0"
           >Mobile</span
         >
+        <span
+          v-else-if="showShared"
+          v-tooltip="'Changes desktop too'"
+          class="panel__style__shared"
+          tabindex="0"
+          >Changes desktop too</span
+        >
       </slot>
     </div>
     <div class="panel__style__body">
@@ -20,10 +27,8 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import store from "@/store";
-import {
-  BREAKPOINT_SCOPED_STYLES,
-  CanvasBreakpoints,
-} from "@/store/modules/canvas/types";
+import { CanvasBreakpoints } from "@/store/modules/canvas/types";
+import { canDiffer } from "@/composables/canvas/elements/view-styles";
 import { vTooltip } from "@/composables/tooltip";
 
 export default defineComponent({
@@ -43,21 +48,32 @@ export default defineComponent({
       required: false,
       default: "",
     },
-    /** Values in this section are saved per breakpoint (styles in BREAKPOINT_SCOPED_STYLES are). */
+    /** Values in this section can differ on mobile (see view-styles). */
     breakpointScoped: {
       type: Boolean,
       default: false,
     },
   },
   setup(props) {
-    // Says which breakpoint is being edited when this section's values differ per breakpoint.
+    const onMobile = computed(
+      () => store.getters["canvas/breakpoint"] === CanvasBreakpoints.MOBILE
+    );
+    // Says which view is being edited when this section's values can differ on mobile.
     const showMobileBadge = computed(
       () =>
-        (props.breakpointScoped ||
-          BREAKPOINT_SCOPED_STYLES.has(props.modifier)) &&
-        store.getters["canvas/breakpoint"] === CanvasBreakpoints.MOBILE
+        onMobile.value && (props.breakpointScoped || canDiffer(props.modifier))
     );
-    return { showMobileBadge };
+    // A section whose values are one for both views says an edit on mobile changes desktop
+    // too. Not the project-wide sidebar ("general-…"), nor Display, which has its own
+    // "On this view only".
+    const showShared = computed(
+      () =>
+        onMobile.value &&
+        !!props.title &&
+        !props.modifier.startsWith("general-") &&
+        props.modifier !== "visibility"
+    );
+    return { showMobileBadge, showShared };
   },
 });
 </script>

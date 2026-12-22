@@ -1,3 +1,4 @@
+import { writeViewStyle } from "@/composables/canvas/elements/view-styles";
 import * as cheerio from "cheerio";
 import ObjectId from "bson-objectid";
 import store from "@/store";
@@ -84,25 +85,26 @@ export const setBackgroundImage = (
       // A style the element doesn't store yet starts as what its markup says, so undo
       // puts that back (a stored "" would remove it).
       const markup = current ?? markupCss(key) ?? "";
-      styles[key] = Object.fromEntries(
-        Object.values(CanvasBreakpoints).map((bp) => [bp, markup])
-      );
+      styles[key] = { [CanvasBreakpoints.DESKTOP]: markup };
     }
-    const previousValue = styles[key][CanvasBreakpoints.DESKTOP] ?? "";
-    if (previousValue === (value ?? "")) continue;
-    updateHistory({
-      type: HistoryActionTypes.COMPONENT_STYLE,
-      workspaceComponentItemId: target.componentItemId,
-      elementId: element.id,
-      modifier: key,
-      previousValue,
-      value: value ?? "",
-      breakpoint: CanvasBreakpoints.DESKTOP,
-      group,
-    } as any);
-    Object.values(CanvasBreakpoints).forEach((bp) => {
-      styles[key][bp] = value ?? "";
-    });
+    // One value for both views (see view-styles).
+    for (const change of writeViewStyle(
+      styles[key],
+      key,
+      value ?? "",
+      CanvasBreakpoints.DESKTOP
+    ))
+      updateHistory({
+        type: HistoryActionTypes.COMPONENT_STYLE,
+        workspaceComponentItemId: target.componentItemId,
+        elementId: element.id,
+        modifier: key,
+        previousValue: change.previous,
+        value: change.next,
+        breakpoint: change.view,
+        scoped: true,
+        group,
+      } as any);
   }
 
   // The Canvas draws a cell's `background` attribute over its style: keep it in step.

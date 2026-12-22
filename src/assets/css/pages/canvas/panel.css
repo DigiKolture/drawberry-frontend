@@ -22,15 +22,17 @@
     letter-spacing: 0.04em;
 }
 
+/* The panel's heading on mobile: "Editing mobile". */
 .canvas__panel__mobile__notice{
-    @apply flex items-center justify-between;
-    margin: 4px;
-    background: #0a61b9;
-    border-radius: 4px;
-    padding: 4px 8px;
-    height: 23px;
-    font-weight: 400;
+    @apply flex items-center;
+    column-gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #353843;
+}
+.canvas__panel__mobile__notice h4{
+    font-weight: 500;
     font-size: 12px;
+    line-height: 16px;
     color: var(--color-grey-00);
 }
 .canvas__panel__tabs{
@@ -79,6 +81,23 @@
 .panel__style__head{
     @apply flex items-center justify-between;
     min-height: 13px;
+}
+
+/* On mobile, beside a section whose values are one for both views: "Changes desktop too". */
+.panel__style__shared{
+    font-size: 10px;
+    line-height: 13px;
+    white-space: nowrap;
+    color: var(--color-grey-20);
+}
+/* Half-width fields have no room for the words: the note becomes a grey ring; its tooltip says them. */
+.canvas__panel__styles__row .panel__style__shared{
+    flex: none;
+    width: 6px;
+    height: 6px;
+    font-size: 0;
+    border: 1px solid var(--color-grey-20);
+    border-radius: 999px;
 }
 
 /* A small label beside a section title, e.g. which breakpoint is being edited. */

@@ -17,8 +17,8 @@ export function modifiersUpdater(
     getTargetElement(props.childId, props.childIndex)
   );
 
-  // COMPONENT_STYLE reads the breakpoint being edited. Writes go to that breakpoint only for
-  // BREAKPOINT_SCOPED_STYLES; every other style is kept in sync across breakpoints.
+  // COMPONENT_STYLE reads the view being edited; mobile without its own value reads
+  // desktop's. Writes follow view-styles: mobile follows desktop until changed on mobile.
   const modifier = computed({
     get: () => {
       if (type === HistoryActionTypes.COMPONENT_STYLE) {

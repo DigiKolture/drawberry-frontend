@@ -1,3 +1,4 @@
+import { undoViewStyle } from "@/composables/canvas/elements/view-styles";
 import store from "@/store";
 import { computed } from "vue";
 import { helpers } from "@/composables/helpers";
@@ -14,7 +15,6 @@ import {
 } from "@/store/modules/history/types";
 import { focus } from "@/composables/canvas/focus";
 import {
-  BREAKPOINT_SCOPED_STYLES,
   CanvasBreakpoints,
   CanvasEditableTypes,
 } from "@/store/modules/canvas/types";
@@ -345,14 +345,10 @@ export function history() {
     const element = workspaceComponent.json[elementIndex];
 
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
-      const breakpoints =
-        action.breakpoint &&
-        (BREAKPOINT_SCOPED_STYLES.has(modifier) || action.scoped)
-          ? [action.breakpoint]
-          : Object.values(CanvasBreakpoints);
-      breakpoints.forEach((bp) => {
-        element.attributes.style.value[modifier][bp] = value;
-      });
+      const styles = element.attributes.style.value;
+      if (styles[modifier] === null || typeof styles[modifier] !== "object")
+        styles[modifier] = {};
+      undoViewStyle(styles[modifier], modifier, action, value);
       return await updateElementFocusAndScroll(
         componentIndex,
         element,

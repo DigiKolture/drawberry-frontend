@@ -10,9 +10,19 @@
 
 export type Visibility = "show" | "ghost" | "none";
 
-/** An element's visibility; one that never stored it is shown. */
-export const visibilityOf = (element: any): Visibility =>
-  (element?.visibility as Visibility) || "show";
+// Per view (backlog 13): `visibility` is desktop's, and mobile's too unless the element
+// has `mobileVisibility`, mobile's own ("On this view only" in the Display control).
+
+/** An element's visibility on a view; one that never stored it is shown. */
+export const visibilityOf = (element: any, view = "desktop"): Visibility => {
+  if (view === "mobile" && hasOwnMobileVisibility(element))
+    return element.mobileVisibility as Visibility;
+  return (element?.visibility as Visibility) || "show";
+};
+
+/** Whether mobile shows or hides this element on its own, apart from desktop. */
+export const hasOwnMobileVisibility = (element: any): boolean =>
+  element?.mobileVisibility !== undefined && element?.mobileVisibility !== null;
 
 /** The ids of the elements a layer is drawn with: its own element first. */
 export const layerElementIds = (json: any[], layerId: string): string[] => {
@@ -39,11 +49,19 @@ export const syncGroupedVisibility = (json: any[]): any[] => {
     if (typeof el.parent !== "string") continue;
     const layer = byId.get(el.parent);
     if (!layer) continue;
+    let differs = false;
     const value = visibilityOf(layer);
     if (visibilityOf(el) !== value) {
       el.visibility = value;
-      changed.push(el);
+      differs = true;
     }
+    const own = hasOwnMobileVisibility(layer) ? layer.mobileVisibility : null;
+    if ((hasOwnMobileVisibility(el) ? el.mobileVisibility : null) !== own) {
+      if (own === null) delete el.mobileVisibility;
+      else el.mobileVisibility = own;
+      differs = true;
+    }
+    if (differs) changed.push(el);
   }
   return changed;
 };

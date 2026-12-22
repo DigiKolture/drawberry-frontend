@@ -1,3 +1,4 @@
+import { visibilityOf } from "@/composables/canvas/elements/layer-visibility";
 import * as cheerio from "cheerio";
 import { helpers } from "@/composables/helpers";
 import store from "@/store";
@@ -151,7 +152,7 @@ export function updateDom() {
       }
       el.removeAttr(SHOWN_DISPLAY);
     };
-    switch (elementJson.visibility) {
+    switch (visibilityOf(elementJson, breakpoint.value)) {
       case ProjectComponentElementsVisibilities.SHOW:
         restoreDisplay();
         el.css("visibility", "");

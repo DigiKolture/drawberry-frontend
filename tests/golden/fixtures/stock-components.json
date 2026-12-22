@@ -21,48 +21,40 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
         "desktop": "24px",
         "mobile": "20px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
         "desktop": "space-between",
         "mobile": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "padding": {
         "desktop": "29px 35px",
         "mobile": "24px 20px"
        },
        "background-color": {
-        "desktop": "#ffffff",
-        "mobile": "#ffffff"
+        "desktop": "#ffffff"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0, 0, 0, 0.0)",
-        "mobile": "0 0px 0px 0 rgba(0, 0, 0, 0.0)"
+        "desktop": "0 0px 0px 0 rgba(0, 0, 0, 0.0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "text-align": {
         "desktop": null,
@@ -91,24 +83,20 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
         "desktop": "flex-start",
         "mobile": "center"
        },
        "flex": {
-        "desktop": "0 0 auto",
-        "mobile": "0 0 auto"
+        "desktop": "0 0 auto"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -168,8 +156,7 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        },
        "height": {
         "desktop": "40px",
@@ -199,16 +186,14 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
         "desktop": "30px",
         "mobile": "24px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
         "desktop": "flex-end",
@@ -219,16 +204,14 @@
         "mobile": "0"
        },
        "flex": {
-        "desktop": "0 0 auto",
-        "mobile": "0 0 auto"
+        "desktop": "0 0 auto"
        },
        "max-width": {
         "desktop": "195px",
         "mobile": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -261,8 +244,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -318,8 +300,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -375,8 +356,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -434,44 +414,35 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "34px 0 55px",
         "mobile": "25px 0 20px"
        },
        "background-color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "border-radius": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "box-shadow": {
-        "desktop": "0 0 0 0 rgba(0,0,0,0)",
-        "mobile": "0 0 0 0 rgba(0,0,0,0)"
+        "desktop": "0 0 0 0 rgba(0,0,0,0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -496,28 +467,23 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "0 40px",
         "mobile": "0 20px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -542,24 +508,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -615,12 +576,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        },
        "height": {
-        "desktop": "40px",
-        "mobile": "40px"
+        "desktop": "40px"
        }
       },
       "disabled": false
@@ -647,32 +606,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#5C9919",
-        "mobile": "#5C9919"
+        "desktop": "#5C9919"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "margin-top": {
-        "desktop": "56px",
-        "mobile": "56px"
+        "desktop": "56px"
        }
       },
       "disabled": false
@@ -698,40 +650,33 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
         "desktop": "36px",
         "mobile": "30px"
        },
        "font-weight": {
-        "desktop": "800",
-        "mobile": "800"
+        "desktop": "800"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "letter-spacing": {
-        "desktop": "-0.6px",
-        "mobile": "-0.6px"
+        "desktop": "-0.6px"
        },
        "line-height": {
         "desktop": "46px",
         "mobile": "42px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "margin-top": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "max-width": {
-        "desktop": "640px",
-        "mobile": "640px"
+        "desktop": "640px"
        }
       },
       "disabled": false
@@ -756,28 +701,23 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "0 40px",
         "mobile": "0 20px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -809,16 +749,13 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        },
        "border-radius": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        }
       },
       "disabled": false
@@ -843,28 +780,23 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "0 40px",
         "mobile": "0 20px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -891,36 +823,28 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "max-width": {
-        "desktop": "680px",
-        "mobile": "680px"
+        "desktop": "680px"
        }
       },
       "disabled": false
@@ -945,28 +869,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -993,16 +911,13 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "13px 17px",
-        "mobile": "13px 17px"
+        "desktop": "13px 17px"
        },
        "background-color": {
-        "desktop": "#5C9919",
-        "mobile": "#5C9919"
+        "desktop": "#5C9919"
        },
        "border-radius": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        }
       },
       "disabled": false
@@ -1032,24 +947,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -1080,52 +990,41 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "25px",
-        "mobile": "25px"
+        "desktop": "25px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "42px 40px 35px",
         "mobile": "25px 20px 20px"
        },
        "background-color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)",
-        "mobile": "0 0px 0px 0 rgba(0,0,0,0.0)"
+        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
        },
        "background-image": {
-        "desktop": "url('https://res.cloudinary.com/drawberry/image/upload/v1643454318/components/call-to-action/security_bzsqcz.jpg')",
-        "mobile": "url('https://res.cloudinary.com/drawberry/image/upload/v1643454318/components/call-to-action/security_bzsqcz.jpg')"
+        "desktop": "url('https://res.cloudinary.com/drawberry/image/upload/v1643454318/components/call-to-action/security_bzsqcz.jpg')"
        },
        "background-position": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "background-size": {
-        "desktop": "cover",
-        "mobile": "cover"
+        "desktop": "cover"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -1150,24 +1049,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "10px",
-        "mobile": "10px"
+        "desktop": "10px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -1194,32 +1088,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#5C9919",
-        "mobile": "#5C9919"
+        "desktop": "#5C9919"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "margin-bottom": {
-        "desktop": "2px",
-        "mobile": "2px"
+        "desktop": "2px"
        }
       },
       "disabled": false
@@ -1246,32 +1133,27 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
         "desktop": "36px",
         "mobile": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.6px",
-        "mobile": "-0.6px"
+        "desktop": "-0.6px"
        },
        "line-height": {
         "desktop": "46px",
         "mobile": "34px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        }
       },
       "disabled": false
@@ -1298,28 +1180,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        }
       },
       "disabled": false
@@ -1344,28 +1220,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -1392,28 +1262,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "inline-flex",
-        "mobile": "inline-flex"
+        "desktop": "inline-flex"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
-        "desktop": "13px 17px",
-        "mobile": "13px 17px"
+        "desktop": "13px 17px"
        },
        "background-color": {
-        "desktop": "#5C9919",
-        "mobile": "#5C9919"
+        "desktop": "#5C9919"
        },
        "border-radius": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        }
       },
       "disabled": false
@@ -1443,24 +1307,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -1491,40 +1350,32 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "40px 30px 32px",
         "mobile": "25px 20px"
        },
        "background-color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)",
-        "mobile": "0 0px 0px 0 rgba(0,0,0,0.0)"
+        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -1549,24 +1400,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -1591,24 +1437,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -1639,12 +1480,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "72px",
-        "mobile": "72px"
+        "desktop": "72px"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        }
       },
       "disabled": false
@@ -1669,24 +1508,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "10px",
-        "mobile": "10px"
+        "desktop": "10px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -1713,32 +1547,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        }
       },
       "disabled": false
@@ -1765,28 +1592,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        },
        "text-align": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        }
       },
       "disabled": false
@@ -1811,32 +1632,25 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -1861,24 +1675,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -1935,12 +1744,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "127px",
-        "mobile": "127px"
+        "desktop": "127px"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        }
       },
       "disabled": false
@@ -1965,24 +1772,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -2039,12 +1841,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "127px",
-        "mobile": "127px"
+        "desktop": "127px"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        }
       },
       "disabled": false
@@ -2075,36 +1875,29 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
         "desktop": "21px 20px 14px",
         "mobile": "5px 0"
        },
        "background-color": {
-        "desktop": "#ffffff",
-        "mobile": "#ffffff"
+        "desktop": "#ffffff"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0, 0, 0, 0.0)",
-        "mobile": "0 0px 0px 0 rgba(0, 0, 0, 0.0)"
+        "desktop": "0 0px 0px 0 rgba(0, 0, 0, 0.0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -2129,24 +1922,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
         "desktop": "row",
@@ -2175,28 +1963,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "56px",
-        "mobile": "56px"
+        "desktop": "56px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "padding": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "flex": {
-        "desktop": "1 1 240px",
-        "mobile": "1 1 240px"
+        "desktop": "1 1 240px"
        },
        "flex-basis": {
         "desktop": null,
@@ -2229,20 +2011,16 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        }
       },
       "disabled": false
@@ -2269,28 +2047,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#1B1B1B",
-        "mobile": "#1B1B1B"
+        "desktop": "#1B1B1B"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -2317,24 +2089,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "color": {
-        "desktop": "#9B9B9B",
-        "mobile": "#9B9B9B"
+        "desktop": "#9B9B9B"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -2359,32 +2126,25 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "padding": {
-        "desktop": "0 0 16px",
-        "mobile": "0 0 16px"
+        "desktop": "0 0 16px"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -2413,8 +2173,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -2445,12 +2204,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -2479,8 +2236,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -2511,12 +2267,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "21px",
-        "mobile": "21px"
+        "desktop": "21px"
        },
        "height": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        }
       },
       "disabled": false
@@ -2545,8 +2299,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -2577,12 +2330,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "21px",
-        "mobile": "21px"
+        "desktop": "21px"
        },
        "height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -2611,8 +2362,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -2643,12 +2393,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -2673,28 +2421,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "48px",
-        "mobile": "48px"
+        "desktop": "48px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "padding": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "flex": {
-        "desktop": "1 1 240px",
-        "mobile": "1 1 240px"
+        "desktop": "1 1 240px"
        },
        "flex-basis": {
         "desktop": null,
@@ -2727,20 +2469,16 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        }
       },
       "disabled": false
@@ -2767,28 +2505,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#1B1B1B",
-        "mobile": "#1B1B1B"
+        "desktop": "#1B1B1B"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -2815,24 +2547,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "color": {
-        "desktop": "#9B9B9B",
-        "mobile": "#9B9B9B"
+        "desktop": "#9B9B9B"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -2857,20 +2584,16 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        }
       },
       "disabled": false
@@ -2899,28 +2622,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#1B1B1B",
-        "mobile": "#1B1B1B"
+        "desktop": "#1B1B1B"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -2950,8 +2667,7 @@
      "style": {
       "value": {
        "color": {
-        "desktop": "#1B1B1B",
-        "mobile": "#1B1B1B"
+        "desktop": "#1B1B1B"
        }
       },
       "disabled": false
@@ -2982,24 +2698,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#1873CD",
-        "mobile": "#1873CD"
+        "desktop": "#1873CD"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -3030,40 +2741,32 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "padding": {
         "desktop": "30px 0 20px",
         "mobile": "25px 0"
        },
        "background-color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)",
-        "mobile": "0 0px 0px 0 rgba(0,0,0,0.0)"
+        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -3088,32 +2791,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
         "desktop": "space-between",
         "mobile": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "padding": {
-        "desktop": "10px 40px",
-        "mobile": "10px 40px"
+        "desktop": "10px 40px"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "text-align": {
         "desktop": null,
@@ -3144,28 +2841,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        }
       },
       "disabled": false
@@ -3197,8 +2888,7 @@
      "style": {
       "value": {
        "padding": {
-        "desktop": "6px 12px",
-        "mobile": "6px 12px"
+        "desktop": "6px 12px"
        }
       },
       "disabled": false
@@ -3271,24 +2961,20 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "align-items": {
         "desktop": "flex-start",
         "mobile": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
         "desktop": "row",
@@ -3321,32 +3007,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "20px 20px 20px 40px",
         "mobile": "20px 68px"
        },
        "flex": {
-        "desktop": "1 1 240px",
-        "mobile": "1 1 240px"
+        "desktop": "1 1 240px"
        },
        "align-self": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -3408,16 +3088,13 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        },
        "border-radius": {
-        "desktop": "6px",
-        "mobile": "6px"
+        "desktop": "6px"
        }
       },
       "disabled": false
@@ -3442,32 +3119,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
         "desktop": "20px 40px 20px 20px",
         "mobile": "20px 40px"
        },
        "flex": {
-        "desktop": "1 1 240px",
-        "mobile": "1 1 240px"
+        "desktop": "1 1 240px"
        },
        "align-self": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        }
       },
       "disabled": false
@@ -3494,24 +3165,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#5C9919",
-        "mobile": "#5C9919"
+        "desktop": "#5C9919"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -3540,28 +3206,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        }
       },
       "disabled": false
@@ -3591,8 +3251,7 @@
      "style": {
       "value": {
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        }
       },
       "disabled": false
@@ -3621,28 +3280,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        }
       },
       "disabled": false
@@ -3672,8 +3325,7 @@
      "style": {
       "value": {
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        }
       },
       "disabled": false
@@ -3698,24 +3350,20 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "align-items": {
         "desktop": "flex-start",
         "mobile": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
         "desktop": "row",
@@ -3748,32 +3396,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "20px 20px 20px 40px",
         "mobile": "20px 68px"
        },
        "flex": {
-        "desktop": "1 1 240px",
-        "mobile": "1 1 240px"
+        "desktop": "1 1 240px"
        },
        "align-self": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -3835,16 +3477,13 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        },
        "border-radius": {
-        "desktop": "6px",
-        "mobile": "6px"
+        "desktop": "6px"
        }
       },
       "disabled": false
@@ -3869,32 +3508,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
         "desktop": "20px 40px 20px 20px",
         "mobile": "20px 40px"
        },
        "flex": {
-        "desktop": "1 1 240px",
-        "mobile": "1 1 240px"
+        "desktop": "1 1 240px"
        },
        "align-self": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        }
       },
       "disabled": false
@@ -3921,24 +3554,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#5C9919",
-        "mobile": "#5C9919"
+        "desktop": "#5C9919"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -3967,28 +3595,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        }
       },
       "disabled": false
@@ -4018,8 +3640,7 @@
      "style": {
       "value": {
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        }
       },
       "disabled": false
@@ -4048,28 +3669,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        }
       },
       "disabled": false
@@ -4099,8 +3714,7 @@
      "style": {
       "value": {
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        }
       },
       "disabled": false
@@ -4131,40 +3745,32 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
         "desktop": "40px 20px 30px",
         "mobile": "25px 0"
        },
        "background-color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)",
-        "mobile": "0 0px 0px 0 rgba(0,0,0,0.0)"
+        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -4189,28 +3795,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "10px",
-        "mobile": "10px"
+        "desktop": "10px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "padding": {
-        "desktop": "0 20px",
-        "mobile": "0 20px"
+        "desktop": "0 20px"
        },
        "align-self": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        }
       },
       "disabled": false
@@ -4237,32 +3837,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -4289,32 +3882,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -4339,24 +3925,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -4381,20 +3962,16 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
         "desktop": "row",
@@ -4423,32 +4000,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
-        "desktop": "10px 20px",
-        "mobile": "10px 20px"
+        "desktop": "10px 20px"
        },
        "flex": {
         "desktop": "1 1 0px",
         "mobile": "0 0 auto"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -4485,12 +4056,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        },
        "height": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        }
       },
       "disabled": false
@@ -4515,28 +4084,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex": {
-        "desktop": "1 1 0px",
-        "mobile": "1 1 0px"
+        "desktop": "1 1 0px"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -4563,32 +4126,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -4615,32 +4171,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -4665,32 +4214,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
-        "desktop": "10px 20px",
-        "mobile": "10px 20px"
+        "desktop": "10px 20px"
        },
        "flex": {
         "desktop": "1 1 0px",
         "mobile": "0 0 auto"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -4727,12 +4270,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        },
        "height": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        }
       },
       "disabled": false
@@ -4757,28 +4298,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex": {
-        "desktop": "1 1 0px",
-        "mobile": "1 1 0px"
+        "desktop": "1 1 0px"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -4805,32 +4340,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -4857,32 +4385,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -4907,20 +4428,16 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
         "desktop": "row",
@@ -4949,32 +4466,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
-        "desktop": "10px 20px",
-        "mobile": "10px 20px"
+        "desktop": "10px 20px"
        },
        "flex": {
         "desktop": "1 1 0px",
         "mobile": "0 0 auto"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -5011,12 +4522,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        },
        "height": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        }
       },
       "disabled": false
@@ -5041,28 +4550,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex": {
-        "desktop": "1 1 0px",
-        "mobile": "1 1 0px"
+        "desktop": "1 1 0px"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -5089,32 +4592,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -5141,32 +4637,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -5191,32 +4680,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
-        "desktop": "10px 20px",
-        "mobile": "10px 20px"
+        "desktop": "10px 20px"
        },
        "flex": {
         "desktop": "1 1 0px",
         "mobile": "0 0 auto"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        },
        "width": {
         "desktop": null,
@@ -5253,12 +4736,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        },
        "height": {
-        "desktop": "32px",
-        "mobile": "32px"
+        "desktop": "32px"
        }
       },
       "disabled": false
@@ -5283,28 +4764,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "stretch",
-        "mobile": "stretch"
+        "desktop": "stretch"
        },
        "flex": {
-        "desktop": "1 1 0px",
-        "mobile": "1 1 0px"
+        "desktop": "1 1 0px"
        },
        "min-width": {
-        "desktop": "0",
-        "mobile": "0"
+        "desktop": "0"
        }
       },
       "disabled": false
@@ -5331,32 +4806,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -5383,32 +4851,25 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#8E8F90",
-        "mobile": "#8E8F90"
+        "desktop": "#8E8F90"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "text-align": {
-        "desktop": "left",
-        "mobile": "left"
+        "desktop": "left"
        }
       },
       "disabled": false
@@ -5439,40 +4900,32 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
         "desktop": "30px 0",
         "mobile": "15px 0"
        },
        "background-color": {
-        "desktop": "#D1E2BF",
-        "mobile": "#D1E2BF"
+        "desktop": "#D1E2BF"
        },
        "border-radius": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "box-shadow": {
-        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)",
-        "mobile": "0 0px 0px 0 rgba(0,0,0,0.0)"
+        "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -5497,32 +4950,27 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
         "desktop": "16px",
         "mobile": "12px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "space-between",
-        "mobile": "space-between"
+        "desktop": "space-between"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "padding": {
         "desktop": "0 40px",
         "mobile": "0 20px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
         "desktop": "row",
@@ -5557,36 +5005,29 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        },
        "text-align": {
         "desktop": "left",
         "mobile": "center"
        },
        "flex": {
-        "desktop": "1 1 320px",
-        "mobile": "1 1 320px"
+        "desktop": "1 1 320px"
        },
        "flex-basis": {
         "desktop": null,
@@ -5618,32 +5059,25 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "inline-flex",
-        "mobile": "inline-flex"
+        "desktop": "inline-flex"
        },
        "gap": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
-        "desktop": "6px 12px",
-        "mobile": "6px 12px"
+        "desktop": "6px 12px"
        },
        "border-radius": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "border": {
-        "desktop": "1px solid #1D1E20",
-        "mobile": "1px solid #1D1E20"
+        "desktop": "1px solid #1D1E20"
        }
       },
       "disabled": false
@@ -5674,24 +5108,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#4A4B4D",
-        "mobile": "#4A4B4D"
+        "desktop": "#4A4B4D"
        },
        "line-height": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        }
       },
       "disabled": false
@@ -5720,12 +5149,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "height": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        }
       },
       "disabled": false
@@ -5750,24 +5177,19 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "0px",
-        "mobile": "0px"
+        "desktop": "0px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -5792,28 +5214,23 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
         "desktop": "0 108px",
         "mobile": "0 20px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -5845,12 +5262,10 @@
      "style": {
       "value": {
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "height": {
-        "desktop": "auto",
-        "mobile": "auto"
+        "desktop": "auto"
        }
       },
       "disabled": false
@@ -5875,32 +5290,26 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "flex-direction": {
-        "desktop": "column",
-        "mobile": "column"
+        "desktop": "column"
        },
        "gap": {
-        "desktop": "6px",
-        "mobile": "6px"
+        "desktop": "6px"
        },
        "align-items": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "padding": {
         "desktop": "0 40px",
         "mobile": "0 20px"
        },
        "margin-top": {
-        "desktop": "15px",
-        "mobile": "15px"
+        "desktop": "15px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        }
       },
       "disabled": false
@@ -5927,24 +5336,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "14px",
-        "mobile": "14px"
+        "desktop": "14px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#3F6811",
-        "mobile": "#3F6811"
+        "desktop": "#3F6811"
        },
        "line-height": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        }
       },
       "disabled": false
@@ -5971,28 +5375,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "700",
-        "mobile": "700"
+        "desktop": "700"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "letter-spacing": {
-        "desktop": "-0.4px",
-        "mobile": "-0.4px"
+        "desktop": "-0.4px"
        },
        "line-height": {
-        "desktop": "34px",
-        "mobile": "34px"
+        "desktop": "34px"
        }
       },
       "disabled": false
@@ -6019,28 +5417,22 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "18px",
-        "mobile": "18px"
+        "desktop": "18px"
        },
        "font-weight": {
-        "desktop": "300",
-        "mobile": "300"
+        "desktop": "300"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "letter-spacing": {
-        "desktop": "-0.2px",
-        "mobile": "-0.2px"
+        "desktop": "-0.2px"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        }
       },
       "disabled": false
@@ -6065,36 +5457,29 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "padding": {
         "desktop": "0 40px",
         "mobile": "0 20px"
        },
        "margin-top": {
-        "desktop": "20px",
-        "mobile": "20px"
+        "desktop": "20px"
        },
        "width": {
-        "desktop": "100%",
-        "mobile": "100%"
+        "desktop": "100%"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -6119,28 +5504,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "flex",
-        "mobile": "flex"
+        "desktop": "flex"
        },
        "gap": {
-        "desktop": "12px",
-        "mobile": "12px"
+        "desktop": "12px"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "flex-start",
-        "mobile": "flex-start"
+        "desktop": "flex-start"
        },
        "flex-wrap": {
-        "desktop": "wrap",
-        "mobile": "wrap"
+        "desktop": "wrap"
        },
        "flex-direction": {
-        "desktop": "row",
-        "mobile": "row"
+        "desktop": "row"
        }
       },
       "disabled": false
@@ -6167,28 +5546,22 @@
      "style": {
       "value": {
        "display": {
-        "desktop": "inline-flex",
-        "mobile": "inline-flex"
+        "desktop": "inline-flex"
        },
        "align-items": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "justify-content": {
-        "desktop": "center",
-        "mobile": "center"
+        "desktop": "center"
        },
        "padding": {
-        "desktop": "13px 17px",
-        "mobile": "13px 17px"
+        "desktop": "13px 17px"
        },
        "background-color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "border-radius": {
-        "desktop": "8px",
-        "mobile": "8px"
+        "desktop": "8px"
        }
       },
       "disabled": false
@@ -6219,24 +5592,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "16px",
-        "mobile": "16px"
+        "desktop": "16px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#FFFFFF",
-        "mobile": "#FFFFFF"
+        "desktop": "#FFFFFF"
        },
        "line-height": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        }
       },
       "disabled": false
@@ -6263,24 +5631,19 @@
      "style": {
       "value": {
        "font-family": {
-        "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-        "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+        "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
        },
        "font-size": {
-        "desktop": "24px",
-        "mobile": "24px"
+        "desktop": "24px"
        },
        "font-weight": {
-        "desktop": "500",
-        "mobile": "500"
+        "desktop": "500"
        },
        "color": {
-        "desktop": "#1D1E20",
-        "mobile": "#1D1E20"
+        "desktop": "#1D1E20"
        },
        "line-height": {
-        "desktop": "28px",
-        "mobile": "28px"
+        "desktop": "28px"
        }
       },
       "disabled": false

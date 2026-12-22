@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { readViewStyle } from "@/composables/canvas/elements/view-styles";
 import { nextTick, reactive } from "vue";
 // jest.mock calls below are hoisted above these imports.
 import EdgeToEdgeStyle from "@/components/canvas/panel/styles/layout/EdgeToEdgeStyle.vue";
@@ -226,7 +227,14 @@ jest.mock("@/composables/canvas/elements/el_drag_and_drop", () => ({
   elementsDragAndDrop: () => ({}),
 }));
 
-const style = (el: any, name: string) => el.attributes.style.value[name];
+/** What each view shows (mobile follows desktop until it has its own value, backlog 13). */
+const style = (el: any, name: string) => {
+  const stored = el.attributes.style.value[name];
+  return {
+    desktop: readViewStyle(stored, "desktop"),
+    mobile: readViewStyle(stored, "mobile"),
+  };
+};
 
 describe("the switch", () => {
   beforeEach(() => {

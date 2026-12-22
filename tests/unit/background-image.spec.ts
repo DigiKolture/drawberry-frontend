@@ -22,6 +22,7 @@ jest.mock("@/composables/canvas/history", () => ({
 }));
 
 import * as cheerio from "cheerio";
+import { readViewStyle } from "@/composables/canvas/elements/view-styles";
 import {
   canHaveBackground,
   HIDDEN_IMAGE_STYLE,
@@ -37,6 +38,11 @@ import {
 import { emit } from "@/composables/canvas/compile/emit";
 import { MeasuredNode } from "@/composables/canvas/compile/measured-tree";
 
+/** What each view shows for a stored style (mobile follows desktop, backlog 13). */
+const shown = (stored: unknown) => ({
+  desktop: readViewStyle(stored, "desktop"),
+  mobile: readViewStyle(stored, "mobile"),
+});
 const perView = (value: string) => ({ desktop: value, mobile: value });
 
 describe("background image rules", () => {
@@ -168,7 +174,9 @@ describe("setBackgroundImage", () => {
     );
     expect(ok).toBe(true);
     const styles = el("banner3_bannerPanel").attributes.style.value;
-    expect(styles["background-image"]).toEqual(perView("url('new.jpg')"));
+    expect(shown(styles["background-image"])).toEqual(
+      perView("url('new.jpg')")
+    );
     // Placement the markup already sets is left alone (it isn't overwritten with center).
     expect(styles["background-size"]).toEqual(perView("cover"));
     const groups = new Set(mockUpdateHistory.mock.calls.map(([a]) => a.group));
@@ -236,9 +244,9 @@ describe("setBackgroundImage", () => {
       { componentItemId: "item1", elementId: "plain" },
       { url: "first.jpg", visible: true }
     );
-    expect(el("plain").attributes.style.value["background-image"]).toEqual(
-      perView("url('first.jpg')")
-    );
+    expect(
+      shown(el("plain").attributes.style.value["background-image"])
+    ).toEqual(perView("url('first.jpg')"));
   });
 
   it("returns false for an element that's gone", () => {

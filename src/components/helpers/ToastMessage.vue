@@ -11,6 +11,15 @@
         class="loader"
         icon="loader"
       />
+      <button
+        v-if="persistent"
+        type="button"
+        class="toast__message__close"
+        aria-label="Dismiss"
+        @click="close"
+      >
+        <BaseIcon icon="close" />
+      </button>
     </div>
   </div>
 </template>
@@ -40,6 +49,9 @@ export default defineComponent({
     const data = computed(() => {
       return store.getters["toast/data"];
     });
+    // An error with Retry stays until it's used or closed here.
+    const persistent = computed(() => store.getters["toast/persistent"]);
+    const close = () => store.commit("toast/HIDE_TOAST");
 
     const toastAction = () => {
       switch (data.value.action) {
@@ -90,6 +102,8 @@ export default defineComponent({
       message,
       type,
       data,
+      persistent,
+      close,
       loading,
       toastAction,
     };

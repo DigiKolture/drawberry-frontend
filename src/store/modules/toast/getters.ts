@@ -16,4 +16,7 @@ export const getters: GetterTree<ToastState, RootState> = {
   data(state: ToastState): ToastDataType {
     return state.data;
   },
+  persistent(state: ToastState): boolean {
+    return state.persistent;
+  },
 };

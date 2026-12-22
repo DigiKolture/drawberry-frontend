@@ -14,6 +14,7 @@ export const state: ToastState = {
     actionName: "",
     body: null,
   },
+  persistent: false,
 };
 
 export const toast: Module<ToastState, RootState> = {

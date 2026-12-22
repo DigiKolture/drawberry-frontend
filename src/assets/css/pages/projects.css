@@ -175,6 +175,7 @@
 
 .projects__body__item__header{
     @apply flex items-center justify-center relative;
+    cursor: pointer;
     height: 81px;
     overflow: hidden;
     border-top-left-radius: 8px;
@@ -189,6 +190,8 @@
     top: 20px;
     left: 45px;
     transform: translate(-50%, -50%) scale(0.2);
+    /* Clicks go to the card, never to links inside the email preview. */
+    pointer-events: none;
 }
 
 

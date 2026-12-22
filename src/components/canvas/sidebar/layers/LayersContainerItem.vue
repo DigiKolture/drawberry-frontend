@@ -97,9 +97,7 @@ export default defineComponent({
     const dropIndex = ref(-1);
 
     const sectionElement = computed(() => props.componentItem.json[0]);
-    const tree = computed(() =>
-      buildLayerTree(props.componentItem, store.getters["canvas/breakpoint"])
-    );
+    const tree = computed(() => buildLayerTree(props.componentItem));
     const rows = computed(() => visibleLayerRows(tree.value, expandedLayers));
 
     const focusedIndex = computed(() => store.getters["canvas/focusedIndex"]);
@@ -172,13 +170,11 @@ export default defineComponent({
 
     const toggleVisibility = (node: LayerNode) => {
       const element = props.componentItem.json[node.jsonIndex];
-      // On the view being edited, as the panel's Display control does (backlogs 09, 13).
-      const view = store.getters["canvas/breakpoint"];
-      const value = visibilityOf(element, view) === "show" ? "none" : "show";
+      const value = visibilityOf(element) === "show" ? "none" : "show";
+      // The whole layer, as the panel's Display control does (backlog 09).
       setLayerVisibility(
         { componentItemId: props.componentItem.id, elementId: element.id },
-        value,
-        view
+        value
       );
     };
 

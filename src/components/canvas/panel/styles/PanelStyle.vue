@@ -10,13 +10,6 @@
           tabindex="0"
           >Mobile</span
         >
-        <span
-          v-else-if="showShared"
-          v-tooltip="'Changes desktop too'"
-          class="panel__style__shared"
-          tabindex="0"
-          >Changes desktop too</span
-        >
       </slot>
     </div>
     <div class="panel__style__body">
@@ -55,25 +48,13 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const onMobile = computed(
-      () => store.getters["canvas/breakpoint"] === CanvasBreakpoints.MOBILE
-    );
-    // Says which view is being edited when this section's values can differ on mobile.
+    // Says which breakpoint is being edited when this section's values can differ on mobile.
     const showMobileBadge = computed(
       () =>
-        onMobile.value && (props.breakpointScoped || canDiffer(props.modifier))
+        (props.breakpointScoped || canDiffer(props.modifier)) &&
+        store.getters["canvas/breakpoint"] === CanvasBreakpoints.MOBILE
     );
-    // A section whose values are one for both views says an edit on mobile changes desktop
-    // too. Not the project-wide sidebar ("general-…"), nor Display, which has its own
-    // "On this view only".
-    const showShared = computed(
-      () =>
-        onMobile.value &&
-        !!props.title &&
-        !props.modifier.startsWith("general-") &&
-        props.modifier !== "visibility"
-    );
-    return { showMobileBadge, showShared };
+    return { showMobileBadge };
   },
 });
 </script>

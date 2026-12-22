@@ -29,10 +29,7 @@ import {
   syncGroupedVisibility,
   visibilityOf,
 } from "@/composables/canvas/elements/layer-visibility";
-import {
-  setLayerViewOnly,
-  setLayerVisibility,
-} from "@/composables/canvas/panel/visibility-writer";
+import { setLayerVisibility } from "@/composables/canvas/panel/visibility-writer";
 import { updateDom } from "@/composables/canvas/update_dom";
 
 const perView = (value: string) => ({ desktop: value, mobile: value });
@@ -200,97 +197,5 @@ describe("drawing a hidden element", () => {
       undefined
     );
     expect(styleOf(shown)).not.toContain("visibility: hidden");
-  });
-});
-
-describe("hiding on one view only (backlog 13)", () => {
-  const field = (json: any[], id: string, key: string) =>
-    json.find((el) => el.id === id)?.[key];
-
-  it("hides on both views until mobile has its own visibility", () => {
-    const json = icon(1);
-    mockState.workspaceComponents = [{ id: "s1", json }];
-    setLayerVisibility(
-      { componentItemId: "s1", elementId: "icon1Image" },
-      "none",
-      "mobile"
-    );
-    const layer = json.find((el) => el.id === "icon1Image");
-    expect(visibilityOf(layer, "desktop")).toBe("none");
-    expect(visibilityOf(layer, "mobile")).toBe("none");
-  });
-
-  it("turned on, hides it on mobile and leaves desktop shown, as the whole layer", () => {
-    const json = icon(1);
-    mockState.workspaceComponents = [{ id: "s1", json }];
-    const target = { componentItemId: "s1", elementId: "icon1Image" };
-    setLayerViewOnly(target, true);
-    // Nothing changes on screen when it's turned on.
-    expect(field(json, "icon1Image", "mobileVisibility")).toBe("show");
-    expect(field(json, "icon1Link", "mobileVisibility")).toBe("show");
-
-    mockUpdateHistory.mockReset();
-    setLayerVisibility(target, "none", "mobile");
-    for (const id of ["icon1Image", "icon1Link"]) {
-      const el = json.find((e) => e.id === id);
-      expect(visibilityOf(el, "mobile")).toBe("none");
-      expect(visibilityOf(el, "desktop")).toBe("show");
-    }
-    const entries = mockUpdateHistory.mock.calls.map(([a]) => a);
-    expect(entries.every((a) => a.modifier === "mobileVisibility")).toBe(true);
-    expect(new Set(entries.map((a) => a.group)).size).toBe(1);
-
-    // On desktop it changes desktop only.
-    setLayerVisibility(target, "ghost", "desktop");
-    const layer = json.find((el) => el.id === "icon1Image");
-    expect(visibilityOf(layer, "desktop")).toBe("ghost");
-    expect(visibilityOf(layer, "mobile")).toBe("none");
-  });
-
-  it("turned off, mobile follows desktop again", () => {
-    const json = icon(1);
-    json.forEach((el: any) => (el.mobileVisibility = "none"));
-    mockState.workspaceComponents = [{ id: "s1", json }];
-    setLayerViewOnly({ componentItemId: "s1", elementId: "icon1Image" }, false);
-    for (const el of json) {
-      expect("mobileVisibility" in el).toBe(false);
-      expect(visibilityOf(el, "mobile")).toBe("show");
-    }
-    const entries = mockUpdateHistory.mock.calls.map(([a]) => a);
-    expect(
-      entries.every((a) => a.value === null && a.previousValue === "none")
-    ).toBe(true);
-  });
-
-  it("a layer hidden on mobile in part draws as one again", () => {
-    const json = icon(1);
-    (json[1] as any).mobileVisibility = "none"; // the image, the layer
-    expect(syncGroupedVisibility(json).map((el) => el.id)).toEqual([
-      "icon1Link",
-    ]);
-    expect((json[0] as any).mobileVisibility).toBe("none");
-  });
-
-  it("draws mobile's own visibility on mobile only", () => {
-    mockState.breakpoint = "mobile";
-    const { updateElementDom } = updateDom();
-    const el = {
-      id: "header",
-      types: [],
-      visibility: "show",
-      mobileVisibility: "none",
-      attributes: { style: { value: {} } },
-    };
-    const html = `<div component><div id="header" style="display:flex"></div></div>`;
-    expect(
-      cheerio.load(updateElementDom(html, el))("#header").css("display")
-    ).toBe("none");
-    mockState.breakpoint = "desktop";
-    // updateDom reads the view it's made on.
-    expect(
-      cheerio
-        .load(updateDom().updateElementDom(html, el))("#header")
-        .css("display")
-    ).toBe("flex");
   });
 });

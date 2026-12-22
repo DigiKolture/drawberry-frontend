@@ -1,4 +1,3 @@
-import { visibilityOf } from "@/composables/canvas/elements/layer-visibility";
 import { reactive } from "vue";
 
 // Builds the Layers panel tree for one Section from its rendered markup.
@@ -74,11 +73,7 @@ const kindOf = (node: Element, element: any, folded: any[]): LayerKind => {
   return "container";
 };
 
-/** `view`: the view being edited, whose hidden layers show as hidden. */
-export const buildLayerTree = (
-  componentItem: any,
-  view = "desktop"
-): LayerNode[] => {
+export const buildLayerTree = (componentItem: any): LayerNode[] => {
   const json: any[] = componentItem?.json ?? [];
   const html: string = componentItem?.html ?? "";
   if (!json.length || !html) return [];
@@ -122,7 +117,7 @@ export const buildLayerTree = (
         name: layerName(hit.el, parentId),
         kind: kindOf(child, hit.el, folded),
         holds: holdsOf(folded),
-        hidden: visibilityOf(hit.el, view) !== "show",
+        hidden: !!hit.el.visibility && hit.el.visibility !== "show",
         children: walk(child, hit.el.id),
       });
     }

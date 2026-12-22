@@ -254,6 +254,24 @@ const measureElement = (
   // Editor chrome is never part of the design (see CANVAS_CHROME_ATTR).
   if (el.hasAttribute(CANVAS_CHROME_ATTR)) return null;
   const style = window.getComputedStyle(el);
+  // "Keeps its space": invisible, but still holding its room on the Canvas. It becomes an
+  // empty, transparent block of that size, so everything around it stays put in the email.
+  if (style.display !== "none" && style.visibility === "hidden") {
+    const box = el.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return null;
+    return {
+      id: el.id || "",
+      role: "box",
+      rect: {
+        x: box.left - rootLeft,
+        y: box.top - rootTop,
+        width: box.width,
+        height: box.height,
+      },
+      styles: {},
+      children: [],
+    };
+  }
   if (!isVisible(el, style)) return null;
 
   const rect = el.getBoundingClientRect();
@@ -327,8 +345,14 @@ const measureElement = (
       const measured = measureElement(child, rootLeft, rootTop);
       if (measured) node.children.push(measured);
     }
-    // A container that measured no visible children is nothing to emit.
-    if (node.children.length === 0) return null;
+    // A container whose children are all hidden still takes its room on the Canvas: a
+    // Section's background and padding around a hidden logo, a wrapper holding a hidden
+    // item's place. It becomes a bare block of that size and look; dropping it lost the
+    // whole Section from the email.
+    if (node.children.length === 0) {
+      node.role = "box";
+      return node;
+    }
     // A LINKED wrapper (an <a> around a label + icon, e.g. an outlined "See more" pill) keeps
     // its href so the emitter can wrap its table in the link; it was silently unclickable.
     if (el.tagName.toLowerCase() === "a") {

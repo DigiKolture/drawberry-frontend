@@ -1038,6 +1038,17 @@ const outlookBackground = (
 };
 
 /** Wrap the two measured layouts, defaulting to desktop; Outlook keeps desktop (mso-hide). */
+/** The Canvas slot a top-level Section sits in (`workspace-component-item-N`), if any. */
+const SLOT = /^workspace-component-item-\d+$/;
+const slotOf = (node: MeasuredNode): string | undefined => {
+  if (SLOT.test(node.id)) return node.id;
+  for (const child of node.children) {
+    const slot = SLOT.test(child.id) ? child.id : undefined;
+    if (slot) return slot;
+  }
+  return undefined;
+};
+
 const twoLayout = (desktopHtml: string, mobileHtml: string): string =>
   `<div class="${D_CLASS}">${desktopHtml}</div>` +
   `<div class="${M_CLASS}" style="display: none; mso-hide: all;">${mobileHtml}</div>`;
@@ -1055,9 +1066,12 @@ export interface CompiledBody {
  * structure on mobile is emitted once with id-keyed override rules (see the Responsive
  * notes above); a section that restacks is emitted as two layouts, and the block then also
  * carries the toggle that swaps them. Without a mobile tree the output is the plain desktop
- * layout and no block. Sections pair by POSITION: the root's children are the placed
- * components in order (their wrapper ids repeat, so ids can't pair them), and both trees
- * hold the same components in the same order. Chrome (outer shell, head, MSO conditionals)
+ * layout and no block. Sections pair by their Canvas slot (`workspace-component-item-N`):
+ * a component's own ids repeat when it's placed twice, but its slot doesn't. A Section that
+ * is empty on one breakpoint (everything in it hidden, its padding 0 on desktop) measures
+ * nothing there, so pairing by position slid every later Section onto the wrong twin and
+ * lost the mobile layout of the whole email. A Section only one breakpoint shows is kept
+ * to that breakpoint. Chrome (outer shell, head, MSO conditionals)
  * is wrapped around this separately. The breakpoint sits just under the desktop content
  * width so a viewport at exactly it still shows desktop (max-width is inclusive).
  */
@@ -1085,10 +1099,51 @@ export const compileBody = (
   const plain = makeChildEmitter();
   let restacks = false;
   const mobileSections = mobile.root.children;
-  let position = 0;
-  const emitSection: ChildEmitter = (node) => {
-    const counterpart = mobileSections[position++];
-    if (!isContainer(node) || !counterpart) return plain(node);
+  const desktopSections = desktop.root.children;
+  const keysD = desktopSections.map(slotOf);
+  const keysM = mobileSections.map(slotOf);
+  const bySlot = keysD.every(Boolean) && keysM.every(Boolean);
+  const twinOf = new Map<MeasuredNode, MeasuredNode | undefined>(
+    desktopSections.map((node, i) => [
+      node,
+      bySlot ? mobileSections[keysM.indexOf(keysD[i])] : mobileSections[i],
+    ])
+  );
+  // Mobile-only Sections ride along with the desktop Section before them (or the first).
+  const mobileOnly = new Map<MeasuredNode, MeasuredNode[]>();
+  const leading: MeasuredNode[] = [];
+  if (bySlot) {
+    let previous: MeasuredNode | undefined;
+    mobileSections.forEach((section, i) => {
+      const at = keysD.indexOf(keysM[i]);
+      if (at >= 0) {
+        previous = desktopSections[at];
+        return;
+      }
+      if (previous)
+        mobileOnly.set(previous, [
+          ...(mobileOnly.get(previous) || []),
+          section,
+        ]);
+      else leading.push(section);
+    });
+  }
+  const onlyOnMobile = (sections: MeasuredNode[]): string =>
+    sections
+      .map((section) => {
+        restacks = true;
+        return twoLayout("", emitContainer(section, section.rect.width, plain));
+      })
+      .join("");
+  const emitPaired = (node: MeasuredNode): string => {
+    const counterpart = twinOf.get(node);
+    if (!isContainer(node)) return plain(node);
+    if (!counterpart) {
+      if (!bySlot) return plain(node);
+      // Shown on desktop only: everything in it is hidden on mobile.
+      restacks = true;
+      return twoLayout(emitContainer(node, node.rect.width, plain), "");
+    }
     if (compatible(node, counterpart)) return overridden(node, counterpart);
     restacks = true;
     return twoLayout(
@@ -1096,6 +1151,10 @@ export const compileBody = (
       emitContainer(counterpart, counterpart.rect.width, plain)
     );
   };
+  const emitSection: ChildEmitter = (node) =>
+    (node === desktopSections[0] ? onlyOnMobile(leading) : "") +
+    emitPaired(node) +
+    onlyOnMobile(mobileOnly.get(node) || []);
   const body = emitContainer(
     desktop.root,
     desktop.contentWidth,

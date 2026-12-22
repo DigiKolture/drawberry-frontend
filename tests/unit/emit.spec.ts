@@ -926,4 +926,65 @@ describe("emit(MeasuredTree)", () => {
       expect(emit(t)).toMatchSnapshot();
     });
   });
+
+  describe("Sections pair by their Canvas slot", () => {
+    // A placed Section: the Canvas list item, its slot, and a coloured block inside.
+    const section = (slot: number, y: number, width: number, h = 40) =>
+      node("container", [0, y, width, h], {
+        id: "", // the Canvas list item has no id
+        children: [
+          node("container", [0, y, width, h], {
+            id: `workspace-component-item-${slot}`,
+            children: [
+              node("text", [0, y, width, h], {
+                id: `s${slot}_text`,
+                text: `Section ${slot}`,
+              }),
+            ],
+          }),
+        ],
+      });
+    const page = (width: number, sections: MeasuredNode[]) =>
+      tree(
+        width,
+        node("root", [0, 0, width, sections.length * 40], {
+          id: "canvas-workspace-items-container",
+          children: sections,
+        })
+      );
+
+    it("keeps a Section shown only on mobile, in its place, and the rest paired", () => {
+      // Slot 1 is empty on desktop (everything in it hidden there), so desktop has one
+      // Section fewer. Pairing by position put slot 2 against slot 1 and lost mobile.
+      const desktop = page(600, [section(0, 0, 600), section(2, 40, 600)]);
+      const mobile = page(367, [
+        section(0, 0, 367),
+        section(1, 40, 367),
+        section(2, 80, 367),
+      ]);
+      const body = emit(desktop, mobile);
+      const $ = load(body);
+      expect($(".pc-m #s1_text").length).toBe(1);
+      expect($(".pc-d #s1_text").length).toBe(0);
+      // Slot 1 sits between 0 and 2.
+      expect(body.indexOf("s0_text")).toBeLessThan(body.indexOf("s1_text"));
+      expect(body.indexOf("s1_text")).toBeLessThan(body.indexOf("s2_text"));
+      // Slot 2 kept its own mobile rules instead of a restack against slot 1.
+      expect($(".pc-m #s2_text").length).toBe(0);
+      expect(collectMediaQuery(desktop, mobile)).toContain(
+        "#workspace-component-item-2{max-width:367px!important}"
+      );
+    });
+
+    it("hides on mobile a Section shown only on desktop", () => {
+      const desktop = page(600, [section(0, 0, 600), section(1, 40, 600)]);
+      const mobile = page(367, [section(0, 0, 367)]);
+      const $ = load(emit(desktop, mobile));
+      expect($(".pc-d #s1_text").length).toBe(1);
+      expect($(".pc-m #s1_text").length).toBe(0);
+      expect(collectMediaQuery(desktop, mobile)).toContain(
+        ".pc-d { display: none !important; }"
+      );
+    });
+  });
 });

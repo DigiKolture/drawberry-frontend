@@ -104,6 +104,8 @@ const applyJson = (html: string, json: any[], bp: Breakpoint): string => {
     ) {
       el.html(ej.textContent);
     }
+    // As update_dom draws it: "takes no space" removes it, "keeps its space" only makes it
+    // invisible and leaves its own display alone.
     if (ej.visibility === "none") el.css("display", "none");
     else if (ej.visibility === "ghost") el.css("visibility", "hidden");
   }
@@ -135,9 +137,9 @@ const fontLinks = (html: string): string => {
 };
 
 /** The Canvas as it renders at a breakpoint: preflight + the container structure + fonts. */
-const canvasDoc = (bp: Breakpoint): string => {
+const canvasDoc = (bp: Breakpoint, list: Fixture[] = fixtures): string => {
   const width = bp === "desktop" ? DESKTOP_WIDTH : MOBILE_WIDTH;
-  const items = fixtures
+  const items = list
     .map(
       (f, i) =>
         `<div class="workspace__component__items__list">` +
@@ -424,4 +426,100 @@ test("stock components: the mobile copy survives the chrome's narrower width wit
       )}`
     ).toEqual([]);
   }
+});
+
+// Hidden items (backlog 09). A hidden layer hides every element it's drawn with (a social
+// icon's link with its image), as the Canvas does. The email must then match the Canvas:
+// no empty cell or doubled gap where an icon was, the row still centred, and an item that
+// keeps its space still holding it.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const hideLayers = (list: Fixture[], hide: Record<string, string>): Fixture[] =>
+  list.map((f) => {
+    const json = JSON.parse(JSON.stringify(f.json));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for (const el of json as any[]) {
+      const layer = typeof el.parent === "string" ? el.parent : el.id;
+      if (hide[layer]) el.visibility = hide[layer];
+    }
+    return { ...f, json };
+  });
+const HIDDEN = hideLayers(fixtures, {
+  header2_socialIcon2Image: "none", // the middle icon of three
+  footer5_socialIcon4Image: "none", // the last icon
+  footer5_socialIcon1Image: "none", // and the first
+  feature4_bodyText: "none", // the paragraph under a title
+  cta2_bodyText: "ghost", // keeps its space
+});
+
+test("hidden items: the compile matches the Canvas on desktop and mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 1400 });
+  await load(page, canvasDoc("desktop", HIDDEN));
+  await page.addScriptTag({ content: BUNDLE });
+  const canvas = await page.evaluate(measure);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const desktopTree = await page.evaluate(() =>
+    (window as any).__compile.measureCanvas()
+  );
+  // The hidden icons left nothing in their row on the Canvas: the remaining icons sit one
+  // gap apart, and an icon hidden with its link takes no room.
+  expect(canvas.header2_socialIcon2Link).toBeUndefined();
+  expect(canvas.footer5_socialIcon1ImageLink).toBeUndefined();
+  expect(canvas.footer5_socialIcon4ImageLink).toBeUndefined();
+  const gap = (a: string, b: string) =>
+    canvas[b].x - (canvas[a].x + canvas[a].w);
+  const header2Gap = gap("header2_socialIcon1Link", "header2_socialIcon3Link");
+  expect(header2Gap).toBeLessThan(40); // one gap, not two plus an empty slot
+
+  const desktopBody: string = await page.evaluate(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const c = (window as any).__compile;
+    return c.emit(c.measureCanvas());
+  });
+  for (const id of [
+    "header2_socialIcon2Image",
+    "footer5_socialIcon1Image",
+    "footer5_socialIcon4Image",
+    "feature4_bodyText",
+  ]) {
+    expect(desktopBody, `${id} is hidden`).not.toContain(`id="${id}"`);
+  }
+  await load(page, tablesDoc(desktopBody, "", DESKTOP_WIDTH, FONTS));
+  const tables = await page.evaluate(measure);
+  // An element that keeps its space is invisible in the email too, so it isn't measured
+  // there; what matters is that everything after it stays where the Canvas has it.
+  const visibleOnly = (boxes: Record<string, Box>) =>
+    Object.fromEntries(
+      Object.entries(boxes).filter(([id]) => id !== "cta2_bodyText")
+    );
+  const issues = compare(visibleOnly(canvas), tables);
+  expect(issues, `desktop mismatches:\n${issues.join("\n")}`).toEqual([]);
+
+  await load(page, canvasDoc("mobile", HIDDEN));
+  await page.addScriptTag({ content: BUNDLE });
+  const canvasMobile = await page.evaluate(measure);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mobileTree = await page.evaluate(() =>
+    (window as any).__compile.measureCanvas()
+  );
+  const { body, media } = await page.evaluate(
+    ([d, m]) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const c = (window as any).__compile;
+      return {
+        body: c.emit(d, m) as string,
+        media: c.collectMediaQuery(d, m) as string,
+      };
+    },
+    [desktopTree, mobileTree]
+  );
+  await page.setViewportSize({ width: 375, height: 1400 });
+  await load(page, tablesDoc(body, media, MOBILE_WIDTH, FONTS));
+  const mobileTables = await page.evaluate(measure);
+  const mobileIssues = compare(visibleOnly(canvasMobile), mobileTables);
+  expect(
+    mobileIssues,
+    `mobile mismatches:\n${mobileIssues.join("\n")}`
+  ).toEqual([]);
 });

@@ -145,12 +145,14 @@ const paddingPairs = (
 
 const buttonPairs = (
   styles: MeasuredStyles,
-  stretched = false
+  stretched = false,
+  labelAlign?: "left" | "right"
 ): Array<[string, string | undefined]> => [
   // A stretched button fills its cell; otherwise it sizes to its label. The label is
-  // centred either way (it changes nothing when the button is only as wide as its label).
+  // centred unless a stretched button's label hugs a side on the Canvas (it changes nothing
+  // when the button is only as wide as its label).
   ["display", stretched ? "block" : "inline-block"],
-  ["text-align", "center"],
+  ["text-align", (stretched && labelAlign) || "center"],
   ["background-color", forceLightColor(styles.backgroundColor)],
   ["color", forceLightColor(styles.color)],
   ["border-radius", styles.borderRadius],
@@ -176,7 +178,7 @@ const buttonPairs = (
 ];
 
 const buttonStyle = (node: MeasuredNode): string =>
-  styleString(buttonPairs(node.styles, node.stretched));
+  styleString(buttonPairs(node.styles, node.stretched, node.labelAlign));
 
 /** Percentage of the button's height that the measured corner radius represents (VML arcsize). */
 const arcsize = (styles: MeasuredStyles, height: number): string => {
@@ -231,7 +233,10 @@ const emitButton = (
       node.styles,
       height
     )}"${strokeAttrs} fillcolor="${fill}">` +
-    `<w:anchorlock/><center style="${centerStyle}">${text}</center>` +
+    // Outlook's label: centred, or on the side the Canvas shows it.
+    (node.stretched && node.labelAlign
+      ? `<w:anchorlock/><div style="${centerStyle};text-align:${node.labelAlign};">${text}</div>`
+      : `<w:anchorlock/><center style="${centerStyle}">${text}</center>`) +
     `</v:roundrect><![endif]-->`;
   const fallback =
     `<!--[if !mso]><!-->` +
@@ -307,6 +312,7 @@ const textPairsExplicit = (node: MeasuredNode): StylePairs => [
 ];
 const linkPairsExplicit = (node: MeasuredNode): StylePairs => [
   ...explicitFont(node.styles),
+  ...explicitPadding(node.styles),
   ["text-decoration", node.styles.textDecoration || "none"],
   ["white-space", isSingleLine(node) ? "nowrap" : "normal"],
 ];
@@ -359,7 +365,7 @@ const emitLeaf = (
         ruleAttr(
           ctx,
           node.id,
-          diff((n) => buttonPairs(n.styles, n.stretched))
+          diff((n) => buttonPairs(n.styles, n.stretched, n.labelAlign))
         )
       );
     case "box": {
@@ -384,9 +390,11 @@ const emitLeaf = (
       if (node.href) {
         // display:block — each leaf owns its cell, and an INLINE <a>'s box is the font's
         // content area (ignoring line-height), so links measured at 24px rendered 18px.
+        // Its own padding too (a nav or footer link's Spacing, backlog 10), as on text.
         const linkStyle = styleString([
           ["display", "block"],
           ...fontStylePairs(node.styles),
+          ...paddingPairs(node.styles),
           ["text-decoration", node.styles.textDecoration || "none"],
           ...wrapPairs,
         ]);

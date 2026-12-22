@@ -15,8 +15,9 @@
  *   without a wrapper gets the space above and below it (its margins).
  * - Typography (font, colour, size, weight, line height, letter spacing) goes to each
  *   element that holds text.
- * - Alignment goes to the block that lines the text up: a text block, or a button's label.
- *   Not a link in a row of links, which lines up with its row.
+ * - Alignment goes to the element that lines the words up: any text selected on its own
+ *   (a paragraph, a footer or nav link), or a button's label. Not a link inside a text,
+ *   which follows its text.
  *
  * Background, Borders, Width, Display, Link and Image have their own rules
  * (background-image, borders, child-sizing, layer-visibility; Link and Image follow the
@@ -53,8 +54,6 @@ const isText = (element: any): boolean =>
 export const holdsText = (element: any): boolean =>
   element?.textContent !== null && element?.textContent !== undefined;
 
-const INLINE_TAGS = new Set(["a", "span"]);
-
 /** The element an image sits in, whose padding is the space around it: a box, else a link. */
 const imageWrapper = (members: any[]): any =>
   members.find((m) => tagOf(m) === "div" && !isText(m)) ??
@@ -80,7 +79,6 @@ export const groupControls = (
 
   const image = tagOf(lead) === "img";
   const button = isButton(lead, members);
-  const leadIsBlockText = isText(lead) && !INLINE_TAGS.has(tagOf(lead));
   const wrapper = image ? imageWrapper(members) : undefined;
 
   const leadControls: ElementControls = {
@@ -91,7 +89,7 @@ export const groupControls = (
       : { inner: true, outer: !isSectionRoot },
     aroundImage: image && !wrapper,
     typography: isText(lead) && holdsText(lead),
-    align: leadIsBlockText,
+    align: isText(lead),
   };
 
   const memberControls = members.map((member) => {

@@ -316,8 +316,15 @@ const measureElement = (
       px(s.borderLeftWidth) +
       px(s.borderRightWidth);
     const linkOuter = link !== el ? outer(window.getComputedStyle(link)) : 0;
-    if (label > 0 && rect.width > label + outer(style) + linkOuter + 2)
+    if (label > 0 && rect.width > label + outer(style) + linkOuter + 2) {
       node.stretched = true;
+      // Where the label's words sit inside the button: hugging a side, or in the middle.
+      const words = range.getBoundingClientRect();
+      const before = words.left - rect.left;
+      const after = rect.right - words.right;
+      if (Math.abs(before - after) > 4)
+        node.labelAlign = before < after ? "left" : "right";
+    }
     if (link !== el) {
       const linkStyle = window.getComputedStyle(link);
       node.styles.color = linkStyle.color || node.styles.color;

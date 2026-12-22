@@ -87,10 +87,12 @@ describe("element controls standard (backlog 22)", () => {
     });
   });
 
-  it("a link in a row of links takes typography but not alignment", () => {
-    const { lead } = groupControls(el("a", { text: true, words: "About" }));
+  it("a link selected on its own takes typography and alignment", () => {
+    const { lead } = groupControls(
+      el("a", { text: true, words: "Unsubscribe" })
+    );
     expect(lead.typography).toBe(true);
-    expect(lead.align).toBe(false);
+    expect(lead.align).toBe(true);
   });
 
   it("an image in a box: the box's padding is the space around it, all four sides", () => {

@@ -95,6 +95,11 @@ export interface MeasuredNode {
    * button on mobile). Drawn as a full-width block with its label centred.
    */
   stretched?: boolean;
+  /**
+   * Where a stretched button's label sits, observed on the Canvas: "left" or "right" when it
+   * hugs that side (its Alignment, backlog 20). Absent: centred.
+   */
+  labelAlign?: "left" | "right";
   children: MeasuredNode[];
 }
 

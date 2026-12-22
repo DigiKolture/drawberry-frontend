@@ -7,6 +7,13 @@ import {
   Visibility,
   visibilityOf,
 } from "@/composables/canvas/elements/layer-visibility";
+import { textGroupToFill } from "@/composables/canvas/elements/text-group-fill";
+import {
+  widthStyles,
+  SIZING_STYLES,
+} from "@/composables/canvas/panel/child-sizing";
+import { writeElementStyle } from "@/composables/canvas/elements/style-writer";
+import { CanvasBreakpoints } from "@/store/modules/canvas/types";
 
 export interface LayerTarget {
   componentItemId: string;
@@ -17,6 +24,9 @@ export interface LayerTarget {
  * Shows or hides a whole layer: its element and every element it's drawn with, as one
  * undo step, each redrawn on the Canvas. Used by the panel's Display control and the eye
  * in Layers. Returns false when the layer no longer exists.
+ *
+ * Hiding it can leave its text group hugging what's left; the group then fills its column
+ * in the same undo step (see text-group-fill).
  */
 export const setLayerVisibility = (
   target: LayerTarget,
@@ -51,6 +61,28 @@ export const setLayerVisibility = (
       elementId: id,
       componentIndex,
     });
+  }
+
+  if (value === "none") {
+    const fill = textGroupToFill(
+      components[componentIndex].html,
+      json,
+      ids,
+      Object.values(CanvasBreakpoints)
+    );
+    if (fill) {
+      const styles = widthStyles("fill", "column");
+      for (const bp of fill.breakpoints)
+        for (const key of SIZING_STYLES)
+          writeElementStyle(
+            componentIndex,
+            fill.groupId,
+            key,
+            styles[key],
+            bp,
+            group
+          );
+    }
   }
   return true;
 };

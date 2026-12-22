@@ -346,7 +346,8 @@ export function history() {
 
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
       const breakpoints =
-        action.breakpoint && BREAKPOINT_SCOPED_STYLES.has(modifier)
+        action.breakpoint &&
+        (BREAKPOINT_SCOPED_STYLES.has(modifier) || action.scoped)
           ? [action.breakpoint]
           : Object.values(CanvasBreakpoints);
       breakpoints.forEach((bp) => {

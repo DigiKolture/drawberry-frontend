@@ -60,13 +60,12 @@ import LayerRow from "@/components/canvas/sidebar/layers/LayerRow.vue";
 import { layers } from "@/composables/canvas/layers";
 import { hover as canvasHover } from "@/composables/canvas/hover";
 import store from "@/store";
+import { visibilityOf } from "@/composables/canvas/elements/layer-visibility";
+import { setLayerVisibility } from "@/composables/canvas/panel/visibility-writer";
 import { drag_and_drop } from "@/composables/canvas/drag_and_drop";
 import { focus } from "@/composables/canvas/focus";
-import { history } from "@/composables/canvas/history";
 import LayerElementDropIndicator from "@/components/canvas/sidebar/layers/utilities/LayerElementDropIndicator.vue";
 import { indicators } from "@/composables/canvas/indicators";
-import { updateDom } from "@/composables/canvas/update_dom";
-import { HistoryActionTypes } from "@/store/modules/history/types";
 import {
   LAYER_ICONS,
   LayerNode,
@@ -90,10 +89,8 @@ export default defineComponent({
     const { getComponentElementIndexUsingId, dragComponentItemLayer } =
       layers();
     const { changeComponentItemPosition } = drag_and_drop();
-    const { updateElementDom } = updateDom();
     const { removeHoverElement, addHoverToElement } = canvasHover();
     const { validateIndicator } = indicators();
-    const { updateHistory } = history();
     const { focusComponentElement, removeCurrentFocus, FOCUS_SCROLL_TYPES } =
       focus();
 
@@ -173,22 +170,12 @@ export default defineComponent({
 
     const toggleVisibility = (node: LayerNode) => {
       const element = props.componentItem.json[node.jsonIndex];
-      const previous = element.visibility || "show";
-      const value = previous === "show" ? "none" : "show";
-      updateHistory({
-        type: HistoryActionTypes.COMPONENT_CONTENT,
-        workspaceComponentItemId: props.componentItem.id,
-        elementId: element.id,
-        modifier: "visibility",
-        previousValue: previous,
-        value,
-      });
-      element.visibility = value;
-      const components = store.getters["canvas/workspaceComponents"];
-      const item = components[props.itemIndex];
-      item.html = updateElementDom(item.html, element);
-      // Marks the canvas as changed, so it saves.
-      store.commit("canvas/SET_WORKSPACE_COMPONENTS", components);
+      const value = visibilityOf(element) === "show" ? "none" : "show";
+      // The whole layer, as the panel's Display control does (backlog 09).
+      setLayerVisibility(
+        { componentItemId: props.componentItem.id, elementId: element.id },
+        value
+      );
     };
 
     // A new selection opens the path to its row and brings it into view. Keyed

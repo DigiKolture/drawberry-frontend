@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { syncGroupedVisibility } from "@/composables/canvas/elements/layer-visibility";
 import { updateDom } from "@/composables/canvas/update_dom";
 
 export function arrange() {
@@ -236,6 +237,8 @@ export function arrange() {
       // Resolved here rather than at module scope: update_dom imports this module back,
       // and a top-level call on either side breaks whichever loads second.
       const { updateElementDom } = updateDom();
+      // A layer hidden in part (only its image, not the link around it) draws as one.
+      syncGroupedVisibility(json);
 
       for (const elementJson of json) {
         resultHtml = updateElementDom(resultHtml, elementJson);

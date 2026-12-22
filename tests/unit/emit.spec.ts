@@ -760,6 +760,24 @@ describe("emit(MeasuredTree)", () => {
       );
     });
 
+    it("measures its spacers from inside the border, so the pill keeps its size", () => {
+      // The rect is border-box, and the table draws the border itself. Counting the border
+      // in the spacers too made the pill 2px taller and wider than the Canvas: label at
+      // 8px from the top edge is 1px border + 7px padding, so the spacer is 7, not 8.
+      const $ = load(emit(pill));
+      const rows = $("#seeMore > tbody > tr");
+      expect(rows.first().find("td").attr("height")).toBe("7");
+      expect(rows.last().find("td").attr("height")).toBe("7");
+      const cells = $("#seeMore table")
+        .first()
+        .find("tr")
+        .first()
+        .children("td");
+      const widths = cells.toArray().map((td) => Number($(td).attr("width")));
+      expect(widths[0]).toBe(12);
+      expect(widths.reduce((a, b) => a + b, 0)).toBe(110);
+    });
+
     it("wraps a linked container's table in its link so it stays clickable", () => {
       const $ = load(emit(pill));
       const link = $("#seeMore").closest("a");

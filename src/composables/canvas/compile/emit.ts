@@ -616,9 +616,24 @@ interface RowMetrics {
   widths: number[];
   trail: number;
 }
+/**
+ * A container's border width on one side, in px. Its rect is border-box, but the table it
+ * becomes draws the border itself, so spacers are measured from inside the border; counting
+ * it in the spacers too made every bordered container 2px taller and wider (an outlined
+ * "See more" pill).
+ */
+const borderPx = (
+  node: MeasuredNode,
+  side: "Top" | "Right" | "Bottom" | "Left"
+): number => parseFloat(node.styles[`border${side}`] || "0") || 0;
+
 const rowMetrics = (row: MeasuredNode[], parent: MeasuredNode): RowMetrics => {
-  const rowWidth = round(parent.rect.width);
-  const lead = Math.floor(row[0].rect.x - parent.rect.x);
+  const rowWidth = round(
+    parent.rect.width - borderPx(parent, "Left") - borderPx(parent, "Right")
+  );
+  const lead = Math.floor(
+    row[0].rect.x - parent.rect.x - borderPx(parent, "Left")
+  );
   let used = lead > ROW_TOLERANCE ? lead : 0;
   const gaps: number[] = [];
   const pinned: boolean[] = [];
@@ -687,13 +702,19 @@ const emitRow = (
   const gone = stacked ? ["display:none"] : undefined;
   const cellDecls: string[][] = row.map(() => []);
   if (stacked && mRow && mParent) {
-    const rowWidthM = round(mParent.rect.width);
+    const rowWidthM = round(
+      mParent.rect.width -
+        borderPx(mParent, "Left") -
+        borderPx(mParent, "Right")
+    );
     // `width:auto` on a block cell: it fills its row and the paddings set the content
     // width, so the result doesn't depend on the client's box-sizing (a width + padding
     // rule collapses to nothing under border-box) — and it cancels the desktop cell's
     // `width="N"` attribute, which would otherwise still pin the block at its column width.
     mRow.forEach((twin, index) => {
-      const left = Math.floor(twin.rect.x - mParent.rect.x);
+      const left = Math.floor(
+        twin.rect.x - mParent.rect.x - borderPx(mParent, "Left")
+      );
       const width = Math.ceil(twin.rect.width);
       const right = Math.max(rowWidthM - left - width, 0);
       cellDecls[index].push(
@@ -850,9 +871,11 @@ const emitContainer = (
   if (rows.length > 0) {
     const last = rows.length - 1;
     // Top padding (space above the first child).
-    const padTop = rowTop(rows[0]) - node.rect.y;
+    const padTop = rowTop(rows[0]) - node.rect.y - borderPx(node, "Top");
     const padTopM =
-      twinRows && mobile ? rowTop(twinRows[0]) - mobile.rect.y : undefined;
+      twinRows && mobile
+        ? rowTop(twinRows[0]) - mobile.rect.y - borderPx(mobile, "Top")
+        : undefined;
     if (padTop > ROW_TOLERANCE) {
       padTopRow = spacerRow(padTop, ruleAttr(ctx, "", vDecls(padTop, padTopM)));
     } else if (padTopM !== undefined && padTopM > ROW_TOLERANCE) {
@@ -871,11 +894,17 @@ const emitContainer = (
         wrapDecls[index].push(`padding-top:${round(gapM)}px`);
       }
     });
-    // Bottom padding (space below the last child).
-    const padBottom = node.rect.y + node.rect.height - rowBottom(rows[last]);
+    // Bottom padding (space below the last child). Like a row's trailing spacer, it takes
+    // the exact remainder of the rounded height: a 192.5px image (emitted 193) above a
+    // 27.5px gap (rounded to 28) made a 240px wrapper 241, and every Section below it
+    // slid down a pixel more.
+    const remainder = (box: MeasuredNode, contentBottom: number): number =>
+      round(box.rect.height - borderPx(box, "Bottom")) -
+      round(contentBottom - box.rect.y);
+    const padBottom = remainder(node, rowBottom(rows[last]));
     const padBottomM =
       twinRows && mobile
-        ? mobile.rect.y + mobile.rect.height - rowBottom(twinRows[last])
+        ? remainder(mobile, rowBottom(twinRows[last]))
         : undefined;
     if (padBottom > ROW_TOLERANCE) {
       padBottomRow = spacerRow(

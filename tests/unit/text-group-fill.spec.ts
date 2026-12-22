@@ -44,7 +44,10 @@ describe("hiding a text in a group that hugs it", () => {
   it("makes the group fill on every breakpoint it hugs on", () => {
     expect(textGroupToFill(card(), json(), ["body"], BPS)).toEqual({
       groupId: "header",
-      breakpoints: ["desktop", "mobile"],
+      breakpoints: [
+        { breakpoint: "desktop", axis: "column" },
+        { breakpoint: "mobile", axis: "column" },
+      ],
     });
   });
 
@@ -54,7 +57,7 @@ describe("hiding a text in a group that hugs it", () => {
       "align-items": { desktop: "center", mobile: "stretch" },
     };
     expect(textGroupToFill(card(), j, ["body"], BPS)?.breakpoints).toEqual([
-      "desktop",
+      { breakpoint: "desktop", axis: "column" },
     ]);
   });
 
@@ -70,7 +73,7 @@ describe("hiding a text in a group that hugs it", () => {
       "align-self": { desktop: "flex-start", mobile: "" },
     };
     expect(textGroupToFill(card(), j, ["body"], BPS)?.breakpoints).toEqual([
-      "mobile",
+      { breakpoint: "mobile", axis: "column" },
     ]);
   });
 
@@ -85,5 +88,47 @@ describe("hiding a text in a group that hugs it", () => {
     expect(
       textGroupToFill(card(), json(), ["icon1", "icon1Link"], BPS)
     ).toBeNull();
+  });
+
+  describe("in a row", () => {
+    // A Feature-3-like item: an icon, then a group of title and body that never grows.
+    const item = (groupStyle = "", rowStyle = "") => `
+<div id="item" class="editable" style="display:flex;gap:12px;align-items:flex-start;${rowStyle}">
+  <img id="icon" class="editable">
+  <div id="content" class="editable" style="display:flex;flex-direction:column;gap:8px;min-width:0;${groupStyle}">
+    <div id="title" class="editable text">Email Branding</div>
+    <div id="body" class="editable text">Build your email on our visual canvas.</div>
+  </div>
+</div>`;
+    const rowJson = () =>
+      ["item", "icon", "content", "title", "body"].map((id) => el(id));
+
+    it("makes the group fill the row's space", () => {
+      expect(textGroupToFill(item(), rowJson(), ["body"], BPS)).toEqual({
+        groupId: "content",
+        breakpoints: [
+          { breakpoint: "desktop", axis: "row" },
+          { breakpoint: "mobile", axis: "row" },
+        ],
+      });
+    });
+
+    it("leaves a group that grows, fits or has a width", () => {
+      for (const style of ["flex:1 1 0px;", "flex:0 0 auto;", "width:200px;"])
+        expect(
+          textGroupToFill(item(style), rowJson(), ["body"], BPS)
+        ).toBeNull();
+    });
+
+    it("leaves a spread row, where growing would move the texts", () => {
+      expect(
+        textGroupToFill(
+          item("", "justify-content:space-between;"),
+          rowJson(),
+          ["body"],
+          BPS
+        )
+      ).toBeNull();
+    });
   });
 });

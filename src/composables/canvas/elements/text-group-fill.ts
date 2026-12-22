@@ -1,7 +1,8 @@
 // A text group fills its column when one of its children is hidden (backlog 09).
 //
-// A group of texts in a column that doesn't stretch its children is only as wide as its
-// longest text, unless it says how wide it is. That's fine while the long text shows; hide
+// A group of texts in a column that doesn't stretch its children, or in a row without
+// growing, is only as wide as its longest text, unless it says how wide it is. That's
+// fine while the long text shows; hide
 // it and the group shrinks to what's left, so its alignment has no room to move anything.
 // Hiding a child of such a group makes it Fill on each breakpoint where it hugs by
 // accident. A group the user made Fit or Fixed, or that the component sized itself, keeps
@@ -34,9 +35,16 @@ export const styleAt = (
 
 const STRETCHES = ["", "normal", "stretch"];
 const AUTO = ["", "auto", "normal"];
+/** A flex value that neither grows nor sets a basis: CSS's own default, so not a choice. */
+const UNSET_FLEX = ["", "initial", "0 1 auto"];
+
+const PACKED_START = ["", "normal", "flex-start", "start", "left"];
+
+export type Axis = "row" | "column";
 
 /**
- * The text group a hidden layer sits in, and the breakpoints on which it hugs by accident.
+ * The text group a hidden layer sits in, and the breakpoints on which it hugs by accident,
+ * each with the direction of the layout it sits in (Fill is written differently in a row).
  * `layerIds` are the elements the layer is drawn with (see layerElementIds).
  */
 export const textGroupToFill = (
@@ -44,7 +52,10 @@ export const textGroupToFill = (
   json: Json,
   layerIds: string[],
   breakpoints: string[]
-): { groupId: string; breakpoints: string[] } | null => {
+): {
+  groupId: string;
+  breakpoints: { breakpoint: string; axis: Axis }[];
+} | null => {
   if (!html || layerIds.length === 0) return null;
   const $ = cheerio.load(html);
   const inLayer = new Set(layerIds);
@@ -74,16 +85,26 @@ export const textGroupToFill = (
   const parentId = group.parent().attr("id");
   if (!parentId) return null;
 
-  const hugging = breakpoints.filter((bp) => {
+  const hugging: { breakpoint: string; axis: Axis }[] = [];
+  for (const bp of breakpoints) {
     const parent = (key: string) => styleAt(json, $, parentId, key, bp);
     const own = (key: string) => styleAt(json, $, groupId, key, bp);
-    return (
-      /flex/.test(parent("display")) &&
-      parent("flex-direction").startsWith("column") &&
-      !STRETCHES.includes(parent("align-items")) &&
-      AUTO.includes(own("align-self")) &&
-      AUTO.includes(own("width"))
-    );
-  });
+    if (!/flex/.test(parent("display")) || !AUTO.includes(own("width")))
+      continue;
+    if (parent("flex-direction").startsWith("column")) {
+      if (
+        !STRETCHES.includes(parent("align-items")) &&
+        AUTO.includes(own("align-self"))
+      )
+        hugging.push({ breakpoint: bp, axis: "column" });
+    } else if (
+      // Growing only changes nothing in sight when the row packs from its start: in a
+      // spread row (logo left, links right) Fill would pull the links over to the logo.
+      PACKED_START.includes(parent("justify-content")) &&
+      UNSET_FLEX.includes(own("flex")) &&
+      ["", "0"].includes(own("flex-grow"))
+    )
+      hugging.push({ breakpoint: bp, axis: "row" });
+  }
   return hugging.length > 0 ? { groupId, breakpoints: hugging } : null;
 };

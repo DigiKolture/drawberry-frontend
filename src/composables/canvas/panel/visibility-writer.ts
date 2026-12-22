@@ -71,17 +71,18 @@ export const setLayerVisibility = (
       Object.values(CanvasBreakpoints)
     );
     if (fill) {
-      const styles = widthStyles("fill", "column");
-      for (const bp of fill.breakpoints)
+      for (const { breakpoint, axis } of fill.breakpoints) {
+        const styles = widthStyles("fill", axis);
         for (const key of SIZING_STYLES)
           writeElementStyle(
             componentIndex,
             fill.groupId,
             key,
             styles[key],
-            bp,
+            breakpoint,
             group
           );
+      }
     }
   }
   return true;

@@ -168,6 +168,28 @@ test("single column: stacked blocks keep their vertical positions", async ({
   expectGeometryMatches(f, t, ["title", "sub"]);
 });
 
+test("an image's outer spacing (backlog 22) keeps the space above and below it", async ({
+  page,
+}) => {
+  // A product card: a linked image with margins above and below, then its title.
+  const flex = `
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div id="top" style="font-size:16px;line-height:24px;">New</div>
+      <a id="imageLink" href="#" style="display:block;">
+        <img id="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="display:block;width:120px;height:120px;margin-top:16px;margin-bottom:16px;">
+      </a>
+      <div id="title" style="font-size:16px;line-height:24px;">Coke Original</div>
+    </div>`;
+  const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+  expectGeometryMatches(f, t, ["top", "image", "title"]);
+  expect(
+    Math.round(t.image.y - (t.top.y + t.top.height))
+  ).toBeGreaterThanOrEqual(14);
+  expect(
+    Math.round(t.title.y - (t.image.y + t.image.height))
+  ).toBeGreaterThanOrEqual(14);
+});
+
 test("multi-column row: two columns stay side by side at measured widths", async ({
   page,
 }) => {

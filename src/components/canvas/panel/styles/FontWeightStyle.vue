@@ -16,11 +16,8 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import PanelStyle from "./PanelStyle.vue";
-import store from "@/store";
 import { fonts } from "@/composables/canvas/fonts";
-import { modifiers } from "@/composables/canvas/panel/modifiers";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
-import { styleValueAt } from "@/composables/canvas/modifiers/style-value";
 import {
   normalizeWeight,
   weightOptions,
@@ -44,22 +41,16 @@ export default defineComponent({
   setup(props) {
     const name = "font-weight";
 
-    const breakpoint = computed(() => store.getters["canvas/breakpoint"]);
-
-    const { getTargetElement } = modifiers();
     const { modifier } = modifiersUpdater(props, name);
     const { getFont, extractFirstFontFamily } = fonts();
 
     // This element's own font: the shared store list follows whichever font picker or
     // weight field touched it last, which may be another element's font.
-    const variants = computed<string[]>(() => {
-      const family = styleValueAt(
-        getTargetElement(props.childId, props.childIndex)?.attributes.style
-          .value["font-family"],
-        breakpoint.value
-      );
-      return getFont(extractFirstFontFamily(family ?? ""))?.variants ?? [];
-    });
+    // Its stored font, or the one it's drawn with (from a parent) when it stores none.
+    const { modifier: family } = modifiersUpdater(props, "font-family");
+    const variants = computed<string[]>(
+      () => getFont(extractFirstFontFamily(family.value ?? ""))?.variants ?? []
+    );
 
     const options = computed(() =>
       weightOptions(variants.value, modifier.value)

@@ -1,7 +1,9 @@
 <template>
   <PanelStyle :modifier="mode === 'inner' ? 'padding' : 'margin-top'">
     <div class="spacing">
+      <!-- Only when both kinds apply; otherwise the helper text says which this is. -->
       <BaseSegmentedControl
+        v-if="hasPadding && hasMargin"
         v-model="mode"
         :options="modeOptions"
         label="Spacing"
@@ -107,6 +109,11 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    /** An image: its spacing is the space around it. */
+    isImage: {
+      type: Boolean,
+      default: false,
+    },
   },
   setup(props) {
     const { parsePadding } = styles();
@@ -179,11 +186,17 @@ export default defineComponent({
       return active.value === "all" ? what : `${what} ${active.value}`;
     });
 
+    // Says what the spacing does, in place of the Inner/Outer switch when only one applies.
     const description = computed(() => {
-      const where =
-        active.value === "all" ? "all sides" : `the ${active.value} side`;
-      const element = mode.value === "inner" ? "inner" : "outer";
-      return `This spacing is applied to ${where} of the ${element} component element`;
+      if (mode.value === "inner") {
+        const where =
+          active.value === "all" ? "on all sides" : `on the ${active.value}`;
+        return `Space between this element's edge and its content, ${where}.`;
+      }
+      const what = props.isImage ? "the image" : "this element";
+      if (active.value === "top") return `Space above ${what}.`;
+      if (active.value === "bottom") return `Space below ${what}.`;
+      return `Space above and below ${what}.`;
     });
 
     // A drag sends many values; changes less than a moment apart share one undo step.

@@ -95,7 +95,7 @@ describe("inner spacing (padding)", () => {
     });
   });
 
-  it("shows each side's padding, with Outer locked when there's no margin", () => {
+  it("shows each side's padding; with only padding there's no Inner/Outer switch", () => {
     const wrapper = spacing({ hasPadding: true });
     expect(sideText(wrapper, "Top")).toBe("30");
     expect(sideText(wrapper, "Right")).toBe("40");
@@ -103,16 +103,17 @@ describe("inner spacing (padding)", () => {
     expect(sideText(wrapper, "Left")).toBe("40");
     // Sides differ, so the middle has no single value and the top side is picked.
     expect(sideText(wrapper, "All sides")).toBe("–");
-    const [inner, outer] = wrapper.findAll(".panel__segmented button");
-    expect(inner.classes()).toContain("active");
-    expect(outer.attributes("aria-disabled")).toBeDefined();
+    expect(wrapper.find(".panel__segmented").exists()).toBe(false);
+    expect(wrapper.get(".spacing__description").text()).toBe(
+      "Space between this element's edge and its content, on the top."
+    );
   });
 
   it("sets just the picked side", async () => {
     const wrapper = spacing({ hasPadding: true });
     await wrapper.get('[aria-label="Left"]').trigger("click");
     expect(wrapper.get(".spacing__description").text()).toBe(
-      "This spacing is applied to the left side of the inner component element"
+      "Space between this element's edge and its content, on the left."
     );
     await setNumber(wrapper, "12");
     expect(mockFake.focusedElement.attributes.style.value.padding.desktop).toBe(
@@ -142,11 +143,9 @@ describe("outer spacing (margins)", () => {
     });
   });
 
-  it("only offers top and bottom", () => {
+  it("only offers top and bottom, with no Inner/Outer switch", () => {
     const wrapper = spacing({ hasMargin: true });
-    const [inner, outer] = wrapper.findAll(".panel__segmented button");
-    expect(outer.classes()).toContain("active");
-    expect(inner.attributes("aria-disabled")).toBeDefined();
+    expect(wrapper.find(".panel__segmented").exists()).toBe(false);
     expect(sideText(wrapper, "Top")).toBe("15");
     expect(sideText(wrapper, "Bottom")).toBe("0");
     for (const side of ["Left", "Right"]) {
@@ -155,6 +154,18 @@ describe("outer spacing (margins)", () => {
         wrapper.get(`[aria-label="${side}"]`).attributes("aria-disabled")
       ).toBeDefined();
     }
+  });
+
+  it("an image's helper text says it's the space around the image", async () => {
+    const wrapper = spacing({ hasMargin: true, isImage: true });
+    await wrapper.get('[aria-label="All sides"]').trigger("click");
+    expect(wrapper.get(".spacing__description").text()).toBe(
+      "Space above and below the image."
+    );
+    await wrapper.get('[aria-label="Bottom"]').trigger("click");
+    expect(wrapper.get(".spacing__description").text()).toBe(
+      "Space below the image."
+    );
   });
 
   it("sets top and bottom together as one undo step", async () => {
@@ -181,6 +192,8 @@ describe("both kinds of spacing", () => {
     expect(sideText(wrapper, "All sides")).toBe("4");
     await wrapper.findAll(".panel__segmented button")[1].trigger("click");
     expect(sideText(wrapper, "All sides")).toBe("6");
-    expect(wrapper.get(".spacing__description").text()).toContain("outer");
+    expect(wrapper.get(".spacing__description").text()).toBe(
+      "Space above and below this element."
+    );
   });
 });

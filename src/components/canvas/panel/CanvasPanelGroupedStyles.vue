@@ -43,27 +43,15 @@
         :properties="tabsStyles.spacing"
         :show-body="tabStates[tabsStyles.spacing.index]"
       >
-        <!-- One spacing control per element: Inner is its padding, Outer its margins. -->
+        <!-- One Spacing control per group, on its lead: Inner is its padding, Outer its
+             margins (backlog 22). -->
         <SpacingStyle
-          v-if="hasOwnSpacing"
-          :has-padding="showOwnStyle('padding')"
-          :has-margin="
-            showOwnStyle('margin-top') || showOwnStyle('margin-bottom')
-          "
+          v-if="controls.lead.spacing"
+          :key="focusedElement.id"
+          :has-padding="controls.lead.spacing.inner"
+          :has-margin="controls.lead.spacing.outer"
+          :is-image="focusedElement.tag?.name === 'img'"
         />
-        <template v-for="(child, idx) in focusedElement.children">
-          <SpacingStyle
-            v-if="childHasSpacing(idx as number)"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-            :has-padding="childHasStyle(idx as number, 'padding')"
-            :has-margin="
-              childHasStyle(idx as number, 'margin-top') ||
-              childHasStyle(idx as number, 'margin-bottom')
-            "
-          />
-        </template>
       </PanelTab>
 
       <PanelTab
@@ -74,67 +62,31 @@
         :properties="tabsStyles.typography"
         :show-body="tabStates[tabsStyles.typography.index]"
       >
-        <FontStyle v-if="showOwnStyle('font-family')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <FontStyle
-            v-if="childHasStyle(idx as number, 'font-family')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
+        <!-- Every element holding text gets the same Typography (backlog 22). -->
+        <template v-if="controls.lead.typography">
+          <FontStyle />
+          <TextColorStyle />
+          <div class="canvas__panel__styles__row">
+            <FontSizeStyle />
+            <FontWeightStyle />
+            <LineHeightStyle />
+            <LetterSpacingStyle />
+          </div>
         </template>
-        <TextColorStyle v-if="showOwnStyle('color')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <TextColorStyle
-            v-if="childHasStyle(idx as number, 'color')"
-            :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
-        </template>
-        <div class="canvas__panel__styles__row" v-if="showTypographyRow">
-          <FontSizeStyle v-if="showOwnStyle('font-size')" />
-          <template v-for="(child, idx) in focusedElement.children">
-            <FontSizeStyle
-              v-if="childHasStyle(idx as number, 'font-size')"
-              :key="child"
-              :child-id="child"
-              :child-index="idx"
-            />
+        <TextAlignStyle v-if="controls.lead.align" />
+        <template v-for="(child, idx) in focusedElement.children" :key="child">
+          <template v-if="controls.members[idx as number]?.typography">
+            <FontStyle :child-id="child" :child-index="idx" />
+            <TextColorStyle :child-id="child" :child-index="idx" />
+            <div class="canvas__panel__styles__row">
+              <FontSizeStyle :child-id="child" :child-index="idx" />
+              <FontWeightStyle :child-id="child" :child-index="idx" />
+              <LineHeightStyle :child-id="child" :child-index="idx" />
+              <LetterSpacingStyle :child-id="child" :child-index="idx" />
+            </div>
           </template>
-          <FontWeightStyle v-if="showOwnStyle('font-weight')" />
-          <template v-for="(child, idx) in focusedElement.children">
-            <FontWeightStyle
-              v-if="childHasStyle(idx as number, 'font-weight')"
-              :key="child"
-              :child-id="child"
-              :child-index="idx"
-            />
-          </template>
-          <LineHeightStyle v-if="showOwnStyle('line-height')" />
-          <template v-for="(child, idx) in focusedElement.children">
-            <LineHeightStyle
-              v-if="childHasStyle(idx as number, 'line-height')"
-              :key="child"
-              :child-id="child"
-              :child-index="idx"
-            />
-          </template>
-          <LetterSpacingStyle v-if="showOwnStyle('letter-spacing')" />
-          <template v-for="(child, idx) in focusedElement.children">
-            <LetterSpacingStyle
-              v-if="childHasStyle(idx as number, 'letter-spacing')"
-              :key="child"
-              :child-id="child"
-              :child-index="idx"
-            />
-          </template>
-        </div>
-        <TextAlignStyle v-if="showOwnStyle('text-align')" />
-        <template v-for="(child, idx) in focusedElement.children">
           <TextAlignStyle
-            v-if="childHasStyle(idx as number, 'text-align')"
-            :key="child"
+            v-if="controls.members[idx as number]?.align"
             :child-id="child"
             :child-index="idx"
           />
@@ -327,9 +279,9 @@ export default defineComponent({
       hasContent,
       hasOwnContent,
       tabsStyles,
+      controls,
       showStyle,
       showOwnStyle,
-      hasCurrentOrChildrenStyles,
       childHasStyle,
       childHasContent,
       childHasAttribute,
@@ -366,20 +318,6 @@ export default defineComponent({
       return store.getters["panel/tabStates"];
     });
 
-    const showTypographyRow = computed(() => {
-      return (
-        hasCurrentOrChildrenStyles("font-size") ||
-        hasCurrentOrChildrenStyles("font-weight") ||
-        hasCurrentOrChildrenStyles("line-height") ||
-        hasCurrentOrChildrenStyles("letter-spacing")
-      );
-    });
-
-    const SPACING = ["padding", "margin-top", "margin-bottom"];
-    const hasOwnSpacing = computed(() => SPACING.some((s) => showOwnStyle(s)));
-    const childHasSpacing = (index: number) =>
-      SPACING.some((s) => childHasStyle(index, s));
-
     const toggleTabContents = (index: number) => {
       store.commit("panel/TOGGLE_TAB_STATE", index.toString());
     };
@@ -389,8 +327,7 @@ export default defineComponent({
     };
 
     return {
-      hasOwnSpacing,
-      childHasSpacing,
+      controls,
       styles,
       isFocusedTheFirstElement,
       isFocusedLayoutContainer,
@@ -410,7 +347,6 @@ export default defineComponent({
       childHasContent,
       tabStates,
       closeAllTabs,
-      showTypographyRow,
       canHaveBorders,
       canGoEdgeToEdge,
       focusedChildrenElements,

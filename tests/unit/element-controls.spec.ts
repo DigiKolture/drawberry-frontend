@@ -15,6 +15,7 @@ describe("element controls standard (backlog 22)", () => {
     const { lead } = groupControls(el("div"));
     expect(lead).toEqual({
       spacing: { inner: true, outer: true },
+      aroundImage: false,
       typography: false,
       align: false,
     });
@@ -29,6 +30,7 @@ describe("element controls standard (backlog 22)", () => {
     const { lead } = groupControls(el("div", { text: true, words: "Hi" }));
     expect(lead).toEqual({
       spacing: { inner: true, outer: true },
+      aroundImage: false,
       typography: true,
       align: true,
     });
@@ -40,6 +42,7 @@ describe("element controls standard (backlog 22)", () => {
     ]);
     expect(lead).toEqual({
       spacing: { inner: true, outer: true },
+      aroundImage: false,
       typography: false,
       align: true,
     });
@@ -57,6 +60,7 @@ describe("element controls standard (backlog 22)", () => {
     ]);
     expect(lead).toEqual({
       spacing: { inner: true, outer: true },
+      aroundImage: false,
       typography: false,
       align: false,
     });
@@ -89,16 +93,31 @@ describe("element controls standard (backlog 22)", () => {
     expect(lead.align).toBe(false);
   });
 
-  it("an image gets outer spacing only; its link and wrapper get none", () => {
-    const { lead, members } = groupControls(el("img"), [el("div"), el("a")]);
-    expect(lead).toEqual({
-      spacing: { inner: false, outer: true },
+  it("an image in a box: the box's padding is the space around it, all four sides", () => {
+    const box = el("div");
+    const link = el("a");
+    const { lead, members } = groupControls(el("img"), [box, link]);
+    expect(lead.spacing).toBeNull();
+    expect(members[0]).toEqual({
+      spacing: { inner: true, outer: false },
+      aroundImage: true,
       typography: false,
       align: false,
     });
-    expect(members.every((m) => m.spacing === null && !m.typography)).toBe(
-      true
-    );
+    expect(members[1].spacing).toBeNull();
+  });
+
+  it("an image in a link only: the link's padding is the space around it", () => {
+    const { lead, members } = groupControls(el("img"), [el("a")]);
+    expect(lead.spacing).toBeNull();
+    expect(members[0].spacing).toEqual({ inner: true, outer: false });
+    expect(members[0].aroundImage).toBe(true);
+  });
+
+  it("an image without a wrapper gets the space above and below it", () => {
+    const { lead } = groupControls(el("img"));
+    expect(lead.spacing).toEqual({ inner: false, outer: true });
+    expect(lead.aroundImage).toBe(true);
   });
 
   it("nothing selected: no controls", () => {

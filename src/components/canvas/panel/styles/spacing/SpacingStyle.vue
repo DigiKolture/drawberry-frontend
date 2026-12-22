@@ -109,7 +109,7 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
-    /** An image: its spacing is the space around it. */
+    /** An image, or the wrapper it sits in: its spacing is the space around the image. */
     isImage: {
       type: Boolean,
       default: false,
@@ -191,6 +191,8 @@ export default defineComponent({
       if (mode.value === "inner") {
         const where =
           active.value === "all" ? "on all sides" : `on the ${active.value}`;
+        // An image's wrapper: its padding is the space around the image.
+        if (props.isImage) return `Space around the image, ${where}.`;
         return `Space between this element's edge and its content, ${where}.`;
       }
       const what = props.isImage ? "the image" : "this element";

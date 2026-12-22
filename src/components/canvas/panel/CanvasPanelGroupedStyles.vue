@@ -43,15 +43,25 @@
         :properties="tabsStyles.spacing"
         :show-body="tabStates[tabsStyles.spacing.index]"
       >
-        <!-- One Spacing control per group, on its lead: Inner is its padding, Outer its
-             margins (backlog 22). -->
+        <!-- One Spacing control per group (backlog 22): on its lead, or on the wrapper an
+             image sits in, whose padding is the space around the image. -->
         <SpacingStyle
           v-if="controls.lead.spacing"
           :key="focusedElement.id"
           :has-padding="controls.lead.spacing.inner"
           :has-margin="controls.lead.spacing.outer"
-          :is-image="focusedElement.tag?.name === 'img'"
+          :is-image="!!controls.lead.aroundImage"
         />
+        <template v-for="(child, idx) in focusedElement.children" :key="child">
+          <SpacingStyle
+            v-if="controls.members[idx as number]?.spacing"
+            :child-id="child"
+            :child-index="idx"
+            :has-padding="controls.members[idx as number].spacing.inner"
+            :has-margin="controls.members[idx as number].spacing.outer"
+            :is-image="!!controls.members[idx as number].aroundImage"
+          />
+        </template>
       </PanelTab>
 
       <PanelTab

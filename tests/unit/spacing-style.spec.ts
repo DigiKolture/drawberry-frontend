@@ -125,6 +125,19 @@ describe("inner spacing (padding)", () => {
     );
   });
 
+  it("an image's wrapper says its padding is the space around the image", async () => {
+    const wrapper = spacing({ hasPadding: true, isImage: true });
+    expect(wrapper.find(".panel__segmented").exists()).toBe(false);
+    await wrapper.get('[aria-label="All sides"]').trigger("click");
+    expect(wrapper.get(".spacing__description").text()).toBe(
+      "Space around the image, on all sides."
+    );
+    await wrapper.get('[aria-label="Left"]').trigger("click");
+    expect(wrapper.get(".spacing__description").text()).toBe(
+      "Space around the image, on the left."
+    );
+  });
+
   it("sets every side from the middle", async () => {
     const wrapper = spacing({ hasPadding: true });
     await wrapper.get('[aria-label="All sides"]').trigger("click");

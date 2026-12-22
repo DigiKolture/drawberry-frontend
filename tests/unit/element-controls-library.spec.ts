@@ -50,13 +50,25 @@ describe.each(items.map((item) => [item.name, item]))(
       expect(missing).toEqual([]);
     });
 
-    it("every selectable element gets Spacing; an image outer only, its group nothing else", () => {
+    it("every group has one Spacing control; an image's is the space around it", () => {
       for (const lead of leads) {
-        const c = groupControls(lead, membersOf(lead), lead === json[0]);
-        expect(c.lead.spacing).not.toBeNull();
-        if (lead.tag?.name === "img")
-          expect(c.lead.spacing).toEqual({ inner: false, outer: true });
-        expect(c.members.every((m) => m.spacing === null)).toBe(true);
+        const members = membersOf(lead);
+        const c = groupControls(lead, members, lead === json[0]);
+        const withSpacing = [c.lead, ...c.members].filter((x) => x.spacing);
+        expect(withSpacing).toHaveLength(1);
+        if (lead.tag?.name === "img") {
+          expect(withSpacing[0].aroundImage).toBe(true);
+          const wrapped = members.some(
+            (m: any) =>
+              ["div", "a"].includes(m.tag?.name) &&
+              !(m.types ?? []).includes("text")
+          );
+          expect(withSpacing[0].spacing).toEqual(
+            wrapped
+              ? { inner: true, outer: false }
+              : { inner: false, outer: true }
+          );
+        }
       }
     });
 

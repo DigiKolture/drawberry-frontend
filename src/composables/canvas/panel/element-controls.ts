@@ -8,9 +8,11 @@
  * members tied to it (a button's label, an image's link). Each control goes to the one
  * element of the group it belongs on:
  *
- * - Spacing goes to the lead: inner and outer. An image gets outer only (inner does
- *   nothing on an image), and a Section's first element inner only (the space between
- *   Sections belongs to the email body, backlog 17).
+ * - Spacing goes to the lead: inner and outer. A Section's first element gets inner only
+ *   (the space between Sections belongs to the email body, backlog 17). An image's Spacing
+ *   is the space around it: its wrapper's padding, all four sides, when it has one (a box
+ *   around it first, else its link), the same padding Edge to edge sets to 0. An image
+ *   without a wrapper gets the space above and below it (its margins).
  * - Typography (font, colour, size, weight, line height, letter spacing) goes to each
  *   element that holds text.
  * - Alignment goes to the block that lines the text up: a text block, or a button's label.
@@ -30,6 +32,8 @@ export interface Spacing {
 export interface ElementControls {
   /** null: no Spacing control on this element. */
   spacing: Spacing | null;
+  /** This element's Spacing is the space around the group's image. */
+  aroundImage?: boolean;
   typography: boolean;
   align: boolean;
 }
@@ -50,6 +54,11 @@ export const holdsText = (element: any): boolean =>
   element?.textContent !== null && element?.textContent !== undefined;
 
 const INLINE_TAGS = new Set(["a", "span"]);
+
+/** The element an image sits in, whose padding is the space around it: a box, else a link. */
+const imageWrapper = (members: any[]): any =>
+  members.find((m) => tagOf(m) === "div" && !isText(m)) ??
+  members.find((m) => tagOf(m) === "a" && !isText(m));
 
 /** The lead is a button: a shape (not text, not an image) around a text label. */
 const isButton = (lead: any, members: any[]): boolean =>
@@ -72,11 +81,15 @@ export const groupControls = (
   const image = tagOf(lead) === "img";
   const button = isButton(lead, members);
   const leadIsBlockText = isText(lead) && !INLINE_TAGS.has(tagOf(lead));
+  const wrapper = image ? imageWrapper(members) : undefined;
 
   const leadControls: ElementControls = {
-    spacing: image
+    spacing: wrapper
+      ? null
+      : image
       ? { inner: false, outer: true }
       : { inner: true, outer: !isSectionRoot },
+    aroundImage: image && !wrapper,
     typography: isText(lead) && holdsText(lead),
     align: leadIsBlockText,
   };
@@ -84,6 +97,13 @@ export const groupControls = (
   const memberControls = members.map((member) => {
     if (!member) return NONE;
     const words = isText(member) && holdsText(member);
+    if (member === wrapper)
+      return {
+        spacing: { inner: true, outer: false },
+        aroundImage: true,
+        typography: false,
+        align: false,
+      };
     return {
       spacing: null,
       typography: words,

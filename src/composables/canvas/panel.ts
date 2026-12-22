@@ -9,6 +9,7 @@ import { scroll } from "@/composables/canvas/scroll";
 import { CanvasEditableTypes } from "@/store/modules/canvas/types";
 import { isLayoutContainer } from "@/composables/canvas/panel/flex-layout";
 import { canHaveBorders } from "@/composables/canvas/panel/borders";
+import { canHaveBackground } from "@/composables/canvas/panel/background-image";
 
 export function panel() {
   const { scrollTo } = scroll();
@@ -21,6 +22,8 @@ export function panel() {
     isContent?: boolean;
     /** Shown for any element that can take Borders, whatever its markup stores. */
     hasBorders?: boolean;
+    /** Shown for any container, which can take a background image and colour (21). */
+    hasBackground?: boolean;
     hasVisibility?: boolean;
     hasFlexLayout?: boolean;
   }
@@ -59,8 +62,9 @@ export function panel() {
     background: {
       title: "Background",
       index: 3,
-      styles: ["background-color"],
+      styles: ["background-color", "background-image"],
       attributes: ["background"],
+      hasBackground: true,
     },
     borders: {
       title: "Borders",
@@ -313,6 +317,9 @@ export function panel() {
 
     return (
       (tab.hasBorders && showsBorders.value) ||
+      (tab.hasBackground &&
+        (canHaveBackground(focusedElement.value) ||
+          (focusedChildrenElements.value ?? []).some(canHaveBackground))) ||
       (tab.hasFlexLayout &&
         (isFocusedLayoutContainer.value || isFocusedLayoutChild.value)) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||

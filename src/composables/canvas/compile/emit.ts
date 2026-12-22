@@ -945,14 +945,22 @@ const emitContainer = (
     mobileMax !== undefined && mobileMax !== Math.ceil(width)
       ? [`max-width:${mobileMax}px`]
       : [];
+  // Outlook desktop ignores CSS background images (backlog 21). The table's `background`
+  // attribute covers the older clients that read it, and VML draws the image in Outlook,
+  // with the background colour behind it as the fallback.
+  const bgUrl = backgroundUrl(node.styles.backgroundImage);
+  const backgroundAttr = bgUrl ? ` background="${escapeAttr(bgUrl)}"` : "";
   const table =
     `<table${ruleAttr(
       ctx,
       node.id,
       tableDecls
     )} role="presentation" border="0"` +
-    ` cellpadding="0" cellspacing="0" width="100%" style="${tableStyle}">` +
+    ` cellpadding="0" cellspacing="0" width="100%"${backgroundAttr} style="${tableStyle}">` +
     `<tbody>${body.join("")}</tbody></table>`;
+  const drawn = bgUrl
+    ? outlookBackground(bgUrl, node, Math.ceil(width), table)
+    : table;
   // A linked wrapper (an <a> around a label + icon) stays clickable: the whole table sits
   // inside the link. Block-level links around tables are valid HTML and honoured by the
   // major clients; the link itself adds no styling of its own.
@@ -961,10 +969,43 @@ const emitContainer = (
       `<a href="${escapeAttr(
         node.href
       )}" style="display: block; text-decoration: none;` +
-      ` color: inherit;">${table}</a>`
+      ` color: inherit;">${drawn}</a>`
     );
   }
-  return table;
+  return drawn;
+};
+
+/** The URL of a measured `url(...)` background image; "" for none or a gradient. */
+const backgroundUrl = (value?: string): string => {
+  if (!value) return "";
+  const match = value.match(/^url\(\s*(['"]?)(.*?)\1\s*\)$/i);
+  return match ? match[2] : "";
+};
+
+/**
+ * Wrap a container's table in Outlook VML that draws its background image: a rectangle at
+ * the measured size, filled with the image (cropped to fill, like `cover`), the colour
+ * behind it, growing with its content. Other clients skip the conditional comments.
+ */
+const outlookBackground = (
+  url: string,
+  node: MeasuredNode,
+  width: number,
+  table: string
+): string => {
+  const color = rgbToHex(forceLightColor(node.styles.backgroundColor));
+  const fill =
+    `<v:fill type="frame" aspect="atleast" src="${escapeAttr(url)}"` +
+    `${color ? ` color="${escapeAttr(color)}"` : ""} />`;
+  return (
+    `<!--[if gte mso 9]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true"` +
+    ` stroke="false" style="width:${width}px;height:${Math.round(
+      node.rect.height
+    )}px;">` +
+    `${fill}<v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0"><![endif]-->` +
+    `<div>${table}</div>` +
+    `<!--[if gte mso 9]></v:textbox></v:rect><![endif]-->`
+  );
 };
 
 /** Wrap the two measured layouts, defaulting to desktop; Outlook keeps desktop (mso-hide). */

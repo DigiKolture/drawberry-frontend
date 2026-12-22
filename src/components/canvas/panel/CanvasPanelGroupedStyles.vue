@@ -157,19 +157,30 @@
         :properties="tabsStyles.background"
         :show-body="tabStates[tabsStyles.background.index]"
       >
-        <BackgroundImageAttribute v-if="hasOwnAttribute('background')" />
-        <template v-for="(child, idx) in focusedElement.children">
-          <BackgroundImageAttribute
-            v-if="childHasAttribute(idx as number, 'background')"
+        <!-- Every container takes a background image and colour, whatever it stores. The
+             image reads the CSS style or a cell's background attribute (backlog 21). -->
+        <BackgroundImageStyle v-if="ownsBackground" />
+        <template v-else>
+          <template
+            v-for="(child, idx) in focusedElement.children"
             :key="child"
-            :child-id="child"
-            :child-index="idx"
-          />
+          >
+            <BackgroundImageStyle
+              v-if="childOwnsBackground(idx as number)"
+              :child-id="child"
+              :child-index="idx"
+            />
+          </template>
         </template>
-        <BackgroundColorStyle v-if="showOwnStyle('background-color')" />
+        <BackgroundColorStyle
+          v-if="showOwnStyle('background-color') || ownsBackground"
+        />
         <template v-for="(child, idx) in focusedElement.children">
           <BackgroundColorStyle
-            v-if="childHasStyle(idx as number, 'background-color')"
+            v-if="
+              childHasStyle(idx as number, 'background-color') ||
+              (!ownsBackground && childOwnsBackground(idx as number))
+            "
             :key="child"
             :child-id="child"
             :child-index="idx"
@@ -276,7 +287,8 @@ import BordersStyle from "@/components/canvas/panel/styles/BordersStyle.vue";
 import ImageAttribute from "@/components/canvas/panel/styles/ImageAttribute.vue";
 import { panel } from "@/composables/canvas/panel";
 import { focus } from "@/composables/canvas/focus";
-import BackgroundImageAttribute from "@/components/canvas/panel/styles/attributes/BackgroundImageAttribute.vue";
+import BackgroundImageStyle from "@/components/canvas/panel/styles/BackgroundImageStyle.vue";
+import { canHaveBackground } from "@/composables/canvas/panel/background-image";
 import WidthStyle from "@/components/canvas/panel/styles/layout/WidthStyle.vue";
 import VisibilityStyle from "@/components/canvas/panel/styles/layout/VisibilityStyle.vue";
 import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
@@ -290,7 +302,7 @@ export default defineComponent({
     WidthStyle,
     FlexLayoutStyle,
     VisibilityStyle,
-    BackgroundImageAttribute,
+    BackgroundImageStyle,
     ImageAttribute,
     BordersStyle,
     TextColorStyle,
@@ -331,6 +343,16 @@ export default defineComponent({
     const focusedElement = computed(() => {
       return store.getters["canvas/focusedElement"];
     });
+
+    /** The focused element takes its own Background image and colour. */
+    const ownsBackground = computed(
+      () =>
+        canHaveBackground(focusedElement.value) || hasOwnAttribute("background")
+    );
+    const childOwnsBackground = (index: number) =>
+      canHaveBackground(
+        store.getters["canvas/focusedChildrenElements"]?.[index]
+      ) || childHasAttribute(index, "background");
 
     const styles = computed(() => {
       return Object.keys(focusedElement.value.attributes?.style?.value || []);
@@ -392,6 +414,8 @@ export default defineComponent({
       canHaveBorders,
       canGoEdgeToEdge,
       focusedChildrenElements,
+      ownsBackground,
+      childOwnsBackground,
     };
   },
 });

@@ -3,6 +3,10 @@ import { computed, reactive } from "vue";
 import store from "@/store";
 import { history } from "@/composables/canvas/history";
 import { HistoryActionTypes } from "@/store/modules/history/types";
+import {
+  previewBackgroundImage,
+  setBackgroundImage,
+} from "@/composables/canvas/panel/background-image-writer";
 
 // Image uploads that run in the background (backlog 24).
 //
@@ -26,6 +30,12 @@ export type ImageUploadTarget =
       elementId: string;
       /** `src` on an image, `background` on a table cell. */
       attribute: string;
+    }
+  | {
+      /** A container's background image (style, and a cell's attribute), backlog 21. */
+      kind: "element-background";
+      componentItemId: string;
+      elementId: string;
     }
   | {
       kind: "project-style";
@@ -52,6 +62,8 @@ let nextId = 1;
 export const targetKey = (target: ImageUploadTarget): string =>
   target.kind === "element-attribute"
     ? `el:${target.componentItemId}:${target.elementId}:${target.attribute}`
+    : target.kind === "element-background"
+    ? `bg:${target.componentItemId}:${target.elementId}`
     : `style:${target.style}`;
 
 const workspaceComponents = (): any[] =>
@@ -93,6 +105,9 @@ const setRenderedAttribute = (
 /** Write the uploaded URL to the target as one undo step. Returns false if it's gone. */
 const applyToTarget = (target: ImageUploadTarget, url: string): boolean => {
   const { updateHistory } = history();
+  if (target.kind === "element-background") {
+    return setBackgroundImage(target, { url, visible: true });
+  }
   if (target.kind === "project-style") {
     const style = store.getters["canvas/style"];
     if (!style) return false;
@@ -156,6 +171,8 @@ const run = async (upload: ImageUpload): Promise<void> => {
   updateLeaveGuard();
   if (upload.target.kind === "element-attribute") {
     setRenderedAttribute(upload.target, upload.previewUrl);
+  } else if (upload.target.kind === "element-background") {
+    previewBackgroundImage(upload.target, upload.previewUrl);
   }
 
   let url = "";
@@ -178,6 +195,9 @@ const run = async (upload: ImageUpload): Promise<void> => {
   if (!url) {
     upload.status = "failed";
     // Keep the old image: take the preview away by re-rendering from the saved json.
+    if (upload.target.kind === "element-background") {
+      previewBackgroundImage(upload.target, null);
+    }
     if (upload.target.kind === "element-attribute") {
       const found = findElement(upload.target);
       if (found) {

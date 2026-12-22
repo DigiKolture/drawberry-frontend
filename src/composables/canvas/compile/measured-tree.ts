@@ -90,6 +90,11 @@ export interface MeasuredNode {
    * one the design deliberately stretches. Absent when the image hadn't loaded.
    */
   naturalRatio?: number;
+  /**
+   * A button wider than its label and padding need: stretched to fill its cell (Banner 5's
+   * button on mobile). Drawn as a full-width block with its label centred.
+   */
+  stretched?: boolean;
   children: MeasuredNode[];
 }
 

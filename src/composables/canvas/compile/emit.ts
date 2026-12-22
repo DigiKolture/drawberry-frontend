@@ -144,9 +144,13 @@ const paddingPairs = (
 ];
 
 const buttonPairs = (
-  styles: MeasuredStyles
+  styles: MeasuredStyles,
+  stretched = false
 ): Array<[string, string | undefined]> => [
-  ["display", "inline-block"],
+  // A stretched button fills its cell; otherwise it sizes to its label. The label is
+  // centred either way (it changes nothing when the button is only as wide as its label).
+  ["display", stretched ? "block" : "inline-block"],
+  ["text-align", "center"],
   ["background-color", forceLightColor(styles.backgroundColor)],
   ["color", forceLightColor(styles.color)],
   ["border-radius", styles.borderRadius],
@@ -171,8 +175,8 @@ const buttonPairs = (
   ["white-space", "nowrap"],
 ];
 
-const buttonStyle = (styles: MeasuredStyles): string =>
-  styleString(buttonPairs(styles));
+const buttonStyle = (node: MeasuredNode): string =>
+  styleString(buttonPairs(node.styles, node.stretched));
 
 /** Percentage of the button's height that the measured corner radius represents (VML arcsize). */
 const arcsize = (styles: MeasuredStyles, height: number): string => {
@@ -232,7 +236,7 @@ const emitButton = (
   const fallback =
     `<!--[if !mso]><!-->` +
     `<a${attrs}${href ? ` href="${href}"` : ""} style="${buttonStyle(
-      node.styles
+      node
     )}">${text}</a>` +
     `<!--<![endif]-->`;
   return vml + fallback;
@@ -355,7 +359,7 @@ const emitLeaf = (
         ruleAttr(
           ctx,
           node.id,
-          diff((n) => buttonPairs(n.styles))
+          diff((n) => buttonPairs(n.styles, n.stretched))
         )
       );
     case "box": {
@@ -859,7 +863,10 @@ const emitContainer = (
     mobilePx: number | undefined
   ): string[] => {
     if (mobilePx === undefined) return [];
-    if (mobilePx <= ROW_TOLERANCE) return ["display:none"];
+    // Gone only when there's no space left: a desktop row is drawn for any gap above
+    // 0px, and hiding a real 4px gap on mobile (title to price in eCommerce 5) slid every
+    // product after it up 4px more.
+    if (round(mobilePx) <= 0) return ["display:none"];
     return round(mobilePx) !== round(desktopPx)
       ? [`height:${round(mobilePx)}px`]
       : [];

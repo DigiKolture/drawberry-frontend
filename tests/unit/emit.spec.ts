@@ -987,4 +987,70 @@ describe("emit(MeasuredTree)", () => {
       );
     });
   });
+
+  describe("mobile: stretched buttons and small gaps", () => {
+    // One Section holding a column of a title, a price 4px below it, and a button.
+    const section = (
+      width: number,
+      priceGap: number,
+      buttonWidth: number,
+      stretched: boolean
+    ) =>
+      node("container", [0, 0, width, 200], {
+        id: "product",
+        children: [
+          node("text", [0, 0, width, 34], { id: "title", text: "MacBook" }),
+          node("text", [0, 34 + priceGap, 80, 24], {
+            id: "price",
+            text: "₦570,000",
+          }),
+          node("button", [0, 100, buttonWidth, 50], {
+            id: "buy",
+            text: "Buy now",
+            href: "https://example.com",
+            stretched,
+            styles: { backgroundColor: "rgb(92, 153, 25)" },
+          }),
+        ],
+      });
+    const page = (width: number, s: MeasuredNode) =>
+      tree(
+        width,
+        node("root", [0, 0, width, 200], {
+          id: "canvas-workspace-items-container",
+          children: [s],
+        })
+      );
+
+    it("fills the cell with a button the mobile Canvas stretches", () => {
+      const desktop = page(600, section(600, 4, 108, false));
+      const mobile = page(367, section(367, 4, 367, true));
+      const style = load(emit(desktop, mobile))("#buy").attr("style") || "";
+      expect(style).toContain("display: inline-block");
+      expect(collectMediaQuery(desktop, mobile)).toContain(
+        "#buy{display:block!important}"
+      );
+    });
+
+    it("draws a button stretched on desktop as a centred block", () => {
+      const desktop = page(600, section(600, 4, 600, true));
+      const style = load(emit(desktop))("#buy").attr("style") || "";
+      expect(style).toContain("display: block");
+      expect(style).toContain("text-align: center");
+    });
+
+    it("keeps a 4px gap on mobile, and drops one that's gone", () => {
+      const desktop = page(600, section(600, 4, 108, false));
+      const same = collectMediaQuery(
+        desktop,
+        page(367, section(367, 4, 108, false))
+      );
+      expect(same).not.toContain("display:none");
+      const gone = collectMediaQuery(
+        desktop,
+        page(367, section(367, 0, 108, false))
+      );
+      expect(gone).toContain("display:none");
+    });
+  });
 });

@@ -305,6 +305,19 @@ const measureElement = (
     // The wrapper carries the button's box + background/radius/padding (already read into
     // node.styles); the inner link carries the label's colour/font. Pull those from the
     // link so the button text renders as designed.
+    // Stretched: wider than the label plus the button's own padding and border.
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    const label = range.getBoundingClientRect().width;
+    const px = (v: string) => parseFloat(v) || 0;
+    const outer = (s: CSSStyleDeclaration) =>
+      px(s.paddingLeft) +
+      px(s.paddingRight) +
+      px(s.borderLeftWidth) +
+      px(s.borderRightWidth);
+    const linkOuter = link !== el ? outer(window.getComputedStyle(link)) : 0;
+    if (label > 0 && rect.width > label + outer(style) + linkOuter + 2)
+      node.stretched = true;
     if (link !== el) {
       const linkStyle = window.getComputedStyle(link);
       node.styles.color = linkStyle.color || node.styles.color;

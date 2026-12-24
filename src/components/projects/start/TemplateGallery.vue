@@ -219,12 +219,61 @@ export default defineComponent({
 .gallery__grid {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, 240px);
+  /* As many columns as fit; the cards stretch to fill the row. */
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 24px 20px;
   align-content: start;
   padding: 20px 24px 32px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Narrow windows: the Categories become a row of tabs above the cards. */
+@media (max-width: 760px) {
+  .gallery__backdrop {
+    padding: 16px;
+  }
+
+  .gallery__header {
+    padding: 16px 16px 12px 20px;
+  }
+
+  .gallery__body {
+    flex-direction: column;
+  }
+
+  .gallery__nav {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 6px;
+    padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid #454856;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .gallery__nav__item {
+    flex: 0 0 auto;
+    gap: 8px;
+    height: 34px;
+    background: #2d3039;
+    white-space: nowrap;
+  }
+
+  .gallery__grid {
+    padding: 16px 16px 24px;
+    gap: 20px 16px;
+  }
+}
+
+/* Phones: two cards a row. */
+@media (max-width: 480px) {
+  .gallery__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
 }
 
 .gallery__close:focus-visible,

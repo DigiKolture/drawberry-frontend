@@ -2,6 +2,8 @@
   <div class="projects__section">
     <ProjectsHeader @updateSearchName="updateSearchName" />
 
+    <StartProjectCards v-if="!searchName" />
+
     <FilteredProjectsEmpty
       v-if="filteredProjects.length === 0"
       :search-name="searchName"
@@ -27,11 +29,13 @@ import ProjectListItem from "@/components/projects/ProjectListItem.vue";
 import store from "@/store";
 import ProjectsHeader from "@/components/projects/ProjectsHeader.vue";
 import FilteredProjectsEmpty from "@/components/projects/FilteredProjectsEmpty.vue";
+import StartProjectCards from "@/components/projects/start/StartProjectCards.vue";
 
 export default defineComponent({
   name: "ProjectsSection",
   components: {
     FilteredProjectsEmpty,
+    StartProjectCards,
     ProjectsHeader,
     ProjectListItem,
   },

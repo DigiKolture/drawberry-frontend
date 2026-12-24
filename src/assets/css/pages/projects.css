@@ -76,7 +76,7 @@
 }
 
 .projects__header{
-    @apply flex justify-between relative;
+    @apply flex justify-end relative;
 }
 
 .projects__header__create{

@@ -56,6 +56,10 @@ export interface TemplatesState {
   draggedTemplate: Template | null;
   /** The Template shown in the Preview pop-up, if it's open. */
   previewTemplate: Template | null;
+  /** A project just started from a Template, waiting for its Canvas to load. */
+  pendingTemplate: { projectId: string; template: Template } | null;
+  /** Whether the Template gallery on All Projects is open. */
+  galleryOpen: boolean;
   /** The tab used last. Kept between visits. */
   tab: PanelTab | null;
 }
@@ -65,6 +69,8 @@ const state: TemplatesState = {
   selectedCategory: null,
   draggedTemplate: null,
   previewTemplate: null,
+  pendingTemplate: null,
+  galleryOpen: false,
   tab: null,
 };
 
@@ -79,6 +85,9 @@ export const data: Module<TemplatesState, RootState> = {
       [],
     draggedTemplate: (s) => s.draggedTemplate,
     previewTemplate: (s) => s.previewTemplate,
+    pendingTemplate: (s) => s.pendingTemplate,
+    galleryOpen: (s) => s.galleryOpen,
+    templates: (s) => s.categories.flatMap((c) => c.templates),
     tab: (s) => s.tab,
   },
   mutations: {
@@ -93,6 +102,15 @@ export const data: Module<TemplatesState, RootState> = {
     },
     SET_PREVIEW_TEMPLATE(s, template: Template | null) {
       s.previewTemplate = template;
+    },
+    SET_PENDING_TEMPLATE(
+      s,
+      pending: { projectId: string; template: Template } | null
+    ) {
+      s.pendingTemplate = pending;
+    },
+    SET_GALLERY_OPEN(s, open: boolean) {
+      s.galleryOpen = open;
     },
     SET_TAB(s, tab: PanelTab) {
       s.tab = tab;

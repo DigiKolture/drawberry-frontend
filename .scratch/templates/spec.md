@@ -63,7 +63,7 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
     changes `.component__items__list__item.sm` in `src/assets/css/pages/canvas/sidebar.css`
     as well. The Preview pop-up keeps **Add to Canvas** (confirmed 2026-12-24).
 11. **"Start a project" on All Projects** (mockup F). The "+ Create new project" button
-    and its New Project / New Folder dropdown go. Above the project list, below the
+    goes. Above the project list, below the
     header row, a **"Start a project"** label sits over two equal cards side by side:
     - **Start from scratch**, "Build from a blank email". It makes an empty project and
       opens the Canvas, as New Project does today. Its picture is the designed blank
@@ -76,9 +76,11 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
     - On hover a card gets a little lighter and its picture rises a few pixels; the fan
       also spreads a little. Nothing moves with Reduce Motion on. Both cards are links,
       reachable by keyboard.
-    - **New Folder** keeps a home: folders already exist (the dropdown's New Folder opens
-      `FolderCreate`), so a plain **New Folder** button takes the Create button's place,
-      left of Search, and opens the same `folder_create` modal.
+    - **No New Folder button** (corrected 2026-12-24): folders aren't reachable in the
+      app today. Commit `a3f79cd` (April 2024) replaced the Create menu (New Project /
+      New Folder) with a direct "Create new project" button, and no folder list shows.
+      A New Folder button would make folders nobody can see, so it waits until folders
+      come back as a feature. The header row keeps only Search.
     - The Start a project area shows in every folder view and on an empty projects list.
 
 ## Problem Statement
@@ -279,7 +281,7 @@ Template
     <TemplateItemsContainer>                the opened Category's Templates
       <TemplateItemsContainerListItem>      live thumbnail, click + drag, Preview button
     <TemplatePreviewModal>                  whole email, Add to Canvas, Back to templates
-<ProjectsHeader>                            New Folder button + Search (Create button goes)
+<ProjectsHeader>                            Search only (the Create button goes)
 <StartProjectCards>                         Start from scratch | Start from a template
   <TemplateGallery> (modal)                 Templates only, All templates + Categories;
                                             reuses the list item and TemplatePreviewModal
@@ -321,7 +323,7 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
    click and drag, Preview button and
    pop-up, empty Canvas styles, one undo step, Undo toast.** PR into `dev`.
 4. **Frontend: Start a project and the Template gallery** (the two cards on All
-   Projects, New Folder button, gallery of Templates only, project made from a Template).
+   Projects, gallery of Templates only, project made from a Template).
    PR into `dev`.
 
 ## Testing Decisions
@@ -346,7 +348,7 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
   - Replace design shows only on a Canvas with Sections; it leaves only the Template's
     Sections and styles, and one undo restores the old Sections and styles;
   - picking a Template in the Template gallery makes a project with its Sections and
-    styles; Start from scratch makes an empty one; New Folder opens the folder modal.
+    styles; Start from scratch makes an empty one.
 - **In the app:**
   - add each of the eight Templates by click and by drag, to an empty Canvas and between
     Sections;

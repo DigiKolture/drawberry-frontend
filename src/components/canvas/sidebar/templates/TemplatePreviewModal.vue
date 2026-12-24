@@ -17,6 +17,8 @@
       >
         <div
           class="template-preview__email"
+          aria-label="The whole email"
+          role="img"
           :style="{ backgroundColor: template.emailStyle?.backgroundColor }"
         >
           <div class="template-preview__email__page" v-html="html"></div>
@@ -51,12 +53,12 @@
               ref="primary"
               type="button"
               class="template-preview__button primary"
-              @click="addToCanvas"
+              @click="primaryAction"
             >
-              Add to Canvas
+              {{ inGallery ? "Start with this template" : "Add to Canvas" }}
             </button>
             <button
-              v-if="hasSections"
+              v-if="!inGallery && hasSections"
               type="button"
               class="template-preview__button"
               @click="replace"
@@ -77,7 +79,8 @@
   </Teleport>
 </template>
 <script lang="ts">
-import { computed, defineComponent, nextTick, ref, watch } from "vue";
+import { computed, defineComponent, nextTick, PropType, ref, watch } from "vue";
+import { useStartProject } from "@/composables/project/start";
 import store from "@/store";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
 import { ui } from "@/assets/js/canvas";
@@ -91,13 +94,22 @@ import type { Template } from "@/store/modules/templates";
 /**
  * The Preview pop-up: the whole email on the left; on the right its Category, name,
  * description and Sections, then Add to Canvas, Replace design (only when the Canvas has
- * Sections) and Back to templates. Esc or × closes it.
+ * Sections) and Back to templates. Esc or × closes it. In the Template gallery the main
+ * button is Start with this template, and there's no Replace design.
  */
 export default defineComponent({
   name: "TemplatePreviewModal",
   components: { BaseIcon },
-  setup() {
+  props: {
+    context: {
+      type: String as PropType<"canvas" | "gallery">,
+      default: "canvas",
+    },
+  },
+  setup(props) {
     const { addTemplate, replaceDesign } = useAddTemplate();
+    const { startFromTemplate } = useStartProject();
+    const inGallery = computed(() => props.context === "gallery");
     const dialog = ref<HTMLElement | null>(null);
     const primary = ref<HTMLElement | null>(null);
     let returnFocusTo: HTMLElement | null = null;
@@ -147,7 +159,15 @@ export default defineComponent({
     const finish = () => {
       returnFocusTo = null;
       close();
-      ui.changeComponentItemsStatus(false);
+      if (!inGallery.value) ui.changeComponentItemsStatus(false);
+    };
+
+    const primaryAction = () => {
+      const t = template.value;
+      if (!t) return;
+      if (!inGallery.value) return addToCanvas();
+      finish();
+      startFromTemplate(t);
     };
 
     const addToCanvas = () => {
@@ -175,6 +195,8 @@ export default defineComponent({
       sectionKinds,
       hasSections,
       close,
+      inGallery,
+      primaryAction,
       keepFocusInside,
       addToCanvas,
       replace,

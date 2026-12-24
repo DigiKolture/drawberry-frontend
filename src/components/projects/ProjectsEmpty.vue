@@ -2,42 +2,23 @@
   <div class="projects__empty">
     <h6>Start designing your audience’s inbox</h6>
     <p>Bring your ideas to life!</p>
-    <BaseButtonTextIcon
-      @click="createProject"
-      class="grey projects__empty__btn"
-      icon="add"
-      text="New Project"
-    />
+    <StartProjectCards class="projects__empty__start" />
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import BaseButtonTextIcon from "@/components/button/BaseButtonTextIcon.vue";
-import store from "@/store";
-import router from "@/router";
+import StartProjectCards from "@/components/projects/start/StartProjectCards.vue";
 
 export default defineComponent({
   name: "ProjectsEmpty",
-  components: { BaseButtonTextIcon },
-
-  setup() {
-    const createProject = () => {
-      // emit("create-project");
-      store
-        .dispatch("projects/storeProject", {
-          name: "Untitled project",
-        })
-        .then((data) => {
-          store.commit("projects/SET_PROJECT", data.project);
-          router.push({ name: "Canvas", params: { id: data.project.id } });
-        });
-    };
-    return {
-      createProject,
-    };
-  },
+  components: { StartProjectCards },
 });
 </script>
 
-<style></style>
+<style>
+.projects__empty__start {
+  align-self: stretch;
+  margin-top: 32px;
+}
+</style>

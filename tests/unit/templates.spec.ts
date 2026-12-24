@@ -33,6 +33,11 @@ import {
   useAddTemplate,
 } from "@/composables/canvas/templates";
 import { history } from "@/composables/canvas/history";
+import {
+  applyPendingTemplate,
+  useStartProject,
+} from "@/composables/project/start";
+import router from "@/router";
 import { openingTab, shownTab, Template } from "@/store/modules/templates";
 
 const section = (id: string, title: string) => ({
@@ -299,6 +304,62 @@ describe("the Preview pop-up's Section chips", () => {
       "Call to action"
     );
     expect(sectionKind('<div component="Header 7">')).toBe("Header");
+  });
+});
+
+describe("starting a project from a Template", () => {
+  it("makes a project named after it and opens its Canvas", async () => {
+    (store.dispatch as jest.Mock).mockResolvedValueOnce({
+      project: { id: "new-project", name: "Welcome" },
+    });
+    await useStartProject().startFromTemplate(welcome);
+    expect(store.dispatch).toHaveBeenCalledWith("projects/storeProject", {
+      name: "Welcome",
+    });
+    expect(store.getters["templates/pendingTemplate"]).toEqual({
+      projectId: "new-project",
+      template: welcome,
+    });
+    expect(router.push).toHaveBeenCalledWith({
+      name: "Canvas",
+      params: { id: "new-project" },
+    });
+  });
+
+  it("fills the new project's Canvas, with nothing to undo", () => {
+    store.commit("templates/SET_PENDING_TEMPLATE", {
+      projectId: "new-project",
+      template: welcome,
+    });
+    const { addTemplate } = useAddTemplate();
+    expect(applyPendingTemplate("new-project", addTemplate)).toBe(true);
+    expect(names()).toEqual(["Banner 4", "Footer 3"]);
+    expect(style().backgroundColor).toBe("#EFE9DF");
+    expect(store.getters["history/undoStack"]).toHaveLength(0);
+    expect(store.getters["templates/pendingTemplate"]).toBeNull();
+  });
+
+  it("leaves another project alone", () => {
+    store.commit("templates/SET_PENDING_TEMPLATE", {
+      projectId: "new-project",
+      template: welcome,
+    });
+    expect(
+      applyPendingTemplate("other-project", useAddTemplate().addTemplate)
+    ).toBe(false);
+    expect(names()).toEqual([]);
+    expect(store.getters["templates/pendingTemplate"]).toBeNull();
+  });
+
+  it("Start from scratch makes an empty project", async () => {
+    (store.dispatch as jest.Mock).mockResolvedValueOnce({
+      project: { id: "blank", name: "Untitled project" },
+    });
+    await useStartProject().startBlank();
+    expect(store.dispatch).toHaveBeenCalledWith("projects/storeProject", {
+      name: "Untitled project",
+    });
+    expect(store.getters["templates/pendingTemplate"]).toBeNull();
   });
 });
 

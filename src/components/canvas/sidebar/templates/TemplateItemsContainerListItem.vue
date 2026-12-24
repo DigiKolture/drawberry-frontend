@@ -11,6 +11,7 @@
   >
     <div
       class="template__card__thumb"
+      aria-hidden="true"
       :style="{ backgroundColor: template.emailStyle?.backgroundColor }"
     >
       <div class="component__items__list__item sm" v-html="html"></div>

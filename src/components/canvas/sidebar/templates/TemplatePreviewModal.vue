@@ -81,7 +81,11 @@ import { computed, defineComponent, nextTick, ref, watch } from "vue";
 import store from "@/store";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
 import { ui } from "@/assets/js/canvas";
-import { sectionKind, useAddTemplate } from "@/composables/canvas/templates";
+import {
+  sectionKind,
+  templateHtml,
+  useAddTemplate,
+} from "@/composables/canvas/templates";
 import type { Template } from "@/store/modules/templates";
 
 /**
@@ -101,8 +105,8 @@ export default defineComponent({
     const template = computed<Template | null>(
       () => store.getters["templates/previewTemplate"]
     );
-    const html = computed(
-      () => template.value?.sections.map((s) => s.html).join("") ?? ""
+    const html = computed(() =>
+      template.value ? templateHtml(template.value) : ""
     );
     const sectionKinds = computed(
       () => template.value?.sections.map((s) => sectionKind(s.html)) ?? []

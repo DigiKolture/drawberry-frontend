@@ -34,7 +34,7 @@ import store from "@/store";
 import { ui } from "@/assets/js/canvas";
 import { focus } from "@/composables/canvas/focus";
 import { drag_and_drop } from "@/composables/canvas/drag_and_drop";
-import { useAddTemplate } from "@/composables/canvas/templates";
+import { templateHtml, useAddTemplate } from "@/composables/canvas/templates";
 import type { Template } from "@/store/modules/templates";
 
 /**
@@ -56,9 +56,7 @@ export default defineComponent({
     const { addTemplate } = useAddTemplate();
     const { removeCurrentFocus, removeFocus } = focus();
 
-    const html = computed(() =>
-      props.template.sections.map((section) => section.html).join("")
-    );
+    const html = computed(() => templateHtml(props.template));
 
     const addAtEnd = async (event: Event) => {
       event.preventDefault();

@@ -4,6 +4,7 @@ import store from "@/store";
 import { history } from "@/composables/canvas/history";
 import { modifiersProjectActions } from "@/composables/canvas/modifiers/modifiers-project-actions";
 import { HistoryActionTypes } from "@/store/modules/history/types";
+import { arrange } from "@/composables/canvas/elements/arrange";
 import type { Template } from "@/store/modules/templates";
 
 /** The email-wide styles a Template sets on an empty Canvas. */
@@ -18,6 +19,19 @@ export const sectionKind = (html: string): string =>
   (html.match(/component="([^"]+)"/)?.[1] ?? "Section")
     .replace(/\s*\d+$/, "")
     .trim();
+
+/**
+ * A Template drawn as the Canvas draws its Sections: each one's saved markup with its
+ * json applied, so hidden and duplicated elements and edited content show as designed.
+ */
+export const templateHtml = (template: Template): string => {
+  const { arrangeElementsInComponentHTML } = arrange();
+  return template.sections
+    .map((section) =>
+      arrangeElementsInComponentHTML(section.html, section.json ?? [], true)
+    )
+    .join("");
+};
 
 /** A toast whose Undo is the same single history step as the undo button. */
 const showUndoToast = (message: string, group: string) =>

@@ -27,7 +27,11 @@ jest.mock("vue-router", () => ({
 }));
 
 import store from "@/store";
-import { sectionKind, useAddTemplate } from "@/composables/canvas/templates";
+import {
+  sectionKind,
+  templateHtml,
+  useAddTemplate,
+} from "@/composables/canvas/templates";
 import { history } from "@/composables/canvas/history";
 import { openingTab, shownTab, Template } from "@/store/modules/templates";
 
@@ -251,6 +255,41 @@ describe("the toast after adding", () => {
   it("shows nothing when the Template fills an empty Canvas", () => {
     useAddTemplate().addTemplate(welcome, 0);
     expect(toasts()).toEqual([]);
+  });
+});
+
+describe("drawing a Template", () => {
+  it("applies each Section's json to its markup, as the Canvas does", () => {
+    const saved = section("banner4", "Library banner");
+    const html = templateHtml({
+      ...welcome,
+      sections: [
+        {
+          componentItem: "item-banner",
+          html: `<div component="Banner 4" id="banner4">${saved.html}</div>`,
+          json: [
+            { ...saved.json[0], textContent: "Our edit", visibility: "show" },
+          ],
+        },
+      ],
+    });
+    expect(html).toContain("Our edit");
+    expect(html).not.toContain("Library banner");
+  });
+
+  it("hides what the design hides", () => {
+    const saved = section("banner4", "Hidden text");
+    const html = templateHtml({
+      ...welcome,
+      sections: [
+        {
+          componentItem: "item-banner",
+          html: `<div component="Banner 4" id="banner4">${saved.html}</div>`,
+          json: [{ ...saved.json[0], visibility: "none" }],
+        },
+      ],
+    });
+    expect(html).toMatch(/id="banner4_title"[^>]*display: ?none/);
   });
 });
 

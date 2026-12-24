@@ -9,8 +9,8 @@ that section and older text disagree, that section wins.
 Agreed with the user after the Mobbin research (`research-mobbin.md`) and four mockups.
 
 1. **Two places.** Templates appear in a **Templates tab** in the editor's Add panel
-   (Components | Templates), and in a **New project gallery** that opens from "Create new
-   project" → New Project.
+   (Components | Templates), and on **All Projects**, through a "Start a project" area
+   whose "Start from a template" card opens the **Template gallery** (decision 11).
 2. **Categories, by purpose:** Welcome · Newsletter · Product launch · Sale & promotion ·
    Thank you & occasions · Event, in that order. A Category with no Templates turned on
    is hidden, so new ones (Account & transactional, Abandoned cart) appear only once they
@@ -46,18 +46,14 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    card's **full width** and aligned to the top; only the bottom is cut off by the
    card's height, never the sides. So every Template, whatever its width or length, fits
    its thumbnail the same way (no `object-fit: cover` crop).
-8. **New project gallery.** "Create new project" → New Project opens a dialog, "New
-   project". **Blank email** (Start from scratch) is always the first card, then the
-   Templates. The Blank email card is designed, not a dashed box: on the card's
-   `grey-40` ground, a small, simple email sheet (a logo dot, a title bar and two
-   text lines, all centred, then two light grey boxes side by side and a dark grey
-   button; nothing blue, so it doesn't read as a Template) peeks up from the bottom centre and takes about half the
-   card's height. On hover the sheet rises a few pixels (no movement with Reduce
-   Motion on). Every Template card in the gallery shows the same hover **Preview**
-   button as in the editor. On the left: "All templates" with a count, then the Categories with counts.
-   Clicking a Template card makes the project from it and opens the Canvas with the
-   Template's email-wide styles, as on an empty Canvas. In the gallery the Preview
-   pop-up's main button reads **Start with this template**.
+8. **Template gallery** (was "New project gallery"; changed by decision 11). "Start from
+   a template" on All Projects opens a dialog, "Start from a template", with the line
+   "Pick an email to start from. You can change everything in it." It holds **only
+   Templates**: there is no Blank email card in it any more. Every Template card shows the
+   same hover **Preview** button as in the editor. On the left: "All templates" with a
+   count, then the Categories with counts. Clicking a Template card makes the project from
+   it and opens the Canvas with the Template's email-wide styles, as on an empty Canvas.
+   In the gallery the Preview pop-up's main button reads **Start with this template**.
 9. **Thumbnails stay live HTML**, as before.
 10. **Both flyouts get narrower, together.** Today the components flyout is 460px (a
     600px preview at `zoom: 0.7` plus 20px padding each side) and covers most of the
@@ -66,6 +62,24 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
     feel the same. This is a build item of the Templates work (see Order of work), and it
     changes `.component__items__list__item.sm` in `src/assets/css/pages/canvas/sidebar.css`
     as well. The Preview pop-up keeps **Add to Canvas** (confirmed 2026-12-24).
+11. **"Start a project" on All Projects** (mockup F). The "+ Create new project" button
+    and its New Project / New Folder dropdown go. Above the project list, below the
+    header row, a **"Start a project"** label sits over two equal cards side by side:
+    - **Start from scratch**, "Build from a blank email". It makes an empty project and
+      opens the Canvas, as New Project does today. Its picture is the designed blank
+      email sheet: on the card's `grey-40` ground a small email sheet (a logo dot, a
+      title bar and a text line, centred, then two light grey boxes side by side; nothing
+      blue, so it doesn't read as a Template) peeks up from the bottom centre.
+    - **Start from a template**, "Browse ready-made emails". It opens the Template
+      gallery (decision 8). Its picture is a fan of three real Template thumbnails, one
+      in front and two tilted behind, so it reads as templates.
+    - On hover a card gets a little lighter and its picture rises a few pixels; the fan
+      also spreads a little. Nothing moves with Reduce Motion on. Both cards are links,
+      reachable by keyboard.
+    - **New Folder** keeps a home: folders already exist (the dropdown's New Folder opens
+      `FolderCreate`), so a plain **New Folder** button takes the Create button's place,
+      left of Search, and opens the same `folder_create` modal.
+    - The Start a project area shows in every folder view and on an empty projects list.
 
 ## Problem Statement
 
@@ -265,8 +279,9 @@ Template
     <TemplateItemsContainer>                the opened Category's Templates
       <TemplateItemsContainerListItem>      live thumbnail, click + drag, Preview button
     <TemplatePreviewModal>                  whole email, Add to Canvas, Back to templates
-<ProjectCreateDropdown> New Project →
-  <NewProjectGallery> (modal)               Blank email first, All templates + Categories;
+<ProjectsHeader>                            New Folder button + Search (Create button goes)
+<StartProjectCards>                         Start from scratch | Start from a template
+  <TemplateGallery> (modal)                 Templates only, All templates + Categories;
                                             reuses the list item and TemplatePreviewModal
 ```
 
@@ -305,8 +320,9 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
 3. **Frontend: both flyouts at 0.5 zoom (340px), tabs, Templates list, thumbnails,
    click and drag, Preview button and
    pop-up, empty Canvas styles, one undo step, Undo toast.** PR into `dev`.
-4. **Frontend: New project gallery** (Blank email + Templates, project made from a
-   Template). PR into `dev`.
+4. **Frontend: Start a project and the Template gallery** (the two cards on All
+   Projects, New Folder button, gallery of Templates only, project made from a Template).
+   PR into `dev`.
 
 ## Testing Decisions
 
@@ -329,8 +345,8 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
   - Add to Canvas in the pop-up appends the Template and closes it; Esc closes it;
   - Replace design shows only on a Canvas with Sections; it leaves only the Template's
     Sections and styles, and one undo restores the old Sections and styles;
-  - picking a Template in the New project gallery makes a project with its Sections and
-    styles; Blank email makes an empty one.
+  - picking a Template in the Template gallery makes a project with its Sections and
+    styles; Start from scratch makes an empty one; New Folder opens the folder modal.
 - **In the app:**
   - add each of the eight Templates by click and by drag, to an empty Canvas and between
     Sections;

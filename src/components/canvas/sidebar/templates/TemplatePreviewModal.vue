@@ -16,12 +16,17 @@
         @keydown.tab="keepFocusInside"
       >
         <div
+          ref="emailColumn"
           class="template-preview__email"
           aria-label="The whole email"
           role="img"
           :style="{ backgroundColor: template.emailStyle?.backgroundColor }"
         >
-          <div class="template-preview__email__page" v-html="html"></div>
+          <div
+            class="template-preview__email__page"
+            :style="{ zoom: emailZoom }"
+            v-html="html"
+          ></div>
         </div>
 
         <div class="template-preview__info">
@@ -79,7 +84,15 @@
   </Teleport>
 </template>
 <script lang="ts">
-import { computed, defineComponent, nextTick, PropType, ref, watch } from "vue";
+import {
+  computed,
+  defineComponent,
+  nextTick,
+  onBeforeUnmount,
+  PropType,
+  ref,
+  watch,
+} from "vue";
 import { useStartProject } from "@/composables/project/start";
 import store from "@/store";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
@@ -112,6 +125,32 @@ export default defineComponent({
     const inGallery = computed(() => props.context === "gallery");
     const dialog = ref<HTMLElement | null>(null);
     const primary = ref<HTMLElement | null>(null);
+
+    // The email is 600px wide, as it's sent. It shows at that size when there's room,
+    // and shrinks to the column's width when there isn't; it never grows past 600px.
+    const EMAIL_WIDTH = 600;
+    const emailColumn = ref<HTMLElement | null>(null);
+    const emailZoom = ref(1);
+    const fitEmail = () => {
+      const column = emailColumn.value;
+      if (!column) return;
+      const style = getComputedStyle(column);
+      const room =
+        column.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight);
+      emailZoom.value = Math.min(1, Math.max(room, 0) / EMAIL_WIDTH);
+    };
+    const resize = new ResizeObserver(fitEmail);
+    watch(emailColumn, (now, before) => {
+      if (before) resize.unobserve(before);
+      if (now) {
+        resize.observe(now);
+        fitEmail();
+      }
+    });
+    onBeforeUnmount(() => resize.disconnect());
+
     let returnFocusTo: HTMLElement | null = null;
 
     const template = computed<Template | null>(
@@ -190,6 +229,8 @@ export default defineComponent({
     return {
       dialog,
       primary,
+      emailColumn,
+      emailZoom,
       template,
       html,
       sectionKinds,
@@ -217,10 +258,11 @@ export default defineComponent({
   padding: 32px;
 }
 
+/* At most 1040 × 880, and smaller with the window. */
 .template-preview {
   display: flex;
-  width: min(1000px, 100%);
-  height: min(800px, 100%);
+  width: min(1040px, 100%);
+  height: min(880px, 100%);
   background: #2d3039;
   border-radius: 8px;
   overflow: hidden;
@@ -231,22 +273,24 @@ export default defineComponent({
 
 .template-preview__email {
   flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 40px 32px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: #ffffff;
 }
 
-/* The email at its own 600px width, scaled to the column. */
+/* The email at its own 600px width; its zoom (set in code) fits it to the column. */
 .template-preview__email__page {
   width: 600px;
   margin: 0 auto;
-  zoom: 0.95;
   pointer-events: none;
 }
 
 .template-preview__info {
   position: relative;
-  flex: 0 0 340px;
+  flex: 0 0 320px;
   display: flex;
   flex-direction: column;
   padding: 32px 28px 28px;
@@ -359,6 +403,31 @@ export default defineComponent({
 .template-preview__button.text:hover {
   color: #ffffff;
   background: transparent;
+}
+
+/* Narrow windows: the details go under the email, and everything gets tighter. */
+@media (max-width: 760px) {
+  .template-preview__backdrop {
+    padding: 16px;
+  }
+
+  .template-preview {
+    flex-direction: column;
+  }
+
+  .template-preview__email {
+    padding: 24px 16px;
+  }
+
+  .template-preview__info {
+    flex: 0 0 auto;
+    max-height: 45%;
+    padding: 20px 20px 16px;
+  }
+
+  .template-preview__actions {
+    padding-top: 16px;
+  }
 }
 
 .template-preview__button:focus-visible,

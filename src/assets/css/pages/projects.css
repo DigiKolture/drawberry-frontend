@@ -2,6 +2,8 @@
 .projects__container{
     @apply flex flex-col relative;
     padding-top: 24px;
+    /* Room under the last row of projects. */
+    padding-bottom: 80px;
 }
 
 .projects__empty{

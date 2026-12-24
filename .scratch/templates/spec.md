@@ -43,9 +43,13 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    Template's email-wide styles, as on an empty Canvas. Cards have the same Preview
    button; in the gallery the pop-up's main button reads **Start with this template**.
 9. **Thumbnails stay live HTML**, as before.
-10. **The Templates flyout is the same width as the components flyout**: 460px (a 600px
-    email at 0.7 zoom plus 20px padding each side), at the same place, so both tabs feel
-    the same.
+10. **Both flyouts get narrower, together.** Today the components flyout is 460px (a
+    600px preview at `zoom: 0.7` plus 20px padding each side) and covers most of the
+    Canvas. Both the components and the Templates flyout change to `zoom: 0.5`: 340px
+    (300px previews + 40px). They stay the same width and in the same place, so both tabs
+    feel the same. This is a build item of the Templates work (see Order of work), and it
+    changes `.component__items__list__item.sm` in `src/assets/css/pages/canvas/sidebar.css`
+    as well. The Preview pop-up keeps **Add to Canvas** (confirmed 2026-12-24).
 
 ## Problem Statement
 
@@ -282,7 +286,8 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
    (Welcome). PR into `dev`.
 2. **Backend: the other seven Templates**, plus any new Component items they need. PR into
    `dev`. Library sync on the shared database only with the user's go-ahead.
-3. **Frontend: tabs, Templates list, thumbnails, click and drag, Preview button and
+3. **Frontend: both flyouts at 0.5 zoom (340px), tabs, Templates list, thumbnails,
+   click and drag, Preview button and
    pop-up, empty Canvas styles, one undo step, Undo toast.** PR into `dev`.
 4. **Frontend: New project gallery** (Blank email + Templates, project made from a
    Template). PR into `dev`.

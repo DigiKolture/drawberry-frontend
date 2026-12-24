@@ -47,8 +47,8 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    card's height, never the sides. So every Template, whatever its width or length, fits
    its thumbnail the same way (no `object-fit: cover` crop).
 8. **Template gallery** (was "New project gallery"; changed by decision 11). "Start from
-   a template" on All Projects opens a dialog, "Start from a template", with the line
-   "Pick an email to start from. You can change everything in it." It holds **only
+   a template" on All Projects opens a dialog titled "Start from a template", with no
+   line under the title (removed 2026-12-24). It holds **only
    Templates**: there is no Blank email card in it any more. Every Template card shows the
    same hover **Preview** button as in the editor. On the left: "All templates" with a
    count, then the Categories with counts. Clicking a Template card makes the project from

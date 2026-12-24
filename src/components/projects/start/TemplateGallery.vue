@@ -15,9 +15,6 @@
             <h2 id="gallery-title" class="gallery__title">
               Start from a template
             </h2>
-            <p class="gallery__subtitle">
-              Pick an email to start from. You can change everything in it.
-            </p>
           </div>
           <button
             type="button"
@@ -163,13 +160,6 @@ export default defineComponent({
   font-size: 20px;
   line-height: 28px;
   font-weight: 700;
-}
-
-.gallery__subtitle {
-  margin-top: 2px;
-  color: #c2cbd6;
-  font-size: 14px;
-  line-height: 20px;
 }
 
 .gallery__close {

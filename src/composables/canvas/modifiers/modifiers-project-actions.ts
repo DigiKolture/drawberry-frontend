@@ -136,7 +136,8 @@ export function modifiersProjectActions() {
     // store.dispatch("canvas/updateProjectComponentsAndStyles");
   };
 
-  const deleteProjectComponent = (positionIndex: number) => {
+  /** @param group - a history group, so several changes undo as one step */
+  const deleteProjectComponent = (positionIndex: number, group?: string) => {
     const projectComponent = workspaceComponents.value[positionIndex];
 
     store.commit("canvas/SET_CURRENT_HOVER_ELEMENT", {
@@ -149,13 +150,14 @@ export function modifiersProjectActions() {
       projectComponent,
       positionIndex,
       workspaceComponentItemId: projectComponent.id,
+      group,
     });
 
     workspaceComponents.value.splice(positionIndex, 1);
     store.commit("canvas/SET_WORKSPACE_COMPONENTS", workspaceComponents.value);
 
     if (workspaceComponents.value.length == 0) {
-      store.commit("SET_HAS_WORKSPACE_COMPONENTS", false);
+      store.commit("canvas/SET_HAS_WORKSPACE_COMPONENTS", false);
     }
 
     //Delete project component from the backend

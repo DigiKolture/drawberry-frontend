@@ -13,9 +13,23 @@ export const TEMPLATE_EMAIL_STYLES = [
   "previewText",
 ] as const;
 
+/** What kind of Section a Component item is: "Call to action 15" → "Call to action". */
+export const sectionKind = (html: string): string =>
+  (html.match(/component="([^"]+)"/)?.[1] ?? "Section")
+    .replace(/\s*\d+$/, "")
+    .trim();
+
+/** A toast whose Undo is the same single history step as the undo button. */
+const showUndoToast = (message: string, group: string) =>
+  store.dispatch("toast/showToast", {
+    message,
+    data: { action: "undo_template", actionName: "Undo", body: { group } },
+  });
+
 /** Adds Templates to the design: their Sections, and on an empty Canvas their email-wide styles. */
 export function useAddTemplate() {
-  const { addProjectComponent } = modifiersProjectActions();
+  const { addProjectComponent, deleteProjectComponent } =
+    modifiersProjectActions();
   const { updateHistory } = history();
 
   const workspaceComponents = computed(
@@ -35,10 +49,14 @@ export function useAddTemplate() {
    * Inserts every Section of the Template at positionIndex, in order, as one undo step.
    * An empty Canvas also takes the Template's background, button colour and Preview text.
    */
-  const addTemplate = (template: Template, positionIndex: number) => {
+  const addTemplate = (
+    template: Template,
+    positionIndex: number,
+    group = new ObjectId().toHexString()
+  ) => {
     if (!template?.sections?.length) return;
-    const group = new ObjectId().toHexString();
-    const wasEmpty = workspaceComponents.value.length === 0;
+    const sectionCount = workspaceComponents.value.length;
+    const wasEmpty = sectionCount === 0;
 
     template.sections.forEach((section, i) => {
       // The Component item stays the Section's default, so a Library upgrade keeps the
@@ -73,7 +91,30 @@ export function useAddTemplate() {
     }
 
     store.dispatch("canvas/updateProjectComponentsAndStyles").then();
+
+    // On a design that already had Sections, say where it went and offer Undo.
+    if (!wasEmpty)
+      showUndoToast(
+        positionIndex >= sectionCount
+          ? `${template.name} added at the end.`
+          : `${template.name} added.`,
+        group
+      );
   };
 
-  return { addTemplate };
+  /**
+   * Replace design: removes every Section, then adds the Template's Sections and its
+   * email-wide styles, as on an empty Canvas. All of it is one undo step.
+   */
+  const replaceDesign = (template: Template) => {
+    if (!template?.sections?.length) return;
+    const group = new ObjectId().toHexString();
+    // From the end, so undo puts them back from the top, each at its own place.
+    for (let i = workspaceComponents.value.length - 1; i >= 0; i--)
+      deleteProjectComponent(i, group);
+    addTemplate(template, 0, group);
+    showUndoToast(`Design replaced with ${template.name}.`, group);
+  };
+
+  return { addTemplate, replaceDesign };
 }

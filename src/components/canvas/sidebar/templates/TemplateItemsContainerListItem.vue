@@ -1,15 +1,31 @@
 <template>
   <div
     :draggable="true"
-    class="component__items__list__item sm template__items__list__item"
-    :style="{ backgroundColor: template.emailStyle?.backgroundColor }"
-    :title="template.name"
-    :aria-label="template.name"
+    class="template__card"
+    :aria-label="`Add ${template.name}`"
     role="button"
-    v-html="html"
+    tabindex="0"
     @dragstart="dragTemplateToCanvas($event, template)"
     @click="addAtEnd"
-  ></div>
+    @keydown.enter.self="addAtEnd"
+  >
+    <div
+      class="template__card__thumb"
+      :style="{ backgroundColor: template.emailStyle?.backgroundColor }"
+    >
+      <div class="component__items__list__item sm" v-html="html"></div>
+    </div>
+    <button
+      type="button"
+      class="template__card__preview"
+      draggable="false"
+      @click.stop="openPreview"
+      @keydown.enter.stop
+    >
+      Preview
+    </button>
+    <div class="template__card__name">{{ template.name }}</div>
+  </div>
 </template>
 <script lang="ts">
 import { computed, defineComponent, PropType } from "vue";
@@ -22,8 +38,9 @@ import { useAddTemplate } from "@/composables/canvas/templates";
 import type { Template } from "@/store/modules/templates";
 
 /**
- * A Template's live thumbnail: its Sections rendered in order on its background, at the
- * email's width, scaled like component previews. Click adds it at the end; drag drops it.
+ * A Template card: a live thumbnail of the top of the email, at the card's full width,
+ * with the name under it. Click adds it at the end; drag drops it. The Preview button
+ * (shown on hover and focus) opens the Preview pop-up.
  */
 export default defineComponent({
   name: "TemplateItemsContainerListItem",
@@ -58,7 +75,10 @@ export default defineComponent({
       store.commit("canvas/SET_DROP_LOADING", false);
     };
 
-    return { html, dragTemplateToCanvas, addAtEnd };
+    const openPreview = () =>
+      store.commit("templates/SET_PREVIEW_TEMPLATE", props.template);
+
+    return { html, dragTemplateToCanvas, addAtEnd, openPreview };
   },
 });
 </script>

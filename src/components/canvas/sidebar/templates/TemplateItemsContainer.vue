@@ -8,17 +8,19 @@
       :key="template._id"
       :template="template"
     />
+    <TemplatePreviewModal />
   </div>
 </template>
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import store from "@/store";
 import TemplateItemsContainerListItem from "@/components/canvas/sidebar/templates/TemplateItemsContainerListItem.vue";
+import TemplatePreviewModal from "@/components/canvas/sidebar/templates/TemplatePreviewModal.vue";
 
 /** The opened Category's Templates, in the same flyout components use. */
 export default defineComponent({
   name: "TemplateItemsContainer",
-  components: { TemplateItemsContainerListItem },
+  components: { TemplateItemsContainerListItem, TemplatePreviewModal },
   setup() {
     const templates = computed(
       () => store.getters["templates/selectedTemplates"]

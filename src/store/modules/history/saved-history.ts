@@ -8,7 +8,9 @@ import { HistoryAction } from "@/store/modules/history/types";
 export const historiesForSave = (undoStack: HistoryAction[]): HistoryAction[] =>
   undoStack.map((action) => {
     if (!("group" in action) && !("scoped" in action)) return action;
-    const saved: HistoryAction & { group?: string; scoped?: boolean } = { ...action };
+    const saved: HistoryAction & { group?: string; scoped?: boolean } = {
+      ...action,
+    };
     delete saved.group;
     delete saved.scoped;
     return saved;

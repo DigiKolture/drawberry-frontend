@@ -16,6 +16,8 @@ export interface Template {
   slug: string;
   category: string;
   orderNum: number;
+  /** One line shown in the Preview pop-up. */
+  description?: string;
   sections: TemplateSection[];
   emailStyle?: {
     backgroundColor?: string;
@@ -52,6 +54,8 @@ export interface TemplatesState {
   categories: TemplateCategory[];
   selectedCategory: string | null;
   draggedTemplate: Template | null;
+  /** The Template shown in the Preview pop-up, if it's open. */
+  previewTemplate: Template | null;
   /** The tab used last. Kept between visits. */
   tab: PanelTab | null;
 }
@@ -60,6 +64,7 @@ const state: TemplatesState = {
   categories: [],
   selectedCategory: null,
   draggedTemplate: null,
+  previewTemplate: null,
   tab: null,
 };
 
@@ -73,6 +78,7 @@ export const data: Module<TemplatesState, RootState> = {
       s.categories.find((c) => c.category === s.selectedCategory)?.templates ??
       [],
     draggedTemplate: (s) => s.draggedTemplate,
+    previewTemplate: (s) => s.previewTemplate,
     tab: (s) => s.tab,
   },
   mutations: {
@@ -84,6 +90,9 @@ export const data: Module<TemplatesState, RootState> = {
     },
     SET_DRAGGED_TEMPLATE(s, template: Template | null) {
       s.draggedTemplate = template;
+    },
+    SET_PREVIEW_TEMPLATE(s, template: Template | null) {
+      s.previewTemplate = template;
     },
     SET_TAB(s, tab: PanelTab) {
       s.tab = tab;

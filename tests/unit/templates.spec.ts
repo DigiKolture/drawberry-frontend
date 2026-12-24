@@ -27,7 +27,7 @@ jest.mock("vue-router", () => ({
 }));
 
 import store from "@/store";
-import { useAddTemplate } from "@/composables/canvas/templates";
+import { sectionKind, useAddTemplate } from "@/composables/canvas/templates";
 import { history } from "@/composables/canvas/history";
 import { openingTab, shownTab, Template } from "@/store/modules/templates";
 
@@ -70,7 +70,7 @@ const welcome: Template = {
   _id: "welcome",
   name: "Welcome",
   slug: "welcome",
-  category: "Account",
+  category: "Welcome",
   orderNum: 1,
   emailStyle: {
     backgroundColor: "#EFE9DF",
@@ -185,6 +185,81 @@ describe("adding a Template", () => {
     useAddTemplate().addTemplate({ ...welcome, sections: [] }, 0);
     expect(names()).toEqual([]);
     expect(store.getters["history/undoStack"]).toHaveLength(0);
+  });
+});
+
+describe("Replace design", () => {
+  const withDesign = () => {
+    store.commit("canvas/SET_WORKSPACE_COMPONENTS", [
+      existing("Header 1"),
+      existing("Content 1"),
+      existing("Footer 1"),
+    ]);
+  };
+
+  it("leaves only the Template's Sections, with its email-wide styles", () => {
+    withDesign();
+    useAddTemplate().replaceDesign(welcome);
+    expect(names()).toEqual(["Banner 4", "Footer 3"]);
+    expect(style()).toMatchObject({
+      backgroundColor: "#EFE9DF",
+      buttonColor: "#2F5D50",
+      previewText: "Your account is ready.",
+    });
+  });
+
+  it("is one undo step that brings the old Sections and styles back, in order", () => {
+    withDesign();
+    useAddTemplate().replaceDesign(welcome);
+    const { undo, redo } = history();
+
+    undo();
+    expect(names()).toEqual(["Header 1", "Content 1", "Footer 1"]);
+    expect(style().backgroundColor).toBe("#FFFFFF");
+    expect(store.getters["history/undoStack"]).toHaveLength(0);
+
+    redo();
+    expect(names()).toEqual(["Banner 4", "Footer 3"]);
+    expect(style().backgroundColor).toBe("#EFE9DF");
+  });
+
+  it("offers Undo in a toast", () => {
+    withDesign();
+    useAddTemplate().replaceDesign(welcome);
+    expect(store.dispatch).toHaveBeenCalledWith(
+      "toast/showToast",
+      expect.objectContaining({
+        message: "Design replaced with Welcome.",
+        data: expect.objectContaining({ action: "undo_template" }),
+      })
+    );
+  });
+});
+
+describe("the toast after adding", () => {
+  const toasts = () =>
+    (store.dispatch as jest.Mock).mock.calls
+      .filter(([name]) => name === "toast/showToast")
+      .map(([, payload]) => payload.message);
+
+  it("says the Template went at the end, on a design with Sections", () => {
+    store.commit("canvas/SET_WORKSPACE_COMPONENTS", [existing("Header 1")]);
+    useAddTemplate().addTemplate(welcome, 1);
+    expect(toasts()).toEqual(["Welcome added at the end."]);
+  });
+
+  it("shows nothing when the Template fills an empty Canvas", () => {
+    useAddTemplate().addTemplate(welcome, 0);
+    expect(toasts()).toEqual([]);
+  });
+});
+
+describe("the Preview pop-up's Section chips", () => {
+  it("name each Section's kind, without the item's number", () => {
+    expect(sectionKind('<div component="Call to action 15" id="x">')).toBe(
+      "Call to action"
+    );
+    expect(sectionKind('<div component="Header 7">')).toBe("Header");
   });
 });
 

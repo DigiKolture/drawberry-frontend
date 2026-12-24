@@ -81,4 +81,3 @@ export enum CanvasBreakpoints {
   DESKTOP = "desktop",
   MOBILE = "mobile",
 }
-

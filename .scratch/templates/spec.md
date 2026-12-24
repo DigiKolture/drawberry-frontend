@@ -22,8 +22,8 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    "Add to Canvas" button. Click adds it at the end; drag drops it at the drop line. The
    card shows a grab cursor.
 5. **Preview without getting in the way of drag:**
-   - On hover (and on keyboard focus), a **Preview** button (eye icon + the word
-     "Preview") shows in the card's top-right corner. It's the only button on the card;
+   - On hover (and on keyboard focus), a **Preview** button (the word only, no icon)
+     shows in the card's top-right corner. It's the only button on the card;
      the rest of the card is still drag and click. The thumbnail doesn't move.
    - **Preview opens a pop-up** (a modal over the editor). Left: the whole email,
      scrollable. Right: Category, name, a one-line description, the number of Sections
@@ -33,15 +33,22 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
 6. **A Canvas that already has Sections:** click appends and drag places, with no prompt.
    The project keeps its own email-wide styles. A toast says "<Template> added at the
    end." with **Undo**, which is the same single history step as the undo button.
-7. **Cards:** a tall thumbnail cropped from the top of the email (whole width; about 3:4
-   in the gallery, about 4:3 in the panel flyout), with the name under it. In the gallery
-   the Category shows under the name too.
+7. **Cards:** a tall thumbnail of the top of the email, with the name under it. In the
+   gallery the Category shows under the name too. The email is always scaled to the
+   card's **full width** and aligned to the top; only the bottom is cut off by the
+   card's height, never the sides. So every Template, whatever its width or length, fits
+   its thumbnail the same way (no `object-fit: cover` crop).
 8. **New project gallery.** "Create new project" → New Project opens a dialog, "New
    project". **Blank email** (Start from scratch) is always the first card, then the
-   Templates. On the left: "All templates" with a count, then the Categories with counts.
+   Templates. The Blank email card is designed, not a dashed box: on the card's
+   `grey-40` ground, a small, simple email sheet (a logo dot, a title bar, two text
+   lines and a faint button) peeks up from the bottom centre and takes about half the
+   card's height. On hover the sheet rises a few pixels (no movement with Reduce
+   Motion on). Every Template card in the gallery shows the same hover **Preview**
+   button as in the editor. On the left: "All templates" with a count, then the Categories with counts.
    Clicking a Template card makes the project from it and opens the Canvas with the
-   Template's email-wide styles, as on an empty Canvas. Cards have the same Preview
-   button; in the gallery the pop-up's main button reads **Start with this template**.
+   Template's email-wide styles, as on an empty Canvas. In the gallery the Preview
+   pop-up's main button reads **Start with this template**.
 9. **Thumbnails stay live HTML**, as before.
 10. **Both flyouts get narrower, together.** Today the components flyout is 460px (a
     600px preview at `zoom: 0.7` plus 20px padding each side) and covers most of the

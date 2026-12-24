@@ -1,6 +1,12 @@
 <template>
-  <section class="start" aria-labelledby="start-title">
-    <h3 id="start-title" class="start__title">Start a project</h3>
+  <section
+    class="start"
+    :aria-labelledby="showTitle ? 'start-title' : undefined"
+    :aria-label="showTitle ? undefined : 'Start a project'"
+  >
+    <h3 v-if="showTitle" id="start-title" class="start__title">
+      Start a project
+    </h3>
     <div class="start__cards" :class="{ single: fan.length === 0 }">
       <button type="button" class="start__card" @click="startBlank">
         <span class="start__card__text">
@@ -55,6 +61,10 @@ import type { Template } from "@/store/modules/templates";
 export default defineComponent({
   name: "StartProjectCards",
   components: { TemplateGallery },
+  props: {
+    /** The "Start a project" label; the empty page has its own heading instead. */
+    showTitle: { type: Boolean, default: true },
+  },
   setup() {
     const { startBlank } = useStartProject();
 

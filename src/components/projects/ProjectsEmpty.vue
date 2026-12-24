@@ -2,7 +2,7 @@
   <div class="projects__empty">
     <h6>Start designing your audience’s inbox</h6>
     <p>Bring your ideas to life!</p>
-    <StartProjectCards class="projects__empty__start" />
+    <StartProjectCards class="projects__empty__start" :show-title="false" />
   </div>
 </template>
 

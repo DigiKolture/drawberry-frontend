@@ -75,6 +75,9 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
     - On hover a card gets a little lighter and its picture rises a few pixels; the fan
       also spreads a little. Nothing moves with Reduce Motion on. Both cards are links,
       reachable by keyboard.
+    - **With no projects yet** (2026-12-24), the page shows its welcome line, "Start
+      designing your audience's inbox", then the two cards without the "Start a
+      project" label, so three headings don't stack up.
     - **No New Folder button** (corrected 2026-12-24): folders aren't reachable in the
       app today. Commit `a3f79cd` (April 2024) replaced the Create menu (New Project /
       New Folder) with a direct "Create new project" button, and no folder list shows.

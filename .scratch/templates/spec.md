@@ -41,8 +41,9 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
 8. **New project gallery.** "Create new project" → New Project opens a dialog, "New
    project". **Blank email** (Start from scratch) is always the first card, then the
    Templates. The Blank email card is designed, not a dashed box: on the card's
-   `grey-40` ground, a small, simple email sheet (a logo dot, a title bar, two text
-   lines and a faint button) peeks up from the bottom centre and takes about half the
+   `grey-40` ground, a small, simple email sheet (a logo dot, a title bar and two
+   text lines, all centred, then two light grey boxes side by side and a dark grey
+   button; nothing blue, so it doesn't read as a Template) peeks up from the bottom centre and takes about half the
    card's height. On hover the sheet rises a few pixels (no movement with Reduce
    Motion on). Every Template card in the gallery shows the same hover **Preview**
    button as in the editor. On the left: "All templates" with a count, then the Categories with counts.

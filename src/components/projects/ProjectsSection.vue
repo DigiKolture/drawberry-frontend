@@ -1,17 +1,18 @@
 <template>
   <div class="projects__section">
-    <ProjectsHeader @updateSearchName="updateSearchName" />
+    <StartProjectCards />
 
-    <StartProjectCards v-if="!searchName" />
-
-    <FilteredProjectsEmpty
-      v-if="filteredProjects.length === 0"
-      :search-name="searchName"
-    />
-
-    <div v-if="filteredProjects.length > 0" class="projects__body">
-      <h3 class="projects__body__title">Projects</h3>
-      <div class="projects__body__list__items">
+    <div class="projects__body">
+      <!-- The Projects heading, with Search on the same row. -->
+      <div class="projects__body__top">
+        <h3 class="projects__body__title">Projects</h3>
+        <ProjectsHeader @updateSearchName="updateSearchName" />
+      </div>
+      <FilteredProjectsEmpty
+        v-if="filteredProjects.length === 0"
+        :search-name="searchName"
+      />
+      <div v-else class="projects__body__list__items">
         <ProjectListItem
           :project="project"
           :index="key + 1"

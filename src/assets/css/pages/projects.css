@@ -148,6 +148,11 @@
     row-gap: 24px;
 }
 
+.projects__body__top{
+    @apply flex items-center justify-between;
+    column-gap: 16px;
+}
+
 .projects__body__title{
     font-weight: 500;
     font-size: 14px;

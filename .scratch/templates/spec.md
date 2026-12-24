@@ -63,8 +63,7 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
     changes `.component__items__list__item.sm` in `src/assets/css/pages/canvas/sidebar.css`
     as well. The Preview pop-up keeps **Add to Canvas** (confirmed 2026-12-24).
 11. **"Start a project" on All Projects** (mockup F). The "+ Create new project" button
-    goes. Above the project list, below the
-    header row, a **"Start a project"** label sits over two equal cards side by side:
+    goes. At the top of the page, a **"Start a project"** label sits over two equal cards side by side:
     - **Start from scratch**, "Build from a blank email". It makes an empty project and
       opens the Canvas, as New Project does today. Its picture is the designed blank
       email sheet: on the card's `grey-40` ground a small email sheet (a logo dot, a
@@ -80,7 +79,10 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
       app today. Commit `a3f79cd` (April 2024) replaced the Create menu (New Project /
       New Folder) with a direct "Create new project" button, and no folder list shows.
       A New Folder button would make folders nobody can see, so it waits until folders
-      come back as a feature. The header row keeps only Search.
+      come back as a feature.
+    - **Search sits on the Projects row** (2026-12-24): the "Projects" heading on the
+      left, Search on the right, under the cards. The cards stay while searching, so
+      the field doesn't move as you type.
     - The Start a project area shows in every folder view and on an empty projects list.
 
 ## Problem Statement
@@ -281,7 +283,7 @@ Template
     <TemplateItemsContainer>                the opened Category's Templates
       <TemplateItemsContainerListItem>      live thumbnail, click + drag, Preview button
     <TemplatePreviewModal>                  whole email, Add to Canvas, Back to templates
-<ProjectsHeader>                            Search only (the Create button goes)
+<ProjectsHeader>                            Search, on the Projects heading's row
 <StartProjectCards>                         Start from scratch | Start from a template
   <TemplateGallery> (modal)                 Templates only, All templates + Categories;
                                             reuses the list item and TemplatePreviewModal

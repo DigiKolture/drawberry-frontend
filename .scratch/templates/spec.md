@@ -22,17 +22,14 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    "Add to Canvas" button. Click adds it at the end; drag drops it at the drop line. The
    card shows a grab cursor.
 5. **Preview without getting in the way of drag:**
-   - **Hover scrolls the thumbnail** slowly from the top of the email to the bottom, so
-     you see the whole email without leaving the panel. Moving off the card scrolls it
-     back to the top. With Reduce Motion on, the thumbnail stays still.
-   - **An eye button** in the card's top-right corner (shown on hover and on keyboard
-     focus, `aria-label` "Preview <name>") opens the **Preview panel**. Only the eye
-     opens it; the rest of the card is still drag and click.
-   - **The Preview panel** opens beside the Templates flyout, over the Canvas. It isn't a
-     modal: the flyout stays usable. It shows the whole email at full width, scrollable,
-     with its name, Category and number of Sections. It has no Add button: you add by
-     dragging the card or the preview itself onto the Canvas, or by clicking the card.
-     It closes with ×, Esc, or when another Category opens.
+   - On hover (and on keyboard focus), a **Preview** button (eye icon + the word
+     "Preview") shows in the card's top-right corner. It's the only button on the card;
+     the rest of the card is still drag and click. The thumbnail doesn't move.
+   - **Preview opens a pop-up** (a modal over the editor). Left: the whole email,
+     scrollable. Right: Category, name, a one-line description, the number of Sections
+     with their Component Categories, then **Add to Canvas** (adds at the end, as a click
+     does) and **Back to templates**. In a pop-up there's nothing to drag, so here the
+     button is the way to add. Esc or × closes it.
 6. **A Canvas that already has Sections:** click appends and drag places, with no prompt.
    The project keeps its own email-wide styles. A toast says "<Template> added at the
    end." with **Undo**, which is the same single history step as the undo button.
@@ -43,11 +40,12 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    project". **Blank email** (Start from scratch) is always the first card, then the
    Templates. On the left: "All templates" with a count, then the Categories with counts.
    Clicking a Template card makes the project from it and opens the Canvas with the
-   Template's email-wide styles, as on an empty Canvas. Cards have the same eye button.
-   In the gallery the Preview has one button, **Start with this template**, since there's
-   no Canvas to drag to.
-9. **Thumbnails stay live HTML**, as before. The hover scroll moves the rendered email
-   inside its frame.
+   Template's email-wide styles, as on an empty Canvas. Cards have the same Preview
+   button; in the gallery the pop-up's main button reads **Start with this template**.
+9. **Thumbnails stay live HTML**, as before.
+10. **The Templates flyout is the same width as the components flyout**: 460px (a 600px
+    email at 0.7 zoom plus 20px padding each side), at the same place, so both tabs feel
+    the same.
 
 ## Problem Statement
 
@@ -71,7 +69,7 @@ library, with its own content.
   Category opens a list of live thumbnails, each one the whole email scaled to the list's
   width. Clicking a thumbnail adds the Template at the end of the design. Dragging one
   drops it at the drop line, the same line components use. An empty Canvas just fills.
-  Hovering scrolls the thumbnail through the email; an eye button opens a Preview panel.
+  Hovering shows a Preview button that opens the whole email in a pop-up.
 - **Or from the start.** Creating a project offers a blank email or any Template.
 - **Just Sections.** Once added, a Template is ordinary Sections. They can be moved,
   deleted, edited and mixed with Sections from components, in Layers and on the Canvas.
@@ -245,11 +243,11 @@ Template
   <TemplatesContainer>                      new
     <TemplatesContainerList>                Categories, like ComponentsContainerList
     <TemplateItemsContainer>                the opened Category's Templates
-      <TemplateItemsContainerListItem>      live thumbnail, click + drag, hover scroll, eye
-    <TemplatePreviewPanel>                  beside the flyout, not modal; draggable email
+      <TemplateItemsContainerListItem>      live thumbnail, click + drag, Preview button
+    <TemplatePreviewModal>                  whole email, Add to Canvas, Back to templates
 <ProjectCreateDropdown> New Project →
   <NewProjectGallery> (modal)               Blank email first, All templates + Categories;
-                                            reuses the list item and TemplatePreviewPanel
+                                            reuses the list item and TemplatePreviewModal
 ```
 
 - **Thumbnails** are live HTML scaled to the list's width, like component previews. There
@@ -284,8 +282,8 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
    (Welcome). PR into `dev`.
 2. **Backend: the other seven Templates**, plus any new Component items they need. PR into
    `dev`. Library sync on the shared database only with the user's go-ahead.
-3. **Frontend: tabs, Templates list, thumbnails, click and drag, hover scroll, eye and
-   Preview panel, empty Canvas styles, one undo step, Undo toast.** PR into `dev`.
+3. **Frontend: tabs, Templates list, thumbnails, click and drag, Preview button and
+   pop-up, empty Canvas styles, one undo step, Undo toast.** PR into `dev`.
 4. **Frontend: New project gallery** (Blank email + Templates, project made from a
    Template). PR into `dev`.
 
@@ -305,8 +303,9 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
   - an empty Canvas gets the three styles and a non-empty one doesn't;
   - one undo removes every Section and restores the styles; one redo replays it;
   - added Sections carry their Component item link;
-  - the eye opens the Preview panel, and a click elsewhere on the card adds the Template;
-  - Esc closes the Preview panel;
+  - the Preview button opens the pop-up, and a click elsewhere on the card adds the
+    Template;
+  - Add to Canvas in the pop-up appends the Template and closes it; Esc closes it;
   - picking a Template in the New project gallery makes a project with its Sections and
     styles; Blank email makes an empty one.
 - **In the app:**

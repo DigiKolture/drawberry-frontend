@@ -28,9 +28,17 @@ Agreed with the user after the Mobbin research (`research-mobbin.md`) and four m
    - **Preview opens a pop-up** (a modal over the editor). Left: the whole email,
      scrollable. Right: Category, name, a one-line description, the number of Sections
      with their Component Categories, then **Add to Canvas** (adds at the end, as a click
-     does) and **Back to templates**. In a pop-up there's nothing to drag, so here the
-     button is the way to add. Esc or × closes it.
-6. **A Canvas that already has Sections:** click appends and drag places, with no prompt.
+     does), **Replace design** and **Back to templates**. In a pop-up there's nothing to
+     drag, so here the buttons are the way to add. Esc or × closes it. No extra copy
+     under the buttons explains Replace.
+   - **Replace design** shows only when the Canvas already has Sections. It removes
+     every Section, adds the Template's, and sets the Template's email-wide styles, as on
+     an empty Canvas. All of it is one history step, so one undo brings the old design
+     and styles back. It's the way to switch to a different Template after starting from
+     one. The flyout card gets no Replace button or icon: the card keeps only Preview, so
+     a click anywhere else on it still adds (option E on the canvas).
+6. **A Canvas that already has Sections:** click appends and drag places, with no prompt
+   (Replace is only in the Preview pop-up, above).
    The project keeps its own email-wide styles. A toast says "<Template> added at the
    end." with **Undo**, which is the same single history step as the undo button.
 7. **Cards:** a tall thumbnail of the top of the email, with the name under it. In the
@@ -319,6 +327,8 @@ Images are uploaded to Cloudinary only with the user's go-ahead.
   - the Preview button opens the pop-up, and a click elsewhere on the card adds the
     Template;
   - Add to Canvas in the pop-up appends the Template and closes it; Esc closes it;
+  - Replace design shows only on a Canvas with Sections; it leaves only the Template's
+    Sections and styles, and one undo restores the old Sections and styles;
   - picking a Template in the New project gallery makes a project with its Sections and
     styles; Blank email makes an empty one.
 - **In the app:**

@@ -20,7 +20,7 @@
           type="text"
           class="brand-kit__input brand-kit__color-name"
           :aria-label="`Name of colour ${index + 1}`"
-          :value="color.name"
+          v-saved="color.name"
           maxlength="40"
           @change="setName(index, $event)"
           @keydown.enter="blurTarget"
@@ -29,7 +29,7 @@
           type="text"
           class="brand-kit__input brand-kit__color-hex"
           :aria-label="`Hex of colour ${index + 1}`"
-          :value="color.value"
+          v-saved="color.value"
           maxlength="9"
           @change="setHex(index, $event)"
           @keydown.enter="blurTarget"
@@ -55,10 +55,15 @@ import {
   BrandColor,
   nextBrandColorName,
 } from "@/store/modules/workspace/types";
-import { normalizeHex, useBrandKit } from "@/composables/workspace/brand-kit";
+import {
+  normalizeHex,
+  useBrandKit,
+  vSaved,
+} from "@/composables/workspace/brand-kit";
 
 export default defineComponent({
   name: "BrandKitColors",
+  directives: { saved: vSaved },
   setup() {
     const { brandKit, update } = useBrandKit();
     const colors = computed(() => brandKit.value.colors);

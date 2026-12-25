@@ -37,7 +37,7 @@
         rows="3"
         maxlength="2000"
         placeholder="A line or two that sounds like you"
-        :value="brandKit.voice.example"
+        v-saved="brandKit.voice.example"
         @change="setExample"
       />
     </label>
@@ -46,11 +46,12 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import BrandKitWords from "./BrandKitWords.vue";
-import { useBrandKit } from "@/composables/workspace/brand-kit";
+import { useBrandKit, vSaved } from "@/composables/workspace/brand-kit";
 
 export default defineComponent({
   name: "BrandKitVoice",
   components: { BrandKitWords },
+  directives: { saved: vSaved },
   setup() {
     const { brandKit, update } = useBrandKit();
 

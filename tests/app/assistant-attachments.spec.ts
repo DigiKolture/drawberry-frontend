@@ -220,10 +220,12 @@ test("the empty-project prompt takes images too, and sends them with the brief",
   await openEditor(page, backend, empty);
   const uploads = fakeUploads(backend);
   uploads.guessReference(1);
-  const { events } = streamExample("simple-edit", { sectionId: "" });
-  backend.stream("POST", turnsOf(empty.id), events.slice(0, 1), {
-    keepOpen: true,
-  });
+  const [started] = streamExample("simple-edit", { sectionId: "" }).events;
+  // The backend answers with the Turn as it stored it, images included.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { turn } = started.data as any;
+  turn.attachments = [{ url: uploaded(1), role: "reference" }];
+  backend.stream("POST", turnsOf(empty.id), [started], { keepOpen: true });
   const prompt = page.getByRole("region", { name: "What are we sending?" });
 
   await prompt

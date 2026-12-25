@@ -1,4 +1,4 @@
-import { computed } from "vue";
+import { computed, Directive } from "vue";
 import store from "@/store";
 import {
   BrandKit,
@@ -18,6 +18,22 @@ export function useBrandKit() {
 
   return { brandKit, loaded, update };
 }
+
+type TextInput = HTMLInputElement | HTMLTextAreaElement;
+
+/**
+ * Shows a saved value in a text input. Unlike `:value`, which Vue writes back on every
+ * render, it only writes when the saved value changes, so an earlier edit finishing its
+ * save doesn't wipe what's being typed.
+ */
+export const vSaved: Directive<TextInput, string> = {
+  beforeMount(el, { value }) {
+    el.value = value;
+  },
+  updated(el, { value, oldValue }) {
+    if (value !== oldValue) el.value = value;
+  },
+};
 
 const HEX = /^#?([0-9a-f]{6}|[0-9a-f]{8})$/i;
 

@@ -153,6 +153,34 @@ test.describe("the Workspace settings page", () => {
         voice: { example: "At your door by Friday." },
       });
   });
+
+  test("keeps what's being typed when an earlier edit finishes saving", async ({
+    page,
+    backend,
+  }) => {
+    fakeBrandKitApi(backend);
+    let finishSaving: () => void = () => undefined;
+    const saving = new Promise<void>((resolve) => (finishSaving = resolve));
+    backend.on("PATCH", BRAND_KIT, async (req) => {
+      await saving;
+      const kit = { ...fakeBrandKit(), ...(req.body as Partial<FakeBrandKit>) };
+      // What the backend adds shows when the save has landed.
+      kit.voice = { ...kit.voice, tone: ["saved"] };
+      return { status: 200, json: { error: false, data: { brandKit: kit } } };
+    });
+    await page.goto(SETTINGS);
+
+    await page.getByRole("button", { name: "Add colour" }).click();
+    await page.getByLabel("Name of colour 1").fill("Rust");
+    const example = page.getByLabel("Example copy");
+    await example.pressSequentially("At your door");
+    finishSaving();
+    await expect(
+      page.getByRole("list", { name: "Tone words" }).getByRole("listitem")
+    ).toHaveText([/saved/]);
+
+    await expect(example).toHaveValue("At your door");
+  });
 });
 
 test.describe("in the editor", () => {

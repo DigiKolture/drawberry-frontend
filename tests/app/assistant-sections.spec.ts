@@ -173,3 +173,35 @@ test("follow-ups show as chips under the latest reply, and clicking one sends it
   });
   await expect(chips).toHaveCount(0);
 });
+
+test("a box the Assistant wrote has Flex layout settings, and keeps its layout when hidden and shown", async ({
+  page,
+  backend,
+}) => {
+  backend
+    .project(afterTurn(addSections().events))
+    .ok("PUT", SAVE, {})
+    .ok("GET", CONVERSATION, { conversation: fakeConversation() });
+  await page.goto(`/projects/canvas/${project.id}`);
+  const row = page.locator("#workspace-component-item-1 #wtest01_row");
+  await expect(row).toHaveCSS("display", "flex");
+
+  await page.getByRole("button", { name: "Layers" }).click();
+  const layers = page.getByRole("tree", { name: "Layers" });
+  await layers
+    .locator("#layer-component-item-1")
+    .getByRole("button", { name: /^Expand/ })
+    .first()
+    .click();
+  const layer = layers.locator('[data-layer-id="wtest01_row"]');
+  await layer.click();
+  await expect(
+    page.locator("#canvas-panel").getByRole("group", { name: "Direction" })
+  ).toBeVisible();
+
+  await layer.hover();
+  await layer.getByRole("button", { name: /^Hide/ }).click();
+  await expect(row).toBeHidden();
+  await layer.getByRole("button", { name: /^Show/ }).click();
+  await expect(row).toHaveCSS("display", "flex");
+});

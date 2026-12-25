@@ -1015,6 +1015,10 @@
                     "attributes": {
                       "style": {
                         "value": {
+                          "display": {
+                            "desktop": "flex",
+                            "mobile": "flex"
+                          },
                           "flex-direction": {
                             "desktop": "column",
                             "mobile": "column"
@@ -1022,6 +1026,10 @@
                           "align-items": {
                             "desktop": "stretch",
                             "mobile": "stretch"
+                          },
+                          "gap": {
+                            "desktop": "0px",
+                            "mobile": "0px"
                           },
                           "background-color": {
                             "desktop": "#F4EDE4",
@@ -1104,6 +1112,10 @@
                     "attributes": {
                       "style": {
                         "value": {
+                          "display": {
+                            "desktop": "flex",
+                            "mobile": "flex"
+                          },
                           "flex-direction": {
                             "desktop": "row",
                             "mobile": "column"
@@ -1342,6 +1354,10 @@
                     "attributes": {
                       "style": {
                         "value": {
+                          "display": {
+                            "desktop": "flex",
+                            "mobile": "flex"
+                          },
                           "flex-direction": {
                             "desktop": "column",
                             "mobile": "column"
@@ -1349,6 +1365,10 @@
                           "align-items": {
                             "desktop": "stretch",
                             "mobile": "stretch"
+                          },
+                          "gap": {
+                            "desktop": "0px",
+                            "mobile": "0px"
                           },
                           "background-color": {
                             "desktop": "#F4EDE4",
@@ -1431,6 +1451,10 @@
                     "attributes": {
                       "style": {
                         "value": {
+                          "display": {
+                            "desktop": "flex",
+                            "mobile": "flex"
+                          },
                           "flex-direction": {
                             "desktop": "row",
                             "mobile": "column"
@@ -2213,6 +2237,10 @@
                     "attributes": {
                       "style": {
                         "value": {
+                          "display": {
+                            "desktop": "flex",
+                            "mobile": "flex"
+                          },
                           "flex-direction": {
                             "desktop": "column",
                             "mobile": "column"
@@ -2220,6 +2248,10 @@
                           "align-items": {
                             "desktop": "center",
                             "mobile": "center"
+                          },
+                          "gap": {
+                            "desktop": "0px",
+                            "mobile": "0px"
                           },
                           "background-color": {
                             "desktop": "#F3E9DC",
@@ -2493,6 +2525,10 @@
                     "attributes": {
                       "style": {
                         "value": {
+                          "display": {
+                            "desktop": "flex",
+                            "mobile": "flex"
+                          },
                           "flex-direction": {
                             "desktop": "column",
                             "mobile": "column"
@@ -2500,6 +2536,10 @@
                           "align-items": {
                             "desktop": "center",
                             "mobile": "center"
+                          },
+                          "gap": {
+                            "desktop": "0px",
+                            "mobile": "0px"
                           },
                           "background-color": {
                             "desktop": "#F3E9DC",

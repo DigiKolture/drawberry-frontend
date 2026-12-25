@@ -15,6 +15,11 @@ export default defineComponent({
   setup() {
     const data = ref([
       {
+        icon: "header/user/settings",
+        event: "workspace_settings",
+        name: "Workspace settings",
+      },
+      {
         icon: "header/user/logout",
         event: "logout",
         name: "Log out",
@@ -39,6 +44,11 @@ export default defineComponent({
         case "logout": {
           store.commit("auth/LOGOUT");
           router.push("/login");
+          break;
+        }
+        case "workspace_settings": {
+          store.commit("modals/CLOSE_MODAL", "user_initials");
+          router.push({ name: "BrandKitSettings" });
           break;
         }
         case "integrations": {

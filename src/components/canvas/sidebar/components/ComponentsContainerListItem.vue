@@ -1,7 +1,8 @@
 <template>
   <li class="component__list-item">
     <a
-      @click="fetchComponentItems(component)"
+      href="#"
+      @click.prevent="fetchComponentItems(component)"
       class="component__list-link"
       :class="{
         active: selectedComponent && selectedComponent.id === component.id,

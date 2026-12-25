@@ -7,6 +7,8 @@
           {
             nav__content__docked: docked,
             has__right__panel: hasWorkspaceComponent && canvasLoaded,
+            assistant__open: sidebarNavContent === 'assistant',
+            assistant__locked: assistantLocked,
           },
         ]"
       >
@@ -18,7 +20,7 @@
         <section
           class="canvas__workspace"
           id="canvas-workspace"
-          @click="handleClickEmpty"
+          @click="handleWorkspaceClick"
         >
           <slot name="workspace" />
         </section>
@@ -45,6 +47,7 @@ import store from "@/store";
 import { canvas } from "@/composables/canvas/canvas";
 import { focus } from "@/composables/canvas/focus";
 import { PANEL_STYLE_TYPE_COLORS } from "@/store/modules/modals/types";
+import { showLockNote } from "@/composables/assistant/canvas-lock";
 
 export default defineComponent({
   name: "CanvasLayout",
@@ -85,6 +88,8 @@ export default defineComponent({
       return store.getters["canvas/style"];
     });
 
+    const assistantLocked = computed(() => store.getters["assistant/locked"]);
+
     const docked = computed(() => {
       return sidebarDock.value && sidebarNavContent.value !== null;
     });
@@ -94,6 +99,8 @@ export default defineComponent({
       const workspaceId = [
         "canvas-workspace",
         "canvas-workspace-container",
+        // The email's background, either side of the Sections.
+        "canvas-workspace-item-cover",
         "canvas-workspace-items-container",
       ];
 
@@ -104,10 +111,23 @@ export default defineComponent({
       ) {
         removeCurrentFocus();
         removeFocus();
+        store.commit("assistant/SET_GAP", null);
       }
     };
 
+    // While the Assistant works, the Canvas takes no clicks (see assistant.css): a click
+    // lands here and says why, unless it's on the status pill. A Revert preview is
+    // read-only too, and its banner already says why.
+    const handleWorkspaceClick = (e: MouseEvent) => {
+      if (!assistantLocked.value) return handleClickEmpty(e);
+      if (store.getters["assistant/preview"]) return;
+      if ((e.target as Element).closest(".assistant__pill")) return;
+      showLockNote(e);
+    };
+
     return {
+      sidebarNavContent,
+      assistantLocked,
       sidebarDock,
       canvasLoaded,
       docked,
@@ -115,7 +135,7 @@ export default defineComponent({
       colorPicker,
       styles,
       hasWorkspaceComponent,
-      handleClickEmpty,
+      handleWorkspaceClick,
     };
   },
 });

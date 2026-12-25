@@ -45,11 +45,14 @@ export function fonts() {
     return getFontWeights(font.variants);
   };
 
-  const addFontWeightsToFontFamilies = (families: string[]): string[] => {
-    return families.map((family: string) => {
-      const weights = getFontWeightsWithFamily(family);
-      return `${family}:${weights.join(",")}`;
-    });
+  const googleFontsWithWeights = (families: string[]): string[] => {
+    // Only Google fonts load: a system font (Helvetica, Georgia…) needs no loading.
+    return families
+      .filter((family: string) => getFont(extractFirstFontFamily(family)))
+      .map((family: string) => {
+        const weights = getFontWeightsWithFamily(family);
+        return `${family}:${weights.join(",")}`;
+      });
   };
 
   const extractUniqueFontFamilies = (data: any[]) => {
@@ -84,7 +87,7 @@ export function fonts() {
     getFullFamily,
     getFontWeightsWithFamily,
     getFontWeights,
-    addFontWeightsToFontFamilies,
+    googleFontsWithWeights,
     extractUniqueFontFamilies,
   };
 }

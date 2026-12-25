@@ -1,45 +1,32 @@
 <template>
-  <PanelStyle :modifier="`general-${name}`" title="Preview text">
-    <div class="preview__text__style">
-      <textarea
-        class="canvas__textarea"
-        v-model="localValue"
-        placeholder="Add email preview text..."
-      >
-      </textarea>
-      <p>This text will be shown by some email clients as preview text</p>
-    </div>
+  <PanelStyle modifier="general-previewText">
+    <CountedTextField
+      label="Preview text"
+      v-model="previewText"
+      :limit="PREVIEW_TEXT_LIMIT"
+      multiline
+      placeholder="Add email preview text..."
+    >
+      <template #action>
+        <AssistantSuggest field="previewText" @pick="previewText = $event" />
+      </template>
+    </CountedTextField>
   </PanelStyle>
 </template>
 <script lang="ts">
-import { computed, defineComponent, watch } from "vue";
+import { defineComponent } from "vue";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
+import CountedTextField from "@/components/canvas/fields/CountedTextField.vue";
+import AssistantSuggest from "@/components/assistant/AssistantSuggest.vue";
 import { generalStyleUpdater } from "@/composables/canvas/modifiers/general-style-updater";
+import { PREVIEW_TEXT_LIMIT } from "@/composables/project/subject-line";
 
 export default defineComponent({
   name: "SidebarPreviewTextStyle",
-  components: { PanelStyle },
-
+  components: { AssistantSuggest, CountedTextField, PanelStyle },
   setup() {
-    const name = "previewText";
-    const { modifier } = generalStyleUpdater(name);
-
-    const localValue = computed({
-      get: () => modifier.value,
-      set: (newValue) => {
-        // if (!newValue) return;
-        modifier.value = newValue;
-      },
-    });
-
-    watch(modifier, (newVal: string) => {
-      localValue.value = newVal;
-    });
-
-    return {
-      name,
-      localValue,
-    };
+    const { modifier: previewText } = generalStyleUpdater("previewText");
+    return { previewText, PREVIEW_TEXT_LIMIT };
   },
 });
 </script>

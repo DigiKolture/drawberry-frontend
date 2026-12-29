@@ -14,14 +14,27 @@ describe("a new Section's default", () => {
       id: "item1",
       name: "Image 1",
       html: "<div></div>",
-      json: [{ id: "image1_imageContainer", attributes: { style: { value: { padding: "20px 40px" } } } }],
+      json: [
+        {
+          id: "image1_imageContainer",
+          attributes: { style: { value: { padding: "20px 40px" } } },
+        },
+      ],
     };
     const { createProjectComponentObj } = project();
     // The add path passes the same array as the Section's json and the item's json.
-    const section = createProjectComponentObj("s1", "p1", item, item.json, item.html);
+    const section = createProjectComponentObj(
+      "s1",
+      "p1",
+      item,
+      item.json,
+      item.html
+    );
 
     section.json[0].attributes.style.value.padding = "0";
 
-    expect(section.defaultJson[0].attributes.style.value.padding).toBe("20px 40px");
+    expect(section.defaultJson[0].attributes.style.value.padding).toBe(
+      "20px 40px"
+    );
   });
 });

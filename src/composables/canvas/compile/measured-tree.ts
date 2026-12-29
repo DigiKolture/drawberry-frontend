@@ -74,6 +74,11 @@ export interface MeasuredNode {
   styles: MeasuredStyles;
   /** Text leaves only. */
   text?: string;
+  /**
+   * Text leaves with line breaks or inline formatting only: the content as sanitised inline
+   * HTML (`<br />`, `<strong>`, `<a href>`, …), emitted in place of the escaped `text`.
+   */
+  html?: string;
   /** Buttons and any linked leaf. */
   href?: string;
   /** Images only. */
@@ -85,6 +90,16 @@ export interface MeasuredNode {
    * one the design deliberately stretches. Absent when the image hadn't loaded.
    */
   naturalRatio?: number;
+  /**
+   * A button wider than its label and padding need: stretched to fill its cell (Banner 5's
+   * button on mobile). Drawn as a full-width block with its label centred.
+   */
+  stretched?: boolean;
+  /**
+   * Where a stretched button's label sits, observed on the Canvas: "left" or "right" when it
+   * hugs that side (its Alignment, backlog 20). Absent: centred.
+   */
+  labelAlign?: "left" | "right";
   children: MeasuredNode[];
 }
 

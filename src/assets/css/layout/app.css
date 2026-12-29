@@ -1,5 +1,15 @@
+/* Pages in this layout (All Projects) scroll as one: the banner and the list
+   move together, in a single scroll area under the app header. */
+main.main:has(> section.app__layout){
+    height: calc(100% - var(--header-height));
+}
+
 section.app__layout{
     @apply flex w-full h-full;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    background: #2D3039;
     /*filter: blur(1px);*/
     /*opacity: 80%;*/
 }
@@ -10,6 +20,8 @@ section.app__layout.with__modal{
 
 .app__container{
     @apply flex flex-col w-full;
+    min-height: 100%;
+    height: max-content;
 }
 
 .app__header{
@@ -38,6 +50,7 @@ section.app__layout.with__modal{
 }
 
 .app__body{
-    @apply flex h-full justify-center overflow-y-auto;
+    @apply flex justify-center;
+    flex: 1 0 auto;
     background: #2D3039;
 }

@@ -40,8 +40,10 @@ export default defineComponent({
 
     const { modifier } = modifiersUpdater(props, name);
 
+    // A container that stores no colour yet (every container offers one, backlog 21)
+    // starts empty; the picker can't read an undefined value.
     const color = ref({
-      hex8: modifier.value,
+      hex8: modifier.value || "",
     });
 
     watch(color, (newVal: any) => {
@@ -49,7 +51,7 @@ export default defineComponent({
     });
 
     watch(modifier, (newVal: any) => {
-      color.value.hex8 = newVal;
+      color.value.hex8 = newVal || "";
     });
 
     return {

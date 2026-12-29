@@ -1,12 +1,11 @@
 import { computed } from "vue";
 import * as cheerio from "cheerio";
+import ObjectId from "bson-objectid";
 import store from "@/store";
 import { history } from "@/composables/canvas/history";
 import { HistoryActionTypes } from "@/store/modules/history/types";
-import {
-  BREAKPOINT_SCOPED_STYLES,
-  CanvasBreakpoints,
-} from "@/store/modules/canvas/types";
+import { CanvasBreakpoints } from "@/store/modules/canvas/types";
+import { writeViewStyle } from "@/composables/canvas/elements/view-styles";
 
 export function modifiers() {
   const { updateHistory } = history();
@@ -39,25 +38,27 @@ export function modifiers() {
   };
 
   /**
-   * Makes sure the element stores `style` per breakpoint, so it can be read and written. A plain
-   * value is copied to each breakpoint. A style it doesn't store yet starts as what its markup
-   * says (or "" if nothing), so undo puts that back: the Canvas reads a stored "" as "remove
-   * this style", which would strip a value the component sets only in its markup.
+   * Makes sure the element stores `style` per view, so it can be read and written. A plain
+   * value becomes desktop's, which mobile follows. A style it doesn't store yet starts as
+   * what its markup says (or "" if nothing), so undo puts that back: the Canvas reads a
+   * stored "" as "remove this style", which would strip a value the component sets only in
+   * its markup.
    */
   const ensureStyleEntry = (element: any, style: string) => {
     const styles = element.attributes.style.value;
     const current = styles[style];
     if (current !== null && typeof current === "object") return;
-    const value = current ?? markupStyle(element.id, style);
-    styles[style] = Object.fromEntries(
-      Object.values(CanvasBreakpoints).map((bp) => [bp, value])
-    );
+    styles[style] = {
+      [CanvasBreakpoints.DESKTOP]: current ?? markupStyle(element.id, style),
+    };
   };
 
   /**
+   * Writes a style edited in the panel (see view-styles: mobile follows desktop until it's
+   * changed on mobile). Each stored value that changes is one undo entry, all in one step.
+   *
    * @param historyGroup changes made with the same group are undone and redone together
-   * @param atBreakpoint the breakpoint to write a breakpoint-scoped style to, when it isn't
-   * the one being edited
+   * @param atBreakpoint the view the edit is made on, when it isn't the one being edited
    */
   const updateStyle = (
     style: string,
@@ -66,67 +67,35 @@ export function modifiers() {
     historyGroup?: string,
     atBreakpoint?: string
   ) => {
-    const syncAcrossBreakpoints = !BREAKPOINT_SCOPED_STYLES.has(style);
-    const bp = atBreakpoint ?? breakpoint.value;
-    ensureStyleEntry(
+    const element =
       childIndex === -1
         ? focusedElement.value
-        : focusedChildrenElements.value[childIndex],
-      style
+        : focusedChildrenElements.value[childIndex];
+    if (!element) return;
+    ensureStyleEntry(element, style);
+    const changes = writeViewStyle(
+      element.attributes.style.value[style],
+      style,
+      value,
+      atBreakpoint ?? breakpoint.value
     );
-
-    if (childIndex === -1) {
+    const group =
+      historyGroup ??
+      (changes.length > 1 ? new ObjectId().toHexString() : undefined);
+    for (const change of changes)
       updateHistory({
         type: HistoryActionTypes.COMPONENT_STYLE,
         workspaceComponentItemId:
           workspaceComponents.value[focusedIndex.value].id,
-        elementId: focusedElement.value.id,
+        elementId: element.id,
         modifier: style,
-        previousValue: focusedElement.value.attributes.style.value[style][bp],
-        value,
-        breakpoint: bp,
-        group: historyGroup,
-      });
-      if (syncAcrossBreakpoints) {
-        Object.values(CanvasBreakpoints).forEach((bp) => {
-          focusedElement.value.attributes.style.value[style][bp] = value;
-        });
-      } else {
-        focusedElement.value.attributes.style.value[style][bp] = value;
-      }
-      store.dispatch("canvas/updateFocusedElement", focusedElement.value);
-    } else {
-      updateHistory({
-        type: HistoryActionTypes.COMPONENT_STYLE,
-        workspaceComponentItemId:
-          workspaceComponents.value[focusedIndex.value].id,
-        elementId: focusedChildrenElements.value[childIndex].id,
-        modifier: style,
-        previousValue:
-          focusedChildrenElements.value[childIndex].attributes.style.value[
-            style
-          ][bp],
-        value,
-        breakpoint: bp,
-        group: historyGroup,
-      });
-      if (syncAcrossBreakpoints) {
-        Object.values(CanvasBreakpoints).forEach((bp) => {
-          focusedChildrenElements.value[childIndex].attributes.style.value[
-            style
-          ][bp] = value;
-        });
-      } else {
-        focusedChildrenElements.value[childIndex].attributes.style.value[style][
-          bp
-        ] = value;
-      }
-
-      store.dispatch(
-        "canvas/updateFocusedElement",
-        focusedChildrenElements.value[childIndex]
-      );
-    }
+        previousValue: change.previous,
+        value: change.next,
+        breakpoint: change.view,
+        scoped: true,
+        group,
+      } as any);
+    store.dispatch("canvas/updateFocusedElement", element);
   };
 
   const updateAttribute = async (

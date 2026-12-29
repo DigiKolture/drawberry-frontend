@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { readViewStyle } from "@/composables/canvas/elements/view-styles";
 import { reactive } from "vue";
 // jest.mock calls below are hoisted above these imports.
 import FlexLayoutStyle from "@/components/canvas/panel/styles/layout/FlexLayoutStyle.vue";
@@ -93,8 +94,9 @@ const layoutContainer = (styles: Partial<StyleMap> = {}) => ({
   },
 });
 
+/** What a view shows for a style: mobile follows desktop until it has its own (backlog 13). */
 const stored = (prop: string, bp: Breakpoint = mockFake.breakpoint) =>
-  mockFake.focusedElement.attributes.style.value[prop][bp];
+  readViewStyle(mockFake.focusedElement.attributes.style.value[prop], bp);
 
 const render = () => mount(FlexLayoutStyle);
 
@@ -177,8 +179,8 @@ describe("Flex layout group", () => {
     await gap.setValue("32");
     await gap.trigger("change");
     expect(mockFake.undoStack[0].previousValue).toBe("12px");
-    // Mobile keeps the markup's gap rather than losing it.
-    expect(stored("gap", "mobile")).toBe("12px");
+    // Mobile has no gap of its own, so it follows desktop's new one.
+    expect(stored("gap", "mobile")).toBe("32px");
   });
 
   it("sets the gap in pixels on the breakpoint being edited", async () => {
@@ -618,14 +620,14 @@ describe("Flex layout group", () => {
       expect(wrapper.get(".flex__layout__grid").classes()).toContain("row");
     });
 
-    it("adds the alignment on the breakpoint being edited when a square is clicked", async () => {
+    it("adds the alignment when a square is clicked; mobile follows desktop", async () => {
       mockFake.focusedElement = bareContainer();
       const wrapper = render();
       await wrapper.get('[aria-label="Align middle center"]').trigger("click");
       expect(stored("justify-content", "desktop")).toBe("center");
       expect(stored("align-items", "desktop")).toBe("center");
-      expect(stored("justify-content", "mobile")).toBe("");
-      expect(stored("align-items", "mobile")).toBe("");
+      expect(stored("justify-content", "mobile")).toBe("center");
+      expect(stored("align-items", "mobile")).toBe("center");
     });
 
     it("adds a gap", async () => {
@@ -635,7 +637,7 @@ describe("Flex layout group", () => {
       await gap.setValue("16");
       await gap.trigger("change");
       expect(stored("gap", "desktop")).toBe("16px");
-      expect(stored("gap", "mobile")).toBe("");
+      expect(stored("gap", "mobile")).toBe("16px");
     });
 
     it("undoes back to no alignment set", async () => {

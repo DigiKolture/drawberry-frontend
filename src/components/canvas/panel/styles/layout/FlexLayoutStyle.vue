@@ -182,6 +182,12 @@ import {
 import { vTooltip } from "@/composables/tooltip";
 import WidthField from "@/components/canvas/panel/styles/layout/WidthField.vue";
 import { useChildWidth } from "@/composables/canvas/panel/child-width";
+import {
+  columnTexts,
+  followsColumn,
+  textAlignFor,
+} from "@/composables/canvas/panel/text-follow";
+import { writeElementStyle } from "@/composables/canvas/elements/style-writer";
 
 const DIRECTION_OPTIONS = [
   {
@@ -447,8 +453,32 @@ export default defineComponent({
       const group = new ObjectId().toHexString();
       if (next.justifyContent !== justifyContent.value)
         updateStyle("justify-content", next.justifyContent, -1, group);
-      if (next.alignItems !== alignItems.value)
+      if (next.alignItems !== alignItems.value) {
+        if (currentDirection.value === "column")
+          followWithText(alignItems.value, next.alignItems, group);
         updateStyle("align-items", next.alignItems, -1, group);
+      }
+    };
+
+    /** Texts that followed the column's old alignment take its new one (see text-follow). */
+    const followWithText = (from: string, to: string, group: string) => {
+      const index = focusedIndex.value;
+      const component = store.getters["canvas/workspaceComponents"]?.[index];
+      if (!component || !focusedElement.value) return;
+      for (const id of columnTexts(component.html, focusedElement.value.id)) {
+        const el = canvasElement(index, id);
+        // A hidden text follows too, so it matches when it's shown again.
+        if (!el) continue;
+        if (!followsColumn(getComputedStyle(el).textAlign, from)) continue;
+        writeElementStyle(
+          index,
+          id,
+          "text-align",
+          textAlignFor(to),
+          breakpoint.value,
+          group
+        );
+      }
     };
 
     onBeforeUnmount(() => {

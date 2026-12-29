@@ -168,6 +168,122 @@ test("single column: stacked blocks keep their vertical positions", async ({
   expectGeometryMatches(f, t, ["title", "sub"]);
 });
 
+test("an image's outer spacing (backlog 22) keeps the space above and below it", async ({
+  page,
+}) => {
+  // A product card: a linked image with margins above and below, then its title.
+  const flex = `
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div id="top" style="font-size:16px;line-height:24px;">New</div>
+      <a id="imageLink" href="#" style="display:block;">
+        <img id="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="display:block;width:120px;height:120px;margin-top:16px;margin-bottom:16px;">
+      </a>
+      <div id="title" style="font-size:16px;line-height:24px;">Coke Original</div>
+    </div>`;
+  const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+  expectGeometryMatches(f, t, ["top", "image", "title"]);
+  expect(
+    Math.round(t.image.y - (t.top.y + t.top.height))
+  ).toBeGreaterThanOrEqual(14);
+  expect(
+    Math.round(t.title.y - (t.image.y + t.image.height))
+  ).toBeGreaterThanOrEqual(14);
+});
+
+test.describe("Spacing and Typography set from the panel (backlog 10 and 20)", () => {
+  test("a nav link's inner and outer spacing keep its place and size", async ({
+    page,
+  }) => {
+    const flex = `
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:30px;padding:0 20px;">
+        <a id="link1" href="#" style="font-size:16px;line-height:24px;text-decoration:none;color:#111;">Menu</a>
+        <a id="link2" href="#" style="font-size:16px;line-height:24px;text-decoration:none;color:#111;padding:8px 12px;margin-top:10px;margin-bottom:10px;">Template</a>
+        <a id="link3" href="#" style="font-size:16px;line-height:24px;text-decoration:none;color:#111;">Category</a>
+      </div>`;
+    const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+    expectGeometryMatches(f, t, ["link1", "link2", "link3"]);
+    expect(
+      Math.abs(f.link2.height - t.link2.height),
+      `#link2 height: flex ${f.link2.height} vs table ${t.link2.height}`
+    ).toBeLessThanOrEqual(SIZE_TOLERANCE);
+  });
+
+  test("a footer link stacked in a column keeps its spacing", async ({
+    page,
+  }) => {
+    const flex = `
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div id="addr" style="font-size:14px;line-height:20px;">234 Remote Ville</div>
+        <a id="unsub" href="#" style="font-size:14px;line-height:20px;padding:6px 10px;margin-top:12px;">Unsubscribe</a>
+        <div id="after" style="font-size:14px;line-height:20px;">After</div>
+      </div>`;
+    const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+    expectGeometryMatches(f, t, ["addr", "unsub", "after"]);
+  });
+
+  test("a footer link filling its column keeps its alignment", async ({
+    page,
+  }) => {
+    const flex = `
+      <div style="display:flex;flex-direction:column;align-items:stretch;padding:0 30px;">
+        <div id="addr" style="font-size:14px;line-height:20px;">234 Remote Ville</div>
+        <a id="unsub" href="#" style="display:block;font-size:14px;line-height:20px;text-align:center;">Unsubscribe</a>
+      </div>`;
+    const words = (sel: string) =>
+      page.evaluate((q) => {
+        const el = document.querySelector(q) as HTMLElement;
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return Math.round(r.getBoundingClientRect().left);
+      }, sel);
+    await page.setContent(flexDoc(flex));
+    const onCanvas = await words("#unsub");
+    const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+    expectGeometryMatches(f, t, ["addr", "unsub"]);
+    expect(
+      Math.abs((await words("#tables-root #unsub")) - onCanvas)
+    ).toBeLessThanOrEqual(POS_TOLERANCE);
+  });
+
+  test("a paragraph's padding, letter spacing and alignment", async ({
+    page,
+  }) => {
+    const flex = `
+      <div style="display:flex;flex-direction:column;">
+        <div id="p1" style="font-size:16px;line-height:24px;padding:10px 30px;letter-spacing:2px;text-align:right;">Right aligned, spaced out</div>
+        <div id="p2" style="font-size:16px;line-height:24px;margin-top:14px;">Below</div>
+      </div>`;
+    const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+    expectGeometryMatches(f, t, ["p1", "p2"]);
+  });
+
+  test("a wide button's label keeps its alignment", async ({ page }) => {
+    const flex = `
+      <div style="display:flex;justify-content:center;">
+        <div id="btn" style="background-color:#5C9919;border-radius:8px;padding:13px 17px;width:240px;">
+          <a id="label" href="#" style="display:block;font-size:16px;line-height:24px;color:#fff;text-decoration:none;text-align:right;letter-spacing:1px;">Shop now</a>
+        </div>
+      </div>`;
+    // How far the words sit from the button's right edge.
+    const gapRight = (sel: string) =>
+      page.evaluate((q) => {
+        const el = document.querySelector(q) as HTMLElement;
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return (
+          el.getBoundingClientRect().right - r.getBoundingClientRect().right
+        );
+      }, sel);
+    await page.setContent(flexDoc(flex));
+    const onCanvas = await gapRight("#btn");
+    // The export draws the button as one link carrying the shape's id.
+    const { flex: f, tables: t } = await compileAndMeasure(page, flex);
+    expectGeometryMatches(f, t, ["btn"]);
+    const inEmail = await gapRight("#tables-root #btn");
+    expect(Math.abs(onCanvas - inEmail)).toBeLessThanOrEqual(POS_TOLERANCE);
+  });
+});
+
 test("multi-column row: two columns stay side by side at measured widths", async ({
   page,
 }) => {

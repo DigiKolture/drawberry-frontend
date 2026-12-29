@@ -9,6 +9,8 @@ import { scroll } from "@/composables/canvas/scroll";
 import { CanvasEditableTypes } from "@/store/modules/canvas/types";
 import { isLayoutContainer } from "@/composables/canvas/panel/flex-layout";
 import { canHaveBorders } from "@/composables/canvas/panel/borders";
+import { canHaveBackground } from "@/composables/canvas/panel/background-image";
+import { groupControls } from "@/composables/canvas/panel/element-controls";
 
 export function panel() {
   const { scrollTo } = scroll();
@@ -21,8 +23,12 @@ export function panel() {
     isContent?: boolean;
     /** Shown for any element that can take Borders, whatever its markup stores. */
     hasBorders?: boolean;
+    /** Shown for any container, which can take a background image and colour (21). */
+    hasBackground?: boolean;
     hasVisibility?: boolean;
     hasFlexLayout?: boolean;
+    /** Shown from the element controls standard (22), not from what's stored. */
+    standard?: "spacing" | "typography";
   }
 
   const tabsStyles: Record<string, TabStyles> = {
@@ -40,6 +46,7 @@ export function panel() {
       index: 1,
       styles: ["padding", "margin-top", "margin-bottom"],
       attributes: [],
+      standard: "spacing",
     },
     typography: {
       title: "Typography",
@@ -55,12 +62,14 @@ export function panel() {
       ],
       attributes: [],
       isContent: true,
+      standard: "typography",
     },
     background: {
       title: "Background",
       index: 3,
-      styles: ["background-color"],
+      styles: ["background-color", "background-image"],
       attributes: ["background"],
+      hasBackground: true,
     },
     borders: {
       title: "Borders",
@@ -110,6 +119,18 @@ export function panel() {
       canHaveBorders(focusedElement.value) ||
       (focusedChildrenElements.value ?? []).some(canHaveBorders)
   );
+
+  /** Which Spacing and Typography controls the lead and each member get (backlog 22). */
+  const controls = computed(() =>
+    groupControls(
+      focusedElement.value,
+      focusedChildrenElements.value ?? [],
+      isFocusedTheFirstElement.value
+    )
+  );
+  const anyControl = (
+    has: (c: ReturnType<typeof groupControls>["lead"]) => boolean
+  ) => has(controls.value.lead) || controls.value.members.some(has);
 
   const focusedIndex = computed(() => {
     return store.getters["canvas/focusedIndex"];
@@ -302,6 +323,12 @@ export function panel() {
   };
 
   const showTab = (tab: TabStyles) => {
+    if (tab.standard === "spacing") return anyControl((c) => !!c.spacing);
+    if (tab.standard === "typography")
+      return (
+        anyControl((c) => c.typography || c.align) ||
+        hasChildOrParentContent("textContent")
+      );
     for (const style of tab.styles) {
       const hasStyle = hasCurrentOrChildrenStyles(style);
       if (hasStyle) return true;
@@ -313,6 +340,9 @@ export function panel() {
 
     return (
       (tab.hasBorders && showsBorders.value) ||
+      (tab.hasBackground &&
+        (canHaveBackground(focusedElement.value) ||
+          (focusedChildrenElements.value ?? []).some(canHaveBackground))) ||
       (tab.hasFlexLayout &&
         (isFocusedLayoutContainer.value || isFocusedLayoutChild.value)) ||
       (tab.isContent && hasChildOrParentContent("textContent")) ||
@@ -383,6 +413,7 @@ export function panel() {
   };
 
   return {
+    controls,
     showTab,
     isFocusedLayoutContainer,
     isFocusedLayoutChild,

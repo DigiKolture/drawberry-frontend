@@ -11,6 +11,15 @@
         class="loader"
         icon="loader"
       />
+      <button
+        v-if="persistent"
+        type="button"
+        class="toast__message__close"
+        aria-label="Dismiss"
+        @click="close"
+      >
+        <BaseIcon icon="close" />
+      </button>
     </div>
   </div>
 </template>
@@ -20,6 +29,8 @@ import { computed, defineComponent, ref } from "vue";
 import store from "@/store";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
 import router from "@/router";
+import { retryImageUpload } from "@/composables/canvas/uploads/image-uploads";
+import { history } from "@/composables/canvas/history";
 
 export default defineComponent({
   name: "ToastMessage",
@@ -27,6 +38,7 @@ export default defineComponent({
 
   setup() {
     const loading = ref(false);
+    const { undo, undoStack } = history();
     const visible = computed(() => {
       return store.getters["toast/visible"];
     });
@@ -39,6 +51,9 @@ export default defineComponent({
     const data = computed(() => {
       return store.getters["toast/data"];
     });
+    // An error with Retry stays until it's used or closed here.
+    const persistent = computed(() => store.getters["toast/persistent"]);
+    const close = () => store.commit("toast/HIDE_TOAST");
 
     const toastAction = () => {
       switch (data.value.action) {
@@ -64,6 +79,20 @@ export default defineComponent({
             });
           break;
         }
+        case "retry_image_upload": {
+          store.commit("toast/HIDE_TOAST");
+          retryImageUpload(data.value.body.uploadId);
+          break;
+        }
+        case "undo_template": {
+          store.commit("toast/HIDE_TOAST");
+          // Only while the Template is still the last change: never undo something newer.
+          const last = undoStack.value[undoStack.value.length - 1] as
+            | { group?: string }
+            | undefined;
+          if (last?.group === data.value.body.group) undo();
+          break;
+        }
         case "undo_folder": {
           loading.value = true;
           store
@@ -84,6 +113,8 @@ export default defineComponent({
       message,
       type,
       data,
+      persistent,
+      close,
       loading,
       toastAction,
     };

@@ -127,6 +127,14 @@ export default defineComponent({
       const containerRect = componentContainer.getBoundingClientRect();
       const elementRect = element.getBoundingClientRect();
 
+      // Hidden so it takes no space: nothing on the Canvas to frame. Its box is 0×0 at
+      // the Canvas's corner, where the controls used to float.
+      if (elementRect.width === 0 && elementRect.height === 0) {
+        elementPositionStyle.value = { display: "none" };
+        focusedElementRef.value = element;
+        return;
+      }
+
       elementPositionStyle.value = {
         top: `${elementRect.top - containerRect.top}px`,
         left: `${elementRect.left - containerRect.left}px`,

@@ -10,40 +10,26 @@
   </PanelStyle>
 </template>
 <script lang="ts">
-import { computed, defineComponent, watch } from "vue";
+import { computed, defineComponent } from "vue";
 import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
-import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
-import { HistoryActionTypes } from "@/store/modules/history/types";
 import PanelStyle from "@/components/canvas/panel/styles/PanelStyle.vue";
 import store from "@/store";
+import {
+  Visibility,
+  visibilityOf,
+} from "@/composables/canvas/elements/layer-visibility";
+import { setLayerVisibility } from "@/composables/canvas/panel/visibility-writer";
 
 export default defineComponent({
   name: "VisibilityStyle",
   components: { PanelStyle, BaseSegmentedControl },
-  props: {
-    childId: {
-      type: String,
-      default: "",
-      required: false,
-    },
-    childIndex: {
-      type: Number,
-      default: -1,
-      required: false,
-    },
-  },
 
-  setup(props) {
+  setup() {
     const name = "visibility";
-    const { modifier } = modifiersUpdater(
-      props,
-      name,
-      HistoryActionTypes.COMPONENT_CONTENT
+    const focusedElement = computed(
+      () => store.getters["canvas/focusedElement"]
     );
-
-    const focusedChildrenElements = computed(() => {
-      return store.getters["canvas/focusedChildrenElements"];
-    });
+    const modifier = computed(() => visibilityOf(focusedElement.value));
 
     const alignOptions = [
       {
@@ -63,14 +49,16 @@ export default defineComponent({
       },
     ];
 
-    watch(modifier, (newVal) => {
-      for (const child of focusedChildrenElements.value) {
-        child[name] = newVal;
-      }
-    });
-
-    const changeVisibility = (option: string) => {
-      modifier.value = option;
+    // The whole layer (the element and what it's drawn with, such as the link around an
+    // icon) changes together, as one undo step.
+    const changeVisibility = (option: Visibility) => {
+      const index = store.getters["canvas/focusedIndex"];
+      const component = store.getters["canvas/workspaceComponents"]?.[index];
+      if (!component || !focusedElement.value) return;
+      setLayerVisibility(
+        { componentItemId: component.id, elementId: focusedElement.value.id },
+        option
+      );
     };
 
     return {

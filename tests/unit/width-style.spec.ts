@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { readViewStyle } from "@/composables/canvas/elements/view-styles";
 import { nextTick, reactive } from "vue";
 // jest.mock calls below are hoisted above these imports.
 import WidthStyle from "@/components/canvas/panel/styles/layout/WidthStyle.vue";
@@ -84,8 +85,9 @@ const canvas = (
     `</div></div>`;
 };
 
+/** What a view shows for a style: mobile follows desktop until it has its own (backlog 13). */
 const stored = (prop: string, bp: Breakpoint = mockFake.breakpoint) =>
-  mockFake.focusedElement.attributes.style.value[prop]?.[bp];
+  readViewStyle(mockFake.focusedElement.attributes.style.value[prop], bp);
 
 /** Draws the stored styles on the Canvas, as the canvas's update_dom does after a change. */
 const redraw = (id = "cta") => {
@@ -153,12 +155,13 @@ describe("Width group", () => {
     expect(wrapper.find(".width__style").exists()).toBe(false);
   });
 
-  it("Fill writes the row version on the breakpoint being edited, in one undo step", async () => {
+  it("Fill writes the row version on desktop, which mobile follows, in one undo step", async () => {
     const wrapper = await render();
     await choose(wrapper, "Fill");
     expect(stored("flex", "desktop")).toBe("1 1 0px");
     expect(stored("max-width", "desktop")).toBe("none");
-    expect(stored("flex", "mobile")).toBe("");
+    // Mobile has no width of its own, so it follows desktop.
+    expect(stored("flex", "mobile")).toBe("1 1 0px");
     expect(mockFake.undoStack).toHaveLength(5);
     expect(new Set(mockFake.undoStack.map((a) => a.group)).size).toBe(1);
     expect(mockFake.undoStack.every((a) => a.breakpoint === "desktop")).toBe(
@@ -224,8 +227,8 @@ describe("Width group", () => {
     await choose(wrapper, "Fixed");
     const flex = mockFake.undoStack.find((a) => a.modifier === "flex");
     expect(flex.previousValue).toBe("1 1 33.333%");
-    // The breakpoint not being edited keeps the markup's value.
-    expect(stored("flex", "mobile")).toBe("1 1 33.333%");
+    // Mobile has no width of its own, so it follows desktop's new one.
+    expect(stored("flex", "mobile")).toBe(stored("flex", "desktop"));
   });
 
   it("shows a component's own sizing as Custom, in plain words", async () => {

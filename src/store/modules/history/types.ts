@@ -28,6 +28,8 @@ export interface BaseHistoryAction {
   timestamp?: number; //in milliseconds
   /** Actions sharing a group are one undo step (e.g. both axes of an alignment change). */
   group?: string;
+  /** Undo only on `breakpoint`, even for a style the panel keeps in sync across breakpoints. */
+  scoped?: boolean;
 }
 
 export enum HistoryComponentUpdateTypes {
@@ -60,6 +62,8 @@ export interface ProjectComponentAddDeleteHistoryAction {
   positionIndex: number;
   modifier?: string;
   timestamp?: number;
+  /** Actions sharing a group are one undo step (e.g. every Section of a Template). */
+  group?: string;
 }
 
 export interface ProjectComponentModifyPositionHistoryAction {

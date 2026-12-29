@@ -43,3 +43,19 @@
     line-height: 18px;
 }
 
+.toast__message .toast__message__close{
+    @apply flex items-center justify-center no-underline;
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+    opacity: 0.6;
+}
+
+.toast__message .toast__message__close:hover{
+    opacity: 1;
+}
+
+.toast__message .toast__message__close svg{
+    width: 12px;
+    height: 12px;
+}

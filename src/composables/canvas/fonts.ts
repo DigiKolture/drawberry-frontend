@@ -1,3 +1,4 @@
+import { styleValueAt } from "@/composables/canvas/modifiers/style-value";
 import { computed } from "vue";
 import store from "@/store";
 
@@ -63,9 +64,11 @@ export function fonts() {
           obj.attributes.style.value &&
           obj.attributes.style.value["font-family"]
         ) {
-          const fontFamilyValue: string = obj.attributes.style.value[
-            "font-family"
-          ][breakpoint.value] as string;
+          const fontFamilyValue: string =
+            styleValueAt(
+              obj.attributes.style.value["font-family"],
+              breakpoint.value
+            ) || "";
           const fontFamilyName: string = fontFamilyValue
             .split(",")[0]
             .replace(/'/g, "")

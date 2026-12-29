@@ -1,4 +1,5 @@
 import { canvas } from "@/composables/canvas/canvas";
+import { tidyJson } from "@/composables/canvas/elements/view-styles";
 
 export function project() {
   const { removeClasses } = canvas();
@@ -16,9 +17,12 @@ export function project() {
       project: projectId,
       componentItem: componentItem.id,
       componentItemName: componentItem.name,
-      json,
+      // Mobile values equal to desktop's follow desktop (backlog 13).
+      json: tidyJson(json),
       html,
-      defaultJson: componentItem.json,
+      // Its own copy: the add path passes this same array as json, and edits to the
+      // Section would otherwise edit the library version it was made from.
+      defaultJson: JSON.parse(JSON.stringify(componentItem.json)),
       defaultHtml: componentItem.html,
       version: componentItem.version,
       componentItemHistory: componentItem.componentItemHistory,
@@ -54,7 +58,9 @@ export function project() {
         project: projectComponent.project,
         componentItem: projectComponent.componentItem.id,
         componentItemName: projectComponent.componentItem.name,
-        json: projectComponent.json,
+        // Saved before mobile followed desktop: mobile values equal to desktop's are
+        // dropped so they follow it now. Nothing looks different (backlog 13).
+        json: tidyJson(projectComponent.json),
         html: projectComponent.html,
         // The library version the Section was made from. Not the Section itself: saves
         // send this back, and upgrades measure the user's edits against it.

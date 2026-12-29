@@ -1,3 +1,4 @@
+import { undoViewStyle } from "@/composables/canvas/elements/view-styles";
 import store from "@/store";
 import { computed } from "vue";
 import { helpers } from "@/composables/helpers";
@@ -14,7 +15,6 @@ import {
 } from "@/store/modules/history/types";
 import { focus } from "@/composables/canvas/focus";
 import {
-  BREAKPOINT_SCOPED_STYLES,
   CanvasBreakpoints,
   CanvasEditableTypes,
 } from "@/store/modules/canvas/types";
@@ -244,7 +244,10 @@ export function history() {
     undo: boolean
   ) => {
     const { modifier } = action;
-    store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "style");
+    // A grouped style change came with other changes (e.g. a Template's Sections), so
+    // the Styles panel isn't where the user is looking.
+    if (!action.group)
+      store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", "style");
     style.value[modifier] = undo ? action.previousValue : action.value;
     return style.value;
   };
@@ -345,13 +348,10 @@ export function history() {
     const element = workspaceComponent.json[elementIndex];
 
     if (type === HistoryActionTypes.COMPONENT_STYLE) {
-      const breakpoints =
-        action.breakpoint && BREAKPOINT_SCOPED_STYLES.has(modifier)
-          ? [action.breakpoint]
-          : Object.values(CanvasBreakpoints);
-      breakpoints.forEach((bp) => {
-        element.attributes.style.value[modifier][bp] = value;
-      });
+      const styles = element.attributes.style.value;
+      if (styles[modifier] === null || typeof styles[modifier] !== "object")
+        styles[modifier] = {};
+      undoViewStyle(styles[modifier], modifier, action, value);
       return await updateElementFocusAndScroll(
         componentIndex,
         element,

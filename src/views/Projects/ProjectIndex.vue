@@ -30,7 +30,7 @@ export default defineComponent({
   setup() {
     const title = "All Projects";
     const description =
-      "Manage your projects, create or add projects to folders.";
+      "Start from scratch or from a template, and find all your emails here.";
 
     const loading = ref(false);
 

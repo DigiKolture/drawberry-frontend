@@ -20,6 +20,24 @@ describe("histories sent with a save", () => {
     expect(grouped).toHaveProperty("group"); // the editor's own undo stack is untouched
   });
 
+  it("leaves out the one-breakpoint flag, which the backend rejects too", () => {
+    const linked = {
+      type: HistoryActionTypes.COMPONENT_STYLE,
+      modifier: "text-align",
+      value: "center",
+      breakpoint: "mobile",
+      scoped: true,
+      group: "6b02cd5522ea929125c268f2",
+    } as any;
+    const [saved] = historiesForSave([linked]);
+    expect(saved).not.toHaveProperty("scoped");
+    expect(saved).not.toHaveProperty("group");
+    expect(saved).toMatchObject({
+      modifier: "text-align",
+      breakpoint: "mobile",
+    });
+  });
+
   it("keeps actions without a group as they are", () => {
     const plain = {
       type: HistoryActionTypes.COMPONENT_STYLE,

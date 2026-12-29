@@ -2,6 +2,7 @@ import { ActionTree } from "vuex";
 import { ProjectState } from "@/store/modules/projects/types";
 import { RootState } from "@/store/types";
 import AxiosClient from "@/services/api";
+import { fetchAllPages } from "@/services/api/fetch-all-pages";
 import { updateDom } from "@/composables/canvas/update_dom";
 import router from "@/router";
 
@@ -12,12 +13,18 @@ export const actions: ActionTree<ProjectState, RootState> = {
     const params = {
       sort: "-updatedAt",
     };
-    return AxiosClient.get(`${baseUrl}`, { params })
-      .then((res: any) => {
-        const data = res.data;
+    // Every page: the endpoint returns 10 rows unless asked for more (backlog 27).
+    return fetchAllPages(
+      (pageParams) =>
+        AxiosClient.get(`${baseUrl}`, { params: pageParams }).then(
+          (res: any) => res.data
+        ),
+      params
+    )
+      .then((data: any) => {
         commit("SET_PROJECTS", data.data.rows);
         commit("SET_FILTERED_PROJECTS", data.data.rows);
-        return res.data;
+        return data;
       })
       .catch((err: any): any => {
         if (err instanceof Error) {

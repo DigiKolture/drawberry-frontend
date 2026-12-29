@@ -1,14 +1,5 @@
 <template>
   <div class="projects__header">
-    <button
-      id="modals-trigger"
-      @click="createProject"
-      class="projects__header__create"
-    >
-      <BaseIcon icon="add" />
-      <span>Create new project</span>
-    </button>
-
     <div
       class="projects__header__search"
       :class="{
@@ -36,7 +27,6 @@
 import { computed, defineComponent, ref, watch } from "vue";
 import BaseIcon from "@/components/icon/BaseIcon.vue";
 import store from "@/store";
-import router from "@/router";
 
 export default defineComponent({
   name: "ProjectsHeader",
@@ -85,24 +75,12 @@ export default defineComponent({
       store.commit("projects/SET_FILTERED_PROJECTS", projects.value);
     };
 
-    const createProject = async () => {
-      await store
-        .dispatch("projects/storeProject", {
-          name: "Untitled project",
-        })
-        .then((data) => {
-          store.commit("projects/SET_PROJECT", data.project);
-          router.push({ name: "Canvas", params: { id: data.project.id } });
-        });
-    };
-
     return {
       searchName,
       isInputFocused,
       blur,
       focus,
       reset,
-      createProject,
     };
   },
 });

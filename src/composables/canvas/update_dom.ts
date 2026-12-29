@@ -136,24 +136,36 @@ export function updateDom() {
       el.html(elementJson.textContent);
     }
 
-    switch (elementJson.visibility) {
-      case ProjectComponentElementsVisibilities.SHOW: {
-        // Resets to default if visible
-        const styleAttr = el.attr("style") || "";
-        const hasDisplayNone = styleAttr.match(/display\s*:\s*none/i) !== null;
-        if (hasDisplayNone) {
-          el.css("display", "").css("visibility", "");
-        } else {
-          el.css("visibility", "");
-        }
-        break;
+    // Hiding never touches the element's own layout (backlog 09). "Takes no space" sets
+    // display:none and remembers the display it replaced; showing it again, or hiding it
+    // while keeping its space, puts that display back. Keeping its space used to clear the
+    // display altogether, so a flex container became a block, lost its gap and changed size.
+    const SHOWN_DISPLAY = "data-shown-display";
+    const restoreDisplay = () => {
+      const styleAttr = el.attr("style") || "";
+      if (/display\s*:\s*none/i.test(styleAttr)) {
+        el.css(
+          "display",
+          flattenedStyle.display || el.attr(SHOWN_DISPLAY) || ""
+        );
       }
-      case ProjectComponentElementsVisibilities.GHOST:
-        el.css("visibility", "hidden").css("display", "");
+      el.removeAttr(SHOWN_DISPLAY);
+    };
+    switch (elementJson.visibility) {
+      case ProjectComponentElementsVisibilities.SHOW:
+        restoreDisplay();
+        el.css("visibility", "");
         break;
-      case ProjectComponentElementsVisibilities.NONE:
+      case ProjectComponentElementsVisibilities.GHOST:
+        restoreDisplay();
+        el.css("visibility", "hidden");
+        break;
+      case ProjectComponentElementsVisibilities.NONE: {
+        const shown = el.css("display");
+        if (shown && shown !== "none") el.attr(SHOWN_DISPLAY, shown);
         el.css("display", "none").css("visibility", "");
         break;
+      }
       default:
         break;
     }

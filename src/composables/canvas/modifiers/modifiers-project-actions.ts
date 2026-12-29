@@ -27,20 +27,35 @@ export function modifiersProjectActions() {
   });
 
   /**
-   * @param componentItem
+   * @param componentItem - the Component item the new Section is linked to
    * @param positionIndex
+   * @param options.content - the Section's own html and json, e.g. a Template Section's;
+   *   the Component item's are still its defaults, so a later Library upgrade keeps them.
+   *   Its fonts, corners and shadow are kept as they are: they're part of its design, so
+   *   the project's font and layout don't apply to it.
+   * @param options.group - a history group, so several adds undo as one step
+   * @param options.save - false to leave saving to the caller, after several adds
    */
-  const addProjectComponent = (componentItem: any, positionIndex: number) => {
+  const addProjectComponent = (
+    componentItem: any,
+    positionIndex: number,
+    options: {
+      content?: { html: string; json: any[] };
+      group?: string;
+      save?: boolean;
+    } = {}
+  ) => {
     const projectId = route.params.id as string;
 
     const projectComponentId = new ObjectId().toHexString();
     const componentItemCopy = copyObject(componentItem);
+    const content = options.content
+      ? JSON.parse(JSON.stringify(options.content))
+      : componentItemCopy;
 
-    const { html, json } = updateComponentBorder(
-      style.value.layout,
-      componentItemCopy.json,
-      componentItemCopy.html
-    );
+    const { html, json } = options.content
+      ? content
+      : updateComponentBorder(style.value.layout, content.json, content.html);
 
     const projectComponent = createProjectComponentObj(
       projectComponentId,
@@ -57,6 +72,7 @@ export function modifiersProjectActions() {
       projectComponent,
       positionIndex: positionIndex,
       workspaceComponentItemId: projectComponentId,
+      group: options.group,
     });
 
     workspaceComponents.value.splice(positionIndex, 0, projectComponent);
@@ -71,15 +87,17 @@ export function modifiersProjectActions() {
     // sidebar still resets weights on purpose — see SidebarFontStyle.)
     // Every breakpoint: the project font is project-wide, and writing only the one being
     // viewed left a component added on Mobile carrying the catalog font on Desktop.
-    store.commit("canvas/UPDATE_PROJECT_COMPONENTS_STYLE", {
-      projectIndex: positionIndex,
-      style: {
-        "font-family": style.value.fontFamily,
-      },
-      breakpoints: Object.values(CanvasBreakpoints),
-    });
+    if (!options.content)
+      store.commit("canvas/UPDATE_PROJECT_COMPONENTS_STYLE", {
+        projectIndex: positionIndex,
+        style: {
+          "font-family": style.value.fontFamily,
+        },
+        breakpoints: Object.values(CanvasBreakpoints),
+      });
 
-    store.dispatch("canvas/updateProjectComponentsAndStyles").then();
+    if (options.save !== false)
+      store.dispatch("canvas/updateProjectComponentsAndStyles").then();
   };
 
   /**
@@ -119,7 +137,8 @@ export function modifiersProjectActions() {
     // store.dispatch("canvas/updateProjectComponentsAndStyles");
   };
 
-  const deleteProjectComponent = (positionIndex: number) => {
+  /** @param group - a history group, so several changes undo as one step */
+  const deleteProjectComponent = (positionIndex: number, group?: string) => {
     const projectComponent = workspaceComponents.value[positionIndex];
 
     store.commit("canvas/SET_CURRENT_HOVER_ELEMENT", {
@@ -132,13 +151,14 @@ export function modifiersProjectActions() {
       projectComponent,
       positionIndex,
       workspaceComponentItemId: projectComponent.id,
+      group,
     });
 
     workspaceComponents.value.splice(positionIndex, 1);
     store.commit("canvas/SET_WORKSPACE_COMPONENTS", workspaceComponents.value);
 
     if (workspaceComponents.value.length == 0) {
-      store.commit("SET_HAS_WORKSPACE_COMPONENTS", false);
+      store.commit("canvas/SET_HAS_WORKSPACE_COMPONENTS", false);
     }
 
     //Delete project component from the backend

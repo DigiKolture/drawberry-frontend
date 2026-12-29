@@ -760,6 +760,24 @@ describe("emit(MeasuredTree)", () => {
       );
     });
 
+    it("measures its spacers from inside the border, so the pill keeps its size", () => {
+      // The rect is border-box, and the table draws the border itself. Counting the border
+      // in the spacers too made the pill 2px taller and wider than the Canvas: label at
+      // 8px from the top edge is 1px border + 7px padding, so the spacer is 7, not 8.
+      const $ = load(emit(pill));
+      const rows = $("#seeMore > tbody > tr");
+      expect(rows.first().find("td").attr("height")).toBe("7");
+      expect(rows.last().find("td").attr("height")).toBe("7");
+      const cells = $("#seeMore table")
+        .first()
+        .find("tr")
+        .first()
+        .children("td");
+      const widths = cells.toArray().map((td) => Number($(td).attr("width")));
+      expect(widths[0]).toBe(12);
+      expect(widths.reduce((a, b) => a + b, 0)).toBe(110);
+    });
+
     it("wraps a linked container's table in its link so it stays clickable", () => {
       const $ = load(emit(pill));
       const link = $("#seeMore").closest("a");
@@ -906,6 +924,133 @@ describe("emit(MeasuredTree)", () => {
         })
       );
       expect(emit(t)).toMatchSnapshot();
+    });
+  });
+
+  describe("Sections pair by their Canvas slot", () => {
+    // A placed Section: the Canvas list item, its slot, and a coloured block inside.
+    const section = (slot: number, y: number, width: number, h = 40) =>
+      node("container", [0, y, width, h], {
+        id: "", // the Canvas list item has no id
+        children: [
+          node("container", [0, y, width, h], {
+            id: `workspace-component-item-${slot}`,
+            children: [
+              node("text", [0, y, width, h], {
+                id: `s${slot}_text`,
+                text: `Section ${slot}`,
+              }),
+            ],
+          }),
+        ],
+      });
+    const page = (width: number, sections: MeasuredNode[]) =>
+      tree(
+        width,
+        node("root", [0, 0, width, sections.length * 40], {
+          id: "canvas-workspace-items-container",
+          children: sections,
+        })
+      );
+
+    it("keeps a Section shown only on mobile, in its place, and the rest paired", () => {
+      // Slot 1 is empty on desktop (everything in it hidden there), so desktop has one
+      // Section fewer. Pairing by position put slot 2 against slot 1 and lost mobile.
+      const desktop = page(600, [section(0, 0, 600), section(2, 40, 600)]);
+      const mobile = page(367, [
+        section(0, 0, 367),
+        section(1, 40, 367),
+        section(2, 80, 367),
+      ]);
+      const body = emit(desktop, mobile);
+      const $ = load(body);
+      expect($(".pc-m #s1_text").length).toBe(1);
+      expect($(".pc-d #s1_text").length).toBe(0);
+      // Slot 1 sits between 0 and 2.
+      expect(body.indexOf("s0_text")).toBeLessThan(body.indexOf("s1_text"));
+      expect(body.indexOf("s1_text")).toBeLessThan(body.indexOf("s2_text"));
+      // Slot 2 kept its own mobile rules instead of a restack against slot 1.
+      expect($(".pc-m #s2_text").length).toBe(0);
+      expect(collectMediaQuery(desktop, mobile)).toContain(
+        "#workspace-component-item-2{max-width:367px!important}"
+      );
+    });
+
+    it("hides on mobile a Section shown only on desktop", () => {
+      const desktop = page(600, [section(0, 0, 600), section(1, 40, 600)]);
+      const mobile = page(367, [section(0, 0, 367)]);
+      const $ = load(emit(desktop, mobile));
+      expect($(".pc-d #s1_text").length).toBe(1);
+      expect($(".pc-m #s1_text").length).toBe(0);
+      expect(collectMediaQuery(desktop, mobile)).toContain(
+        ".pc-d { display: none !important; }"
+      );
+    });
+  });
+
+  describe("mobile: stretched buttons and small gaps", () => {
+    // One Section holding a column of a title, a price 4px below it, and a button.
+    const section = (
+      width: number,
+      priceGap: number,
+      buttonWidth: number,
+      stretched: boolean
+    ) =>
+      node("container", [0, 0, width, 200], {
+        id: "product",
+        children: [
+          node("text", [0, 0, width, 34], { id: "title", text: "MacBook" }),
+          node("text", [0, 34 + priceGap, 80, 24], {
+            id: "price",
+            text: "₦570,000",
+          }),
+          node("button", [0, 100, buttonWidth, 50], {
+            id: "buy",
+            text: "Buy now",
+            href: "https://example.com",
+            stretched,
+            styles: { backgroundColor: "rgb(92, 153, 25)" },
+          }),
+        ],
+      });
+    const page = (width: number, s: MeasuredNode) =>
+      tree(
+        width,
+        node("root", [0, 0, width, 200], {
+          id: "canvas-workspace-items-container",
+          children: [s],
+        })
+      );
+
+    it("fills the cell with a button the mobile Canvas stretches", () => {
+      const desktop = page(600, section(600, 4, 108, false));
+      const mobile = page(367, section(367, 4, 367, true));
+      const style = load(emit(desktop, mobile))("#buy").attr("style") || "";
+      expect(style).toContain("display: inline-block");
+      expect(collectMediaQuery(desktop, mobile)).toContain(
+        "#buy{display:block!important}"
+      );
+    });
+
+    it("draws a button stretched on desktop as a centred block", () => {
+      const desktop = page(600, section(600, 4, 600, true));
+      const style = load(emit(desktop))("#buy").attr("style") || "";
+      expect(style).toContain("display: block");
+      expect(style).toContain("text-align: center");
+    });
+
+    it("keeps a 4px gap on mobile, and drops one that's gone", () => {
+      const desktop = page(600, section(600, 4, 108, false));
+      const same = collectMediaQuery(
+        desktop,
+        page(367, section(367, 4, 108, false))
+      );
+      expect(same).not.toContain("display:none");
+      const gone = collectMediaQuery(
+        desktop,
+        page(367, section(367, 0, 108, false))
+      );
+      expect(gone).toContain("display:none");
     });
   });
 });

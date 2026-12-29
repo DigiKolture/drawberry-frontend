@@ -9,4 +9,6 @@ export interface ToastState {
   message: string;
   type: string;
   data: ToastDataType;
+  /** Stays up until its button is used or it's closed (an error with Retry). */
+  persistent: boolean;
 }

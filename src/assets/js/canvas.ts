@@ -3,8 +3,11 @@ export const ui = {
     this.closeComponentItemsWhenWorkspaceIsClicked();
   },
 
-  changeComponentItemsStatus(show = true): void {
-    const componentItems = document.getElementById("component-items");
+  /** Shows the flyout with the given id; hiding hides both the Components and Templates ones. */
+  changeComponentItemsStatus(show = true, id = "component-items"): void {
+    if (!show && id === "component-items")
+      this.changeComponentItemsStatus(false, "template-items");
+    const componentItems = document.getElementById(id);
     if (componentItems) {
       if (show) {
         if (componentItems.classList.contains("hide")) {

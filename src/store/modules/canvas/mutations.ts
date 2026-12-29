@@ -1,3 +1,4 @@
+import { writeViewStyle } from "@/composables/canvas/elements/view-styles";
 import { MutationTree } from "vuex";
 import {
   CanvasLoadingState,
@@ -15,6 +16,19 @@ import { helpers } from "@/composables/helpers";
 const { updateElementDom } = updateDom();
 const { updateComponentBorder } = canvas();
 const { isObject } = helpers();
+
+/** Writes a style as edited on one view (see view-styles); a plain value becomes desktop's. */
+const writeStyleOn = (
+  element: any,
+  property: string,
+  value: any,
+  breakpoint: string
+) => {
+  const styles = element.attributes.style.value;
+  if (styles[property] === null || typeof styles[property] !== "object")
+    styles[property] = { [CanvasBreakpoints.DESKTOP]: styles[property] };
+  writeViewStyle(styles[property], property, value, breakpoint);
+};
 
 export const mutations: MutationTree<CanvasState> = {
   SET_NAVIGATED_FROM_PREVIEW(state: CanvasState, data: boolean) {
@@ -225,7 +239,7 @@ export const mutations: MutationTree<CanvasState> = {
           property in element.attributes.style.value
         ) {
           for (const breakpoint of targets) {
-            element.attributes.style.value[property][breakpoint] = value;
+            writeStyleOn(element, property, value, breakpoint);
           }
         }
       //TODO: Create an update element dom for array of elements
@@ -251,7 +265,7 @@ export const mutations: MutationTree<CanvasState> = {
             property in element.attributes.style.value
           ) {
             for (const breakpoint of breakpoints) {
-              element.attributes.style.value[property][breakpoint] = value;
+              writeStyleOn(element, property, value, breakpoint);
             }
           }
         //TODO: Create an update element dom for array of elements

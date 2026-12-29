@@ -118,6 +118,20 @@ div.components__container{
     padding-left: 24px;
 }
 
+/* Components | Templates, above the Category list. */
+.components__tabs{
+    margin: 24px 24px 0 24px;
+}
+
+.components__tabs + .components__container{
+    padding-top: 16px;
+}
+
+/* Whole emails: a little more room between them than between components. */
+.template__items__container{
+    row-gap: 20px;
+}
+
 .components__title{
     @apply uppercase;
     font-weight: 500;
@@ -187,7 +201,7 @@ div.components__container{
        instead of transform: scale() because it also shrinks the layout
        box, so there's no leftover whitespace or overflow to compensate. */
     width: 600px;
-    zoom: 0.7;
+    zoom: 0.5;
 }
 
 
@@ -237,4 +251,69 @@ div.components__container{
     font-size: 14px;
     line-height: 20px;
     color: var(--color-grey-10);
+}
+
+/* A Template card: the top of the email at the card's full width, the name under it.
+   Only the bottom is cut off, never the sides. */
+.template__card{
+    @apply relative cursor-pointer;
+    width: 300px;
+    border-radius: 4px;
+}
+
+.template__card:focus-visible{
+    outline: 2px solid #1873CD;
+    outline-offset: 2px;
+}
+
+.template__card__thumb{
+    height: 380px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1px #45485699;
+}
+
+.template__card:hover .template__card__thumb{
+    box-shadow: 0 0 0 2px #1873CD;
+}
+
+/* The email's links and buttons are a picture here. */
+.template__card__thumb > *{
+    pointer-events: none;
+}
+
+.template__card__name{
+    margin-top: 8px;
+    color: #FFFFFF;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+}
+
+.template__card__preview{
+    @apply absolute opacity-0;
+    top: 8px;
+    right: 8px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #1E1F26E6;
+    color: #FFFFFF;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    transition: opacity .12s ease;
+}
+
+.template__card:hover .template__card__preview,
+.template__card:focus-within .template__card__preview{
+    @apply opacity-100;
+}
+
+.template__card__preview:hover{
+    background: #1E1F26;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .template__card__preview{ transition: none; }
 }

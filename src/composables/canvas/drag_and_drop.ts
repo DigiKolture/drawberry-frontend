@@ -5,11 +5,14 @@ import { focus } from "@/composables/canvas/focus";
 import { HistoryActionTypes } from "@/store/modules/history/types";
 import { history } from "@/composables/canvas/history";
 import { modifiersProjectActions } from "@/composables/canvas/modifiers/modifiers-project-actions";
+import { useAddTemplate } from "@/composables/canvas/templates";
+import type { Template } from "@/store/modules/templates";
 const { updateHistory } = history();
 
 export function drag_and_drop() {
   const intervalId = ref<number | null>(null);
   const { addProjectComponent } = modifiersProjectActions();
+  const { addTemplate } = useAddTemplate();
 
   const { removeCurrentFocus, removeFocus, removeAllFocus } = focus();
   const SCROLL_INTERVAL = 50; // ms between scroll events
@@ -57,6 +60,21 @@ export function drag_and_drop() {
     store.commit("components/SET_SIDEBAR_COMPONENT_DATA", {
       index: itemIndex,
       source: "from-sidebar",
+    });
+  };
+
+  /** Starts dragging a Template from the Templates tab: it drops like a component. */
+  const dragTemplateToCanvas = (e: any, template: Template) => {
+    const isParent = checkIfParentIsBeenDragged(e);
+    if (!isParent) return;
+
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.dropEffect = "move";
+
+    store.commit("templates/SET_DRAGGED_TEMPLATE", template);
+    store.commit("components/SET_SIDEBAR_COMPONENT_DATA", {
+      index: null,
+      source: "from-templates",
     });
   };
 
@@ -113,6 +131,13 @@ export function drag_and_drop() {
       removeFocus();
       await moveComponentItem(e, toIndex, projectId);
       // focusComponentElement(toIndex, 0);
+    } else if (type === "from-templates") {
+      const template = store.getters["templates/draggedTemplate"];
+      ui.changeComponentItemsStatus(false);
+      removeCurrentFocus();
+      removeFocus();
+      if (template && projectId) addTemplate(template, toIndex);
+      store.commit("templates/SET_DRAGGED_TEMPLATE", null);
     } else {
       const fromComponentItemIndex =
         store.getters["components/draggedComponentItemIndex"];
@@ -216,6 +241,7 @@ export function drag_and_drop() {
 
   return {
     dragComponentItemToCanvas,
+    dragTemplateToCanvas,
     moveComponentItem,
     checkIfParentIsBeenDragged,
     upsertComponentItem,

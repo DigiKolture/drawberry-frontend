@@ -2,6 +2,7 @@
   <PanelStyleTabs @update="updateTab" :titles="titles">
     <BaseMediaImageUpload
       v-model="src"
+      :upload-target="uploadTarget"
       @update="updateImage"
       v-if="activeIndex === 0"
     />
@@ -64,6 +65,11 @@ export default defineComponent({
       required: false,
       type: Boolean,
       default: true,
+    },
+    // Passed to BaseMediaImageUpload: where a background upload lands (backlog 24).
+    uploadTarget: {
+      type: Function,
+      default: null,
     },
   },
   setup(props, { emit }) {

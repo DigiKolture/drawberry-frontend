@@ -49,6 +49,8 @@ import {
 } from "@/store/modules/canvas/types";
 import EmailPreviewModal from "@/components/header/preview/EmailPreviewModal.vue";
 import { history } from "@/composables/canvas/history";
+import { useAddTemplate } from "@/composables/canvas/templates";
+import { applyPendingTemplate } from "@/composables/project/start";
 import { useRoute } from "vue-router";
 import router from "@/router";
 
@@ -76,6 +78,7 @@ export default defineComponent({
     const projectId = route.params.id;
 
     const { undo, redo, canUndo } = history();
+    const { addTemplate } = useAddTemplate();
 
     const saveStatus = computed(() => {
       return store.getters["canvas/saveStatus"];
@@ -109,6 +112,8 @@ export default defineComponent({
       // Await asynchronous tasks and set project data
       await Promise.all([
         store.dispatch("components/getComponents"),
+        // Templates are optional: the Canvas opens without them if they fail to load.
+        store.dispatch("templates/getTemplates").catch(() => undefined),
         store.dispatch("canvas/getGoogleFonts"),
         store
           .dispatch("canvas/getProjectComponentItems", projectId)
@@ -124,6 +129,9 @@ export default defineComponent({
           .catch(() => undefined),
         store.dispatch("assistant/open", projectId).catch(() => undefined),
       ]);
+
+      // A project just started from a Template gets its Sections and styles now.
+      applyPendingTemplate(projectId, addTemplate);
 
       //Set navigated from preview to false after navigation has been handled
       store.commit("canvas/SET_NAVIGATED_FROM_PREVIEW", false);

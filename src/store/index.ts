@@ -14,6 +14,7 @@ import history from "@/store/modules/history";
 import element from "@/store/modules/element";
 import workspace from "@/store/modules/workspace";
 import assistant from "@/store/modules/assistant";
+import templates from "@/store/modules/templates";
 import createPersistedState from "vuex-persistedstate";
 
 export default createStore({
@@ -39,6 +40,7 @@ export default createStore({
     element,
     workspace,
     assistant,
+    templates,
   },
   plugins: [
     createPersistedState({
@@ -54,6 +56,8 @@ export default createStore({
         "toast",
         "history",
         "element",
+        // Only the last tab used: Templates themselves load with the Canvas.
+        "templates.tab",
       ],
       storage: {
         getItem: (key) => localStorage.getItem(key),

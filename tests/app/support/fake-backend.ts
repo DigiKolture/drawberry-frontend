@@ -171,6 +171,7 @@ export class FakeBackend {
   // and the Canvas needs a font it uses in the list to load its weights.
   project(project: FakeProject): this {
     return this.ok("GET", "/components", { components: [] })
+      .ok("GET", "/templates", { categories: [] })
       .ok("GET", "/relays/google/fonts", { fonts: [fakeGoogleFont("DM Sans")] })
       .ok("GET", "/connectors/catalog", { catalog: [] })
       .ok("GET", "/connectors", { connections: [] })

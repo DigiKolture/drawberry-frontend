@@ -132,8 +132,10 @@ describe("card corner radius and shadow", () => {
     await wrapper
       .get('input[aria-label="Corner radius"]')
       .trigger("keydown", { key: "ArrowUp" });
-    expect(
-      mockFake.focusedElement.attributes.style.value["border-radius"]
-    ).toEqual({ desktop: "13px", mobile: "13px" });
+    // One value for both views: stored on desktop, which mobile reads.
+    const stored =
+      mockFake.focusedElement.attributes.style.value["border-radius"];
+    expect(styleValueAt(stored, "desktop")).toBe("13px");
+    expect(styleValueAt(stored, "mobile")).toBe("13px");
   });
 });

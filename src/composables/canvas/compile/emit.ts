@@ -148,9 +148,15 @@ const paddingPairs = (
 ];
 
 const buttonPairs = (
-  styles: MeasuredStyles
+  styles: MeasuredStyles,
+  stretched = false,
+  labelAlign?: "left" | "right"
 ): Array<[string, string | undefined]> => [
-  ["display", "inline-block"],
+  // A stretched button fills its cell; otherwise it sizes to its label. The label is
+  // centred unless a stretched button's label hugs a side on the Canvas (it changes nothing
+  // when the button is only as wide as its label).
+  ["display", stretched ? "block" : "inline-block"],
+  ["text-align", (stretched && labelAlign) || "center"],
   ["background-color", forceLightColor(styles.backgroundColor)],
   ["color", forceLightColor(styles.color)],
   ["border-radius", styles.borderRadius],
@@ -175,8 +181,8 @@ const buttonPairs = (
   ["white-space", "nowrap"],
 ];
 
-const buttonStyle = (styles: MeasuredStyles): string =>
-  styleString(buttonPairs(styles));
+const buttonStyle = (node: MeasuredNode): string =>
+  styleString(buttonPairs(node.styles, node.stretched, node.labelAlign));
 
 /** Percentage of the button's height that the measured corner radius represents (VML arcsize). */
 const arcsize = (styles: MeasuredStyles, height: number): string => {
@@ -231,12 +237,15 @@ const emitButton = (
       node.styles,
       height
     )}"${strokeAttrs} fillcolor="${fill}">` +
-    `<w:anchorlock/><center style="${centerStyle}">${text}</center>` +
+    // Outlook's label: centred, or on the side the Canvas shows it.
+    (node.stretched && node.labelAlign
+      ? `<w:anchorlock/><div style="${centerStyle};text-align:${node.labelAlign};">${text}</div>`
+      : `<w:anchorlock/><center style="${centerStyle}">${text}</center>`) +
     `</v:roundrect><![endif]-->`;
   const fallback =
     `<!--[if !mso]><!-->` +
     `<a${attrs}${href ? ` href="${href}"` : ""} style="${buttonStyle(
-      node.styles
+      node
     )}">${text}</a>` +
     `<!--<![endif]-->`;
   return vml + fallback;
@@ -307,6 +316,7 @@ const textPairsExplicit = (node: MeasuredNode): StylePairs => [
 ];
 const linkPairsExplicit = (node: MeasuredNode): StylePairs => [
   ...explicitFont(node.styles),
+  ...explicitPadding(node.styles),
   ["text-decoration", node.styles.textDecoration || "none"],
   ["white-space", isSingleLine(node) ? "nowrap" : "normal"],
 ];
@@ -359,7 +369,7 @@ const emitLeaf = (
         ruleAttr(
           ctx,
           node.id,
-          diff((n) => buttonPairs(n.styles))
+          diff((n) => buttonPairs(n.styles, n.stretched, n.labelAlign))
         )
       );
     case "box": {
@@ -372,7 +382,8 @@ const emitLeaf = (
     }
     case "text":
     default: {
-      const content = textHtml(node.text || "");
+      // Inline formatting (line breaks, bold, links) arrives already sanitised by measurement.
+      const content = node.html ?? textHtml(node.text || "");
       const wrapPairs: StylePairs = isSingleLine(node)
         ? [["white-space", "nowrap"]]
         : [];
@@ -383,9 +394,11 @@ const emitLeaf = (
       if (node.href) {
         // display:block — each leaf owns its cell, and an INLINE <a>'s box is the font's
         // content area (ignoring line-height), so links measured at 24px rendered 18px.
+        // Its own padding too (a nav or footer link's Spacing, backlog 10), as on text.
         const linkStyle = styleString([
           ["display", "block"],
           ...fontStylePairs(node.styles),
+          ...paddingPairs(node.styles),
           ["text-decoration", node.styles.textDecoration || "none"],
           ...wrapPairs,
         ]);
@@ -619,9 +632,24 @@ interface RowMetrics {
   widths: number[];
   trail: number;
 }
+/**
+ * A container's border width on one side, in px. Its rect is border-box, but the table it
+ * becomes draws the border itself, so spacers are measured from inside the border; counting
+ * it in the spacers too made every bordered container 2px taller and wider (an outlined
+ * "See more" pill).
+ */
+const borderPx = (
+  node: MeasuredNode,
+  side: "Top" | "Right" | "Bottom" | "Left"
+): number => parseFloat(node.styles[`border${side}`] || "0") || 0;
+
 const rowMetrics = (row: MeasuredNode[], parent: MeasuredNode): RowMetrics => {
-  const rowWidth = round(parent.rect.width);
-  const lead = Math.floor(row[0].rect.x - parent.rect.x);
+  const rowWidth = round(
+    parent.rect.width - borderPx(parent, "Left") - borderPx(parent, "Right")
+  );
+  const lead = Math.floor(
+    row[0].rect.x - parent.rect.x - borderPx(parent, "Left")
+  );
   let used = lead > ROW_TOLERANCE ? lead : 0;
   const gaps: number[] = [];
   const pinned: boolean[] = [];
@@ -690,13 +718,19 @@ const emitRow = (
   const gone = stacked ? ["display:none"] : undefined;
   const cellDecls: string[][] = row.map(() => []);
   if (stacked && mRow && mParent) {
-    const rowWidthM = round(mParent.rect.width);
+    const rowWidthM = round(
+      mParent.rect.width -
+        borderPx(mParent, "Left") -
+        borderPx(mParent, "Right")
+    );
     // `width:auto` on a block cell: it fills its row and the paddings set the content
     // width, so the result doesn't depend on the client's box-sizing (a width + padding
     // rule collapses to nothing under border-box) — and it cancels the desktop cell's
     // `width="N"` attribute, which would otherwise still pin the block at its column width.
     mRow.forEach((twin, index) => {
-      const left = Math.floor(twin.rect.x - mParent.rect.x);
+      const left = Math.floor(
+        twin.rect.x - mParent.rect.x - borderPx(mParent, "Left")
+      );
       const width = Math.ceil(twin.rect.width);
       const right = Math.max(rowWidthM - left - width, 0);
       cellDecls[index].push(
@@ -841,10 +875,13 @@ const emitContainer = (
     mobilePx: number | undefined
   ): string[] => {
     if (mobilePx === undefined) return [];
-    // The same small gap on both (a 4px margin) is a real gap, not rows touching.
-    if (round(mobilePx) === round(desktopPx)) return [];
-    if (mobilePx <= ROW_TOLERANCE) return ["display:none"];
-    return [`height:${round(mobilePx)}px`];
+    // Gone only when there's no space left: a desktop row is drawn for any gap above
+    // 0px, and hiding a real 4px gap on mobile (title to price in eCommerce 5) slid every
+    // product after it up 4px more.
+    if (round(mobilePx) <= 0) return ["display:none"];
+    return round(mobilePx) !== round(desktopPx)
+      ? [`height:${round(mobilePx)}px`]
+      : [];
   };
   const wrapDecls: string[][] = rows.map(() => []);
   const gapRows: string[] = rows.map(() => "");
@@ -853,9 +890,11 @@ const emitContainer = (
   if (rows.length > 0) {
     const last = rows.length - 1;
     // Top padding (space above the first child).
-    const padTop = rowTop(rows[0]) - node.rect.y;
+    const padTop = rowTop(rows[0]) - node.rect.y - borderPx(node, "Top");
     const padTopM =
-      twinRows && mobile ? rowTop(twinRows[0]) - mobile.rect.y : undefined;
+      twinRows && mobile
+        ? rowTop(twinRows[0]) - mobile.rect.y - borderPx(mobile, "Top")
+        : undefined;
     if (padTop > ROW_TOLERANCE) {
       padTopRow = spacerRow(padTop, ruleAttr(ctx, "", vDecls(padTop, padTopM)));
     } else if (padTopM !== undefined && padTopM > ROW_TOLERANCE) {
@@ -874,11 +913,17 @@ const emitContainer = (
         wrapDecls[index].push(`padding-top:${round(gapM)}px`);
       }
     });
-    // Bottom padding (space below the last child).
-    const padBottom = node.rect.y + node.rect.height - rowBottom(rows[last]);
+    // Bottom padding (space below the last child). Like a row's trailing spacer, it takes
+    // the exact remainder of the rounded height: a 192.5px image (emitted 193) above a
+    // 27.5px gap (rounded to 28) made a 240px wrapper 241, and every Section below it
+    // slid down a pixel more.
+    const remainder = (box: MeasuredNode, contentBottom: number): number =>
+      round(box.rect.height - borderPx(box, "Bottom")) -
+      round(contentBottom - box.rect.y);
+    const padBottom = remainder(node, rowBottom(rows[last]));
     const padBottomM =
       twinRows && mobile
-        ? mobile.rect.y + mobile.rect.height - rowBottom(twinRows[last])
+        ? remainder(mobile, rowBottom(twinRows[last]))
         : undefined;
     if (padBottom > ROW_TOLERANCE) {
       padBottomRow = spacerRow(
@@ -948,14 +993,22 @@ const emitContainer = (
     mobileMax !== undefined && mobileMax !== Math.ceil(width)
       ? [`max-width:${mobileMax}px`]
       : [];
+  // Outlook desktop ignores CSS background images (backlog 21). The table's `background`
+  // attribute covers the older clients that read it, and VML draws the image in Outlook,
+  // with the background colour behind it as the fallback.
+  const bgUrl = backgroundUrl(node.styles.backgroundImage);
+  const backgroundAttr = bgUrl ? ` background="${escapeAttr(bgUrl)}"` : "";
   const table =
     `<table${ruleAttr(
       ctx,
       node.id,
       tableDecls
     )} role="presentation" border="0"` +
-    ` cellpadding="0" cellspacing="0" width="100%" style="${tableStyle}">` +
+    ` cellpadding="0" cellspacing="0" width="100%"${backgroundAttr} style="${tableStyle}">` +
     `<tbody>${body.join("")}</tbody></table>`;
+  const drawn = bgUrl
+    ? outlookBackground(bgUrl, node, Math.ceil(width), table)
+    : table;
   // A linked wrapper (an <a> around a label + icon) stays clickable: the whole table sits
   // inside the link. Block-level links around tables are valid HTML and honoured by the
   // major clients; the link itself adds no styling of its own.
@@ -964,13 +1017,57 @@ const emitContainer = (
       `<a href="${escapeAttr(
         node.href
       )}" style="display: block; text-decoration: none;` +
-      ` color: inherit;">${table}</a>`
+      ` color: inherit;">${drawn}</a>`
     );
   }
-  return table;
+  return drawn;
+};
+
+/** The URL of a measured `url(...)` background image; "" for none or a gradient. */
+const backgroundUrl = (value?: string): string => {
+  if (!value) return "";
+  const match = value.match(/^url\(\s*(['"]?)(.*?)\1\s*\)$/i);
+  return match ? match[2] : "";
+};
+
+/**
+ * Wrap a container's table in Outlook VML that draws its background image: a rectangle at
+ * the measured size, filled with the image (cropped to fill, like `cover`), the colour
+ * behind it, growing with its content. Other clients skip the conditional comments.
+ */
+const outlookBackground = (
+  url: string,
+  node: MeasuredNode,
+  width: number,
+  table: string
+): string => {
+  const color = rgbToHex(forceLightColor(node.styles.backgroundColor));
+  const fill =
+    `<v:fill type="frame" aspect="atleast" src="${escapeAttr(url)}"` +
+    `${color ? ` color="${escapeAttr(color)}"` : ""} />`;
+  return (
+    `<!--[if gte mso 9]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true"` +
+    ` stroke="false" style="width:${width}px;height:${Math.round(
+      node.rect.height
+    )}px;">` +
+    `${fill}<v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0"><![endif]-->` +
+    `<div>${table}</div>` +
+    `<!--[if gte mso 9]></v:textbox></v:rect><![endif]-->`
+  );
 };
 
 /** Wrap the two measured layouts, defaulting to desktop; Outlook keeps desktop (mso-hide). */
+/** The Canvas slot a top-level Section sits in (`workspace-component-item-N`), if any. */
+const SLOT = /^workspace-component-item-\d+$/;
+const slotOf = (node: MeasuredNode): string | undefined => {
+  if (SLOT.test(node.id)) return node.id;
+  for (const child of node.children) {
+    const slot = SLOT.test(child.id) ? child.id : undefined;
+    if (slot) return slot;
+  }
+  return undefined;
+};
+
 const twoLayout = (desktopHtml: string, mobileHtml: string): string =>
   `<div class="${D_CLASS}">${desktopHtml}</div>` +
   `<div class="${M_CLASS}" style="display: none; mso-hide: all;">${mobileHtml}</div>`;
@@ -988,9 +1085,12 @@ export interface CompiledBody {
  * structure on mobile is emitted once with id-keyed override rules (see the Responsive
  * notes above); a section that restacks is emitted as two layouts, and the block then also
  * carries the toggle that swaps them. Without a mobile tree the output is the plain desktop
- * layout and no block. Sections pair by POSITION: the root's children are the placed
- * components in order (their wrapper ids repeat, so ids can't pair them), and both trees
- * hold the same components in the same order. Chrome (outer shell, head, MSO conditionals)
+ * layout and no block. Sections pair by their Canvas slot (`workspace-component-item-N`):
+ * a component's own ids repeat when it's placed twice, but its slot doesn't. A Section that
+ * is empty on one breakpoint (everything in it hidden, its padding 0 on desktop) measures
+ * nothing there, so pairing by position slid every later Section onto the wrong twin and
+ * lost the mobile layout of the whole email. A Section only one breakpoint shows is kept
+ * to that breakpoint. Chrome (outer shell, head, MSO conditionals)
  * is wrapped around this separately. The breakpoint sits just under the desktop content
  * width so a viewport at exactly it still shows desktop (max-width is inclusive).
  */
@@ -1018,10 +1118,51 @@ export const compileBody = (
   const plain = makeChildEmitter();
   let restacks = false;
   const mobileSections = mobile.root.children;
-  let position = 0;
-  const emitSection: ChildEmitter = (node) => {
-    const counterpart = mobileSections[position++];
-    if (!isContainer(node) || !counterpart) return plain(node);
+  const desktopSections = desktop.root.children;
+  const keysD = desktopSections.map(slotOf);
+  const keysM = mobileSections.map(slotOf);
+  const bySlot = keysD.every(Boolean) && keysM.every(Boolean);
+  const twinOf = new Map<MeasuredNode, MeasuredNode | undefined>(
+    desktopSections.map((node, i) => [
+      node,
+      bySlot ? mobileSections[keysM.indexOf(keysD[i])] : mobileSections[i],
+    ])
+  );
+  // Mobile-only Sections ride along with the desktop Section before them (or the first).
+  const mobileOnly = new Map<MeasuredNode, MeasuredNode[]>();
+  const leading: MeasuredNode[] = [];
+  if (bySlot) {
+    let previous: MeasuredNode | undefined;
+    mobileSections.forEach((section, i) => {
+      const at = keysD.indexOf(keysM[i]);
+      if (at >= 0) {
+        previous = desktopSections[at];
+        return;
+      }
+      if (previous)
+        mobileOnly.set(previous, [
+          ...(mobileOnly.get(previous) || []),
+          section,
+        ]);
+      else leading.push(section);
+    });
+  }
+  const onlyOnMobile = (sections: MeasuredNode[]): string =>
+    sections
+      .map((section) => {
+        restacks = true;
+        return twoLayout("", emitContainer(section, section.rect.width, plain));
+      })
+      .join("");
+  const emitPaired = (node: MeasuredNode): string => {
+    const counterpart = twinOf.get(node);
+    if (!isContainer(node)) return plain(node);
+    if (!counterpart) {
+      if (!bySlot) return plain(node);
+      // Shown on desktop only: everything in it is hidden on mobile.
+      restacks = true;
+      return twoLayout(emitContainer(node, node.rect.width, plain), "");
+    }
     if (compatible(node, counterpart)) return overridden(node, counterpart);
     restacks = true;
     return twoLayout(
@@ -1029,6 +1170,10 @@ export const compileBody = (
       emitContainer(counterpart, counterpart.rect.width, plain)
     );
   };
+  const emitSection: ChildEmitter = (node) =>
+    (node === desktopSections[0] ? onlyOnMobile(leading) : "") +
+    emitPaired(node) +
+    onlyOnMobile(mobileOnly.get(node) || []);
   const body = emitContainer(
     desktop.root,
     desktop.contentWidth,

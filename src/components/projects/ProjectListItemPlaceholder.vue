@@ -1,6 +1,13 @@
 <template>
   <div class="projects__body__item__header" :style="styles">
-    <div class="project__item__components__placeholder" v-html="html"></div>
+    <!-- The email is a picture of the project here: inert, so its links and buttons never
+         fire or take keyboard focus, and a click anywhere opens the project (backlog 01). -->
+    <div
+      class="project__item__components__placeholder"
+      inert
+      aria-hidden="true"
+      v-html="html"
+    ></div>
   </div>
 </template>
 

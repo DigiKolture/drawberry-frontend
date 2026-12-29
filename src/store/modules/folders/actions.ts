@@ -2,16 +2,18 @@ import { ActionTree } from "vuex";
 import { FolderState } from "@/store/modules/folders/types";
 import { RootState } from "@/store/types";
 import AxiosClient from "@/services/api";
+import { fetchAllPages } from "@/services/api/fetch-all-pages";
 
 const baseUrl = "/folders";
 
 export const actions: ActionTree<FolderState, RootState> = {
   getFolders({ commit }): Promise<void> {
-    return AxiosClient.get(`${baseUrl}`)
-      .then((res: any) => {
-        const data = res.data;
+    return fetchAllPages((params) =>
+      AxiosClient.get(`${baseUrl}`, { params }).then((res: any) => res.data)
+    )
+      .then((data: any) => {
         commit("SET_FOLDERS", data.data.rows);
-        return res.data;
+        return data;
       })
       .catch((err: any): any => {
         if (err instanceof Error) {
@@ -22,11 +24,14 @@ export const actions: ActionTree<FolderState, RootState> = {
   },
 
   getFolderProjects({ commit }, folderId): Promise<void> {
-    return AxiosClient.get(`${baseUrl}/${folderId}/projects`)
-      .then((res: any) => {
-        const data = res.data;
+    return fetchAllPages((params) =>
+      AxiosClient.get(`${baseUrl}/${folderId}/projects`, { params }).then(
+        (res: any) => res.data
+      )
+    )
+      .then((data: any) => {
         commit("projects/SET_PROJECTS", data.data.rows, { root: true });
-        return res.data;
+        return data;
       })
       .catch((err: any): any => {
         if (err instanceof Error) {

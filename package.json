@@ -8,6 +8,7 @@
     "test:unit": "vue-cli-service test:unit",
     "test:golden": "playwright test",
     "test:app": "playwright test -c playwright.app.config.ts",
+    "test:library": "LIBRARY_CHECK=1 playwright test library-hide",
     "gallery:compile": "node scripts/compile-gallery.js",
     "test:e2e": "vue-cli-service test:e2e",
     "lint": "vue-cli-service lint",

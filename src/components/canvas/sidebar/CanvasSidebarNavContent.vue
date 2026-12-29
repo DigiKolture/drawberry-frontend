@@ -31,8 +31,23 @@
         v-if="showContent('add_component')"
         class="sidebar__nav__content__item lockable"
       >
-        <ComponentsContainer />
-        <ComponentItemsContainer />
+        <BaseSegmentedControl
+          v-if="hasTemplates"
+          class="components__tabs"
+          label="What to add"
+          display="text"
+          :model-value="panelTab"
+          :options="panelTabs"
+          @update:model-value="choosePanelTab"
+        />
+        <template v-if="panelTab === 'templates'">
+          <TemplatesContainer />
+          <TemplateItemsContainer />
+        </template>
+        <template v-else>
+          <ComponentsContainer />
+          <ComponentItemsContainer />
+        </template>
       </div>
       <div
         v-if="showContent('style')"
@@ -59,11 +74,19 @@ import LayersContainer from "@/components/canvas/sidebar/layers/LayersContainer.
 import StylesContainer from "@/components/canvas/sidebar/styles/StylesContainer.vue";
 import AssistantDrawer from "@/components/assistant/AssistantDrawer.vue";
 import { GENERAL_STYLE_TYPE_COLORS } from "@/store/modules/modals/types";
+import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
+import TemplatesContainer from "@/components/canvas/sidebar/templates/TemplatesContainer.vue";
+import TemplateItemsContainer from "@/components/canvas/sidebar/templates/TemplateItemsContainer.vue";
+import { ui } from "@/assets/js/canvas";
+import { openingTab, PanelTab, shownTab } from "@/store/modules/templates";
 
 export default defineComponent({
   name: "CanvasSidebarNavContent",
   components: {
     AssistantDrawer,
+    BaseSegmentedControl,
+    TemplatesContainer,
+    TemplateItemsContainer,
     StylesContainer,
     LayersContainer,
     ComponentItemsContainer,
@@ -109,6 +132,37 @@ export default defineComponent({
       { deep: true }
     );
 
+    // Components | Templates. The tabs show once there are Templates to offer.
+    const hasTemplates = computed(
+      () => (store.getters["templates/categories"] ?? []).length > 0
+    );
+    const panelTabs = [
+      { value: "components", label: "Components" },
+      { value: "templates", label: "Templates" },
+    ];
+    const panelTab = computed<PanelTab>(() =>
+      shownTab(hasTemplates.value, store.getters["templates/tab"])
+    );
+    const choosePanelTab = (tab: PanelTab) => {
+      ui.changeComponentItemsStatus(false);
+      store.commit("templates/SET_TAB", tab);
+    };
+    // An empty design opens on Templates; otherwise the tab used last.
+    watch(
+      [sidebarNavContent, hasTemplates],
+      ([content, has]) => {
+        if (content !== "add_component") return;
+        const tab = openingTab(
+          has,
+          workspaceComponents.value.length,
+          store.getters["templates/tab"]
+        );
+        if (tab !== store.getters["templates/tab"])
+          store.commit("templates/SET_TAB", tab);
+      },
+      { immediate: true }
+    );
+
     const closeSidebarNavContent = () => {
       store.commit("canvas/SET_SIDEBAR_NAVBAR_CONTENT", null);
     };
@@ -118,6 +172,10 @@ export default defineComponent({
     };
 
     return {
+      hasTemplates,
+      panelTab,
+      panelTabs,
+      choosePanelTab,
       sidebarNavContent,
       sidebarDock,
       GENERAL_STYLE_TYPE_COLORS,

@@ -2,6 +2,8 @@
 .projects__container{
     @apply flex flex-col relative;
     padding-top: 24px;
+    /* Room under the last row of projects. */
+    padding-bottom: 80px;
 }
 
 .projects__empty{
@@ -76,7 +78,7 @@
 }
 
 .projects__header{
-    @apply flex justify-between relative;
+    @apply flex justify-end relative;
 }
 
 .projects__header__create{
@@ -148,6 +150,11 @@
     row-gap: 24px;
 }
 
+.projects__body__top{
+    @apply flex items-center justify-between;
+    column-gap: 16px;
+}
+
 .projects__body__title{
     font-weight: 500;
     font-size: 14px;
@@ -175,6 +182,7 @@
 
 .projects__body__item__header{
     @apply flex items-center justify-center relative;
+    cursor: pointer;
     height: 81px;
     overflow: hidden;
     border-top-left-radius: 8px;
@@ -189,6 +197,8 @@
     top: 20px;
     left: 45px;
     transform: translate(-50%, -50%) scale(0.2);
+    /* Clicks go to the card, never to links inside the email preview. */
+    pointer-events: none;
 }
 
 

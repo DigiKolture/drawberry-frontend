@@ -20,10 +20,8 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import store from "@/store";
-import {
-  BREAKPOINT_SCOPED_STYLES,
-  CanvasBreakpoints,
-} from "@/store/modules/canvas/types";
+import { CanvasBreakpoints } from "@/store/modules/canvas/types";
+import { canDiffer } from "@/composables/canvas/elements/view-styles";
 import { vTooltip } from "@/composables/tooltip";
 
 export default defineComponent({
@@ -43,18 +41,17 @@ export default defineComponent({
       required: false,
       default: "",
     },
-    /** Values in this section are saved per breakpoint (styles in BREAKPOINT_SCOPED_STYLES are). */
+    /** Values in this section can differ on mobile (see view-styles). */
     breakpointScoped: {
       type: Boolean,
       default: false,
     },
   },
   setup(props) {
-    // Says which breakpoint is being edited when this section's values differ per breakpoint.
+    // Says which breakpoint is being edited when this section's values can differ on mobile.
     const showMobileBadge = computed(
       () =>
-        (props.breakpointScoped ||
-          BREAKPOINT_SCOPED_STYLES.has(props.modifier)) &&
+        (props.breakpointScoped || canDiffer(props.modifier)) &&
         store.getters["canvas/breakpoint"] === CanvasBreakpoints.MOBILE
     );
     return { showMobileBadge };

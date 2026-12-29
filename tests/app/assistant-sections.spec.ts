@@ -8,8 +8,8 @@ import {
 import type { FakeBackend } from "./support/fake-backend";
 import type { Page } from "@playwright/test";
 
-// The full change catalogue on the Canvas (ticket 09): Sections the Assistant inserts and
-// writes land live, and its follow-ups are one-click chips.
+// The full change catalogue on the Canvas (ticket 09): Sections the Assistant inserts
+// from the library, already adapted, land live, and its follow-ups are one-click chips.
 
 const banner = section("Banner 2");
 const project = fakeProject({ sections: [banner] });
@@ -17,19 +17,21 @@ const TURNS = `/projects/${project.id}/turns`;
 const CONVERSATION = `/projects/${project.id}/conversation`;
 const SAVE = "/projects/:id/components/styles";
 
-// The shared "add-sections" example: it writes a bestsellers row under the banner, inserts
-// a library footer and sets the Subject line.
-const WRITTEN = "a0000000000000000written";
+// The shared "add-sections" example: it adapts a library Feature into a bestsellers row
+// under the banner, inserts a library footer and sets the Subject line.
+const BESTSELLERS = "a000000000000bestsellers";
 const FOOTER = "a00000000000000000footer";
+const FOOTER_ITEM = "a0000000000000000000item";
+const FEATURE_ITEM = "a0000000000000000feature";
 const addSections = () =>
   streamExample("add-sections", {
     sectionId: banner.id,
     more: {
       projectId: project.id,
-      componentItemId: "a0000000000000000000item",
-      newSection1: WRITTEN,
+      componentItemId: FOOTER_ITEM,
+      featureItemId: FEATURE_ITEM,
+      newSection1: BESTSELLERS,
       newSection2: FOOTER,
-      writtenPrefix: "wtest01",
     },
   });
 
@@ -74,39 +76,43 @@ const sendMessage = async (page: Page, message: string) => {
   await page.getByRole("button", { name: "Send" }).click();
 };
 
-test("inserted and written Sections appear on the Canvas as they stream in", async ({
+test("inserted Sections appear, already adapted, on the Canvas as they stream in", async ({
   page,
   backend,
 }) => {
   await openEditor(page, backend);
   const { message, events } = addSections();
-  const writeAt = events.findIndex(
+  const firstAt = events.findIndex(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (e) =>
-      e.event === "change" && (e.data as any).change.kind === "section-write"
+      e.event === "change" && (e.data as any).change.kind === "section-insert"
   );
-  const stream = backend.stream("POST", TURNS, events.slice(0, writeAt + 1), {
+  const stream = backend.stream("POST", TURNS, events.slice(0, firstAt + 1), {
     keepOpen: true,
   });
   await openAssistant(page);
 
   await sendMessage(page, message);
 
-  // Still running: the written Section is already under the banner, glowing.
+  // Still running: the first Section is already under the banner, glowing.
   await expect(sections(page)).toHaveCount(2);
-  const written = page.locator("#workspace-component-item-1");
-  await expect(written.locator("#wtest01_title")).toHaveText("Our bestsellers");
-  await expect(written.locator("#wtest01_shopButtonLink")).toHaveText(
+  const bestsellers = page.locator("#workspace-component-item-1");
+  await expect(bestsellers.locator("#feature7_title")).toHaveText(
+    "Our bestsellers"
+  );
+  await expect(bestsellers.locator("#feature7_buttonLink")).toHaveText(
     "Shop the roasts"
   );
-  await expect(written.locator("#wtest01_row")).toHaveCSS(
-    "flex-direction",
-    "row"
+  // The parts it doesn't need are hidden, not gone: the user can show them again.
+  await expect(bestsellers.locator("#feature7_item2Title")).toHaveText(
+    "Colombia Huila"
   );
+  await expect(bestsellers.locator("#feature7_item3")).toBeHidden();
+  await expect(bestsellers.locator("#feature7_bodyText")).toBeHidden();
   await expect(page.locator(".assistant__writing")).toHaveCount(1);
 
   backend.ok("GET", `/projects/${project.id}`, { project: afterTurn(events) });
-  events.slice(writeAt + 1).forEach((event) => stream.send(event));
+  events.slice(firstAt + 1).forEach((event) => stream.send(event));
   stream.close();
 
   // The library footer lands last, at the bottom.
@@ -118,7 +124,7 @@ test("inserted and written Sections appear on the Canvas as they stream in", asy
     /assistant__locked/
   );
 
-  // The recompile saves every Section; the written one has no Component item behind it.
+  // The recompile saves every Section; each keeps the Component item it came from.
   await expect.poll(() => backend.requests("PUT", SAVE).length).toBe(2);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const saved: any = backend.requests("PUT", SAVE)[1].body;
@@ -131,10 +137,9 @@ test("inserted and written Sections appear on the Canvas as they stream in", asy
     )
   ).toEqual([
     [banner.id, banner.componentItem.id],
-    [WRITTEN, null],
-    [FOOTER, "a0000000000000000000item"],
+    [BESTSELLERS, FEATURE_ITEM],
+    [FOOTER, FOOTER_ITEM],
   ]);
-  expect(saved.projectComponents[1].name).toBe("Bestsellers");
   expect(saved.compiledHtml).toContain("Our bestsellers");
 
   // The Subject line it set is the project's now.
@@ -174,7 +179,7 @@ test("follow-ups show as chips under the latest reply, and clicking one sends it
   await expect(chips).toHaveCount(0);
 });
 
-test("a box the Assistant wrote has Flex layout settings, and keeps its layout when hidden and shown", async ({
+test("a box in a Section the Assistant added has Flex layout settings, and keeps its layout when hidden and shown", async ({
   page,
   backend,
 }) => {
@@ -183,7 +188,7 @@ test("a box the Assistant wrote has Flex layout settings, and keeps its layout w
     .ok("PUT", SAVE, {})
     .ok("GET", CONVERSATION, { conversation: fakeConversation() });
   await page.goto(`/projects/canvas/${project.id}`);
-  const row = page.locator("#workspace-component-item-1 #wtest01_row");
+  const row = page.locator("#workspace-component-item-1 #feature7_items");
   await expect(row).toHaveCSS("display", "flex");
 
   await page.getByRole("button", { name: "Layers" }).click();
@@ -193,7 +198,7 @@ test("a box the Assistant wrote has Flex layout settings, and keeps its layout w
     .getByRole("button", { name: /^Expand/ })
     .first()
     .click();
-  const layer = layers.locator('[data-layer-id="wtest01_row"]');
+  const layer = layers.locator('[data-layer-id="feature7_items"]');
   await layer.click();
   await expect(
     page.locator("#canvas-panel").getByRole("group", { name: "Direction" })

@@ -9,7 +9,9 @@ export type TurnChangeKind =
   | "attribute"
   | "element-duplicate"
   | "element-move"
+  | "element-visibility"
   | "section-insert"
+  // Only in older Turns: the Assistant used to write Sections from scratch.
   | "section-write"
   | "section-remove"
   | "section-move"

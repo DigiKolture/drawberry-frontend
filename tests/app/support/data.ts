@@ -381,7 +381,7 @@ export const streamExample = (
     now: "2026-01-01T00:00:00.000Z",
     ...vars.more,
   };
-  // Longest names first, as one may run into the text after it ("$writtenPrefix_title").
+  // Longest names first, as one may start with another ("$newSection1", "$newSection10").
   const names = Object.keys(values).sort((a, b) => b.length - a.length);
   return JSON.parse(
     JSON.stringify(example).replace(

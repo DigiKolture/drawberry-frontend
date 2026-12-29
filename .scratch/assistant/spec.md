@@ -34,8 +34,9 @@ the design is empty and edits it when it isn't, all in one **Conversation**.
 - **Scope:** selecting a Section, a text element or a gap between Sections limits the
   next Turn to it, shown as a chip in the composer. With nothing selected, the Turn can
   change the whole design.
-- **Building blocks:** the Assistant builds from Component items, and writes a new Section
-  from scratch when nothing fits.
+- **Building blocks:** the Assistant builds only from Component items, and adapts them (hides,
+  duplicates, rearranges, restyles). It never writes a Section from scratch (ADR-0009, changed
+  2026-12-29; the written-Section stories below no longer apply).
 - **Brand:** it follows the Workspace's **Brand kit** (logo, colours, fonts, Voice) when
   there is one, and works fine without.
 - **Images:** it uses the user's own images first (the Brand kit logo and Asset

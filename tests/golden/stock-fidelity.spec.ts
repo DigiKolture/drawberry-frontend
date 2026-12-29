@@ -31,17 +31,18 @@ import {
 // Fixture: tests/golden/fixtures/stock-components.json — regenerate from a project's stored
 // `project-components` (defaultHtml + json) when the catalog changes.
 //
-// The same checks run on Sections the Assistant writes (ADR-0008): a multi-column grid, an
-// image beside text and a button row, with mobile values. Their fixture,
-// tests/golden/fixtures/assistant-sections.json, is written by the backend's Section writer
-// (drawberry-backend test/assistant/written-sections.test.ts keeps it in step).
+// The same checks run on library components pushed as far as the Assistant pushes them:
+// parts hidden, rows stacked on mobile, outlines, widths, a photo behind text, an image from
+// edge to edge. Their fixture, tests/golden/fixtures/assistant-sections.json, is made with
+// the Assistant's own changes (drawberry-backend test/assistant/adapted-sections.test.ts
+// keeps it in step).
 
 test.setTimeout(90_000); // three page loads with remote fonts/images per mobile pass
 
 const readFixtures = (file: string): Fixture[] =>
   JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", file), "utf8"));
 
-// Fonts set in the json (as written Sections set them) as well as in the template.
+// Fonts set in the json (as the Assistant sets them) as well as in the template.
 const fontsOf = (list: Fixture[]): string =>
   fontLinks(
     list.map((f) => applyJson(f.defaultHtml, f.json, "desktop")).join("")
@@ -51,7 +52,7 @@ const STOCK = readFixtures("stock-components.json");
 const SUITES = [
   { label: "stock components", fixtures: STOCK },
   {
-    label: "Assistant-written Sections",
+    label: "components the Assistant adapts",
     fixtures: readFixtures("assistant-sections.json"),
   },
 ];

@@ -20,7 +20,7 @@ const CONVERSATION = `/projects/${project.id}/conversation`;
 const BRAND_KIT = `/workspaces/${WORKSPACE_ID}/brand-kit`;
 const SAVE = "/projects/:id/components/styles";
 
-const WRITTEN = "a0000000000000000written";
+const WELCOME = "a00000000000000000welcome";
 const FOOTER = "a00000000000000000footer";
 const example = (name: "build" | "clarifying-question") =>
   streamExample(name, {
@@ -28,9 +28,9 @@ const example = (name: "build" | "clarifying-question") =>
     more: {
       projectId: project.id,
       componentItemId: "a0000000000000000000item",
-      newSection1: WRITTEN,
+      newSection1: WELCOME,
       newSection2: FOOTER,
-      writtenPrefix: "wtest01",
+      bannerItemId: "a00000000000000000banner",
     },
   });
 
@@ -87,12 +87,12 @@ test("an empty project opens on the prompt; sending moves it into the drawer, an
   await expect(page.getByRole("region", { name: "Assistant" })).toHaveCount(0);
 
   const { message, events } = example("build");
-  const writeAt = events.findIndex(
+  const firstAt = events.findIndex(
     (e) =>
       e.event === "change" &&
-      (e.data as { change: { kind: string } }).change.kind === "section-write"
+      (e.data as { change: { kind: string } }).change.kind === "section-insert"
   );
-  const stream = backend.stream("POST", TURNS, events.slice(0, writeAt + 1), {
+  const stream = backend.stream("POST", TURNS, events.slice(0, firstAt + 1), {
     keepOpen: true,
   });
 
@@ -104,13 +104,13 @@ test("an empty project opens on the prompt; sending moves it into the drawer, an
   const drawer = page.getByRole("region", { name: "Assistant" });
   await expect(drawer).toContainText(message);
   await expect(sections(page)).toHaveCount(1);
-  await expect(page.locator("#wtest01_title")).toHaveText(
+  await expect(page.locator("#banner4_title")).toHaveText(
     "Welcome to the club"
   );
   expect(backend.requests("POST", TURNS)[0].body).toEqual({ message });
 
   backend.ok("GET", `/projects/${project.id}`, { project: afterBuild(events) });
-  events.slice(writeAt + 1).forEach((event) => stream.send(event));
+  events.slice(firstAt + 1).forEach((event) => stream.send(event));
   stream.close();
 
   await expect(sections(page)).toHaveCount(2);

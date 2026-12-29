@@ -1,5 +1,5 @@
 {
-  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example may carry a \"scope\" and a \"quickAction\", sent with the message (a Quick action has no message). An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId is a library Footer the backend test adds; Brand kit proposals a Turn makes are $proposal1, $proposal2… in order; Sections a Turn adds are $newSection1, $newSection2… in order, and a written Section's element ids start with $writtenPrefix. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
+  "about": "Shared stream examples: the contract between the backend's Turn stream and the frontend that renders it. The backend tests run each example's `ai` script through a scripted AI (`{ \"stop\": true }` is the user pressing Stop there) and check the stream matches `events`; the frontend app tests replay `events`. An example may carry a \"scope\" and a \"quickAction\", sent with the message (a Quick action has no message). An example with \"project\": \"empty\" runs on a project with no Sections (no $sectionId), and one with a \"brandKit\" sets that Brand kit on the Workspace first. Placeholders: $turnId, $sectionId, $userId, $projectId, $now; $componentItemId, $featureItemId and $bannerItemId are a library Footer, Feature 7 and Banner 4 the backend test adds; Brand kit proposals a Turn makes are $proposal1, $proposal2… in order; Sections a Turn adds are $newSection1, $newSection2… in order. Kept identical in drawberry-backend/test/assistant and drawberry-frontend/tests/app/support; change both together.",
   "section": "Banner 2",
   "examples": {
     "simple-edit": {
@@ -781,83 +781,49 @@
             {
               "name": "report_progress",
               "input": {
-                "label": "Writing the bestsellers row",
+                "label": "Adding the bestsellers row",
                 "step": 1,
                 "steps": 3
               }
             },
             {
-              "name": "write_section",
+              "name": "insert_section",
               "input": {
-                "name": "Bestsellers",
+                "component_item_id": "$featureItemId",
                 "position": 1,
-                "root": {
-                  "kind": "box",
-                  "styles": {
+                "hide": [
+                  "bodyText",
+                  "item3"
+                ],
+                "texts": {
+                  "title": "Our bestsellers",
+                  "item1Title": "Ethiopia Guji",
+                  "item1BodyText": "Peach, jasmine and honey.",
+                  "item2Title": "Colombia Huila",
+                  "item2BodyText": "Caramel, red apple and cocoa.",
+                  "button": "Shop the roasts"
+                },
+                "links": {
+                  "button": "https://example.com/shop"
+                },
+                "styles": {
+                  "background": {
                     "background-color": "#F4EDE4",
                     "padding": {
                       "desktop": "32px 40px",
                       "mobile": "24px 20px"
                     }
                   },
-                  "children": [
-                    {
-                      "kind": "text",
-                      "name": "title",
-                      "text": "Our bestsellers",
-                      "styles": {
-                        "font-size": {
-                          "desktop": "28px",
-                          "mobile": "22px"
-                        },
-                        "line-height": {
-                          "desktop": "36px",
-                          "mobile": "30px"
-                        },
-                        "font-weight": "700",
-                        "text-align": "center"
-                      }
+                  "title": {
+                    "font-size": {
+                      "desktop": "28px",
+                      "mobile": "22px"
                     },
-                    {
-                      "kind": "box",
-                      "name": "row",
-                      "styles": {
-                        "flex-direction": {
-                          "desktop": "row",
-                          "mobile": "column"
-                        },
-                        "gap": "16px",
-                        "margin-top": "16px"
-                      },
-                      "children": [
-                        {
-                          "kind": "text",
-                          "name": "guji",
-                          "text": "Ethiopia Guji",
-                          "styles": {
-                            "text-align": "center"
-                          }
-                        },
-                        {
-                          "kind": "text",
-                          "name": "huila",
-                          "text": "Colombia Huila",
-                          "styles": {
-                            "text-align": "center"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "kind": "button",
-                      "name": "shop",
-                      "text": "Shop the roasts",
-                      "href": "https://example.com/shop",
-                      "styles": {
-                        "margin-top": "16px"
-                      }
+                    "line-height": {
+                      "desktop": "36px",
+                      "mobile": "30px"
                     }
-                  ]
+                  }
                 }
               }
             },
@@ -962,7 +928,7 @@
           "event": "progress",
           "data": {
             "progress": {
-              "label": "Writing the bestsellers row",
+              "label": "Adding the bestsellers row",
               "step": 1,
               "steps": 3,
               "sectionId": null
@@ -973,7 +939,7 @@
           "event": "progress",
           "data": {
             "progress": {
-              "label": "Writing the bestsellers row",
+              "label": "Adding the bestsellers row",
               "step": 1,
               "steps": 3,
               "sectionId": "$newSection1"
@@ -984,22 +950,22 @@
           "event": "change",
           "data": {
             "change": {
-              "kind": "section-write",
+              "kind": "section-insert",
               "sectionId": "$newSection1",
               "elementId": "",
-              "description": "Wrote Bestsellers"
+              "description": "Added Feature 7"
             },
             "sections": [
               {
                 "id": "$newSection1",
                 "project": "$projectId",
                 "componentItem": {
-                  "id": null,
-                  "name": "Bestsellers"
+                  "id": "$featureItemId",
+                  "name": "Feature 7"
                 },
                 "json": [
                   {
-                    "id": "$writtenPrefix_background",
+                    "id": "feature7_background",
                     "wrapperId": null,
                     "blockId": null,
                     "visibility": "show",
@@ -1016,28 +982,33 @@
                       "style": {
                         "value": {
                           "display": {
-                            "desktop": "flex",
-                            "mobile": "flex"
+                            "desktop": "flex"
                           },
                           "flex-direction": {
-                            "desktop": "column",
-                            "mobile": "column"
-                          },
-                          "align-items": {
-                            "desktop": "stretch",
-                            "mobile": "stretch"
+                            "desktop": "column"
                           },
                           "gap": {
-                            "desktop": "0px",
-                            "mobile": "0px"
+                            "desktop": "20px"
+                          },
+                          "align-items": {
+                            "desktop": "flex-start"
+                          },
+                          "padding": {
+                            "desktop": "32px 40px",
+                            "mobile": "24px 20px"
                           },
                           "background-color": {
                             "desktop": "#F4EDE4",
                             "mobile": "#F4EDE4"
                           },
-                          "padding": {
-                            "desktop": "32px 40px",
-                            "mobile": "24px 20px"
+                          "border-radius": {
+                            "desktop": "0px"
+                          },
+                          "box-shadow": {
+                            "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
+                          },
+                          "width": {
+                            "desktop": "100%"
                           }
                         },
                         "disabled": false
@@ -1045,15 +1016,56 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_title",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "feature7_header",
+                    "wrapperId": "feature7_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "10px"
+                          },
+                          "align-items": {
+                            "desktop": "stretch"
+                          },
+                          "padding": {
+                            "desktop": "0 20px"
+                          },
+                          "align-self": {
+                            "desktop": "stretch"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_title",
+                    "wrapperId": "feature7_header",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
-                      "text"
+                      "text",
+                      "pc-fb-font"
                     ],
                     "textContent": "Our bestsellers",
                     "tag": {
@@ -1063,32 +1075,27 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
                             "desktop": "28px",
                             "mobile": "22px"
                           },
+                          "font-weight": {
+                            "desktop": "700"
+                          },
+                          "color": {
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.4px"
+                          },
                           "line-height": {
                             "desktop": "36px",
                             "mobile": "30px"
                           },
-                          "font-weight": {
-                            "desktop": "700",
-                            "mobile": "700"
-                          },
-                          "color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
-                          },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
-                          },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                            "desktop": "center"
                           }
                         },
                         "disabled": false
@@ -1096,8 +1103,53 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_row",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "feature7_bodyText",
+                    "wrapperId": "feature7_header",
+                    "blockId": null,
+                    "visibility": "none",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Email marketing never have been better and easier. Everyone on your team is now empowered, now go power that campaign.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "18px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "28px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_items",
+                    "wrapperId": "feature7_background",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
@@ -1113,28 +1165,26 @@
                       "style": {
                         "value": {
                           "display": {
-                            "desktop": "flex",
-                            "mobile": "flex"
+                            "desktop": "flex"
+                          },
+                          "gap": {
+                            "desktop": "0px"
+                          },
+                          "align-items": {
+                            "desktop": "stretch"
+                          },
+                          "justify-content": {
+                            "desktop": "center"
+                          },
+                          "flex-wrap": {
+                            "desktop": "wrap"
+                          },
+                          "width": {
+                            "desktop": "100%"
                           },
                           "flex-direction": {
                             "desktop": "row",
                             "mobile": "column"
-                          },
-                          "align-items": {
-                            "desktop": "stretch",
-                            "mobile": "stretch"
-                          },
-                          "gap": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "margin-top": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
                           }
                         },
                         "disabled": false
@@ -1142,15 +1192,100 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_guji",
+                    "id": "feature7_item1",
+                    "wrapperId": "feature7_items",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "20px"
+                          },
+                          "flex": {
+                            "desktop": "1 1 0px",
+                            "mobile": "0 0 auto"
+                          },
+                          "min-width": {
+                            "desktop": "0"
+                          },
+                          "width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          },
+                          "max-width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item1Image",
                     "wrapperId": null,
-                    "blockId": "$writtenPrefix_row",
+                    "blockId": "feature7_item1",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omega_v6t5jw.png",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "72px"
+                          },
+                          "height": {
+                            "desktop": "72px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item1Title",
+                    "wrapperId": "feature7_item1",
+                    "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
-                      "text"
+                      "text",
+                      "pc-fb-font"
                     ],
                     "textContent": "Ethiopia Guji",
                     "tag": {
@@ -1160,32 +1295,28 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "18px"
                           },
                           "font-weight": {
-                            "desktop": "400",
-                            "mobile": "400"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
-                          "flex": {
-                            "desktop": "1 1 0",
-                            "mobile": "0 0 auto"
+                          "margin-top": {
+                            "desktop": "13px"
                           }
                         },
                         "disabled": false
@@ -1193,15 +1324,148 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_huila",
-                    "wrapperId": null,
-                    "blockId": "$writtenPrefix_row",
+                    "id": "feature7_item1BodyText",
+                    "wrapperId": "feature7_item1",
+                    "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
-                      "text"
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Peach, jasmine and honey.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "7px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item2",
+                    "wrapperId": "feature7_items",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "20px"
+                          },
+                          "flex": {
+                            "desktop": "1 1 0px",
+                            "mobile": "0 0 auto"
+                          },
+                          "min-width": {
+                            "desktop": "0"
+                          },
+                          "width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          },
+                          "max-width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item2Image",
+                    "wrapperId": null,
+                    "blockId": "feature7_item2",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/alpha_y1j60j.png",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "72px"
+                          },
+                          "height": {
+                            "desktop": "72px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item2Title",
+                    "wrapperId": "feature7_item2",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
                     ],
                     "textContent": "Colombia Huila",
                     "tag": {
@@ -1211,32 +1475,28 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "18px"
                           },
                           "font-weight": {
-                            "desktop": "400",
-                            "mobile": "400"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
-                          "flex": {
-                            "desktop": "1 1 0",
-                            "mobile": "0 0 auto"
+                          "margin-top": {
+                            "desktop": "13px"
                           }
                         },
                         "disabled": false
@@ -1244,13 +1504,284 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_shopButton",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "feature7_item2BodyText",
+                    "wrapperId": "feature7_item2",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Caramel, red apple and cocoa.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "7px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3",
+                    "wrapperId": "feature7_items",
+                    "blockId": null,
+                    "visibility": "none",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "20px"
+                          },
+                          "flex": {
+                            "desktop": "1 1 0px",
+                            "mobile": "0 0 auto"
+                          },
+                          "min-width": {
+                            "desktop": "0"
+                          },
+                          "width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          },
+                          "max-width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3Image",
+                    "wrapperId": null,
+                    "blockId": "feature7_item3",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omni_ltoix8.png",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "72px"
+                          },
+                          "height": {
+                            "desktop": "72px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3Title",
+                    "wrapperId": "feature7_item3",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Bug Free",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "18px"
+                          },
+                          "font-weight": {
+                            "desktop": "500"
+                          },
+                          "color": {
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "13px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3BodyText",
+                    "wrapperId": "feature7_item3",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Get clean code HTML that work across every email client.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "7px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_buttonGroup",
+                    "wrapperId": "feature7_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "gap": {
+                            "desktop": "12px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "justify-content": {
+                            "desktop": "flex-start"
+                          },
+                          "flex-wrap": {
+                            "desktop": "wrap"
+                          },
+                          "align-self": {
+                            "desktop": "center"
+                          },
+                          "flex-direction": {
+                            "desktop": "row"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_button",
+                    "wrapperId": "feature7_buttonGroup",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [
-                      "$writtenPrefix_shopButtonLink"
+                      "feature7_buttonLink"
                     ],
                     "types": [
                       "editable"
@@ -1262,25 +1793,14 @@
                     "attributes": {
                       "style": {
                         "value": {
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "padding": {
+                            "desktop": "13px 17px"
                           },
                           "background-color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
+                            "desktop": "#1D1E20"
                           },
                           "border-radius": {
-                            "desktop": "6px",
-                            "mobile": "6px"
-                          },
-                          "padding": {
-                            "desktop": "12px 24px",
-                            "mobile": "12px 24px"
-                          },
-                          "margin-top": {
-                            "desktop": "16px",
-                            "mobile": "16px"
+                            "desktop": "8px"
                           }
                         },
                         "disabled": false
@@ -1288,11 +1808,11 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_shopButtonLink",
+                    "id": "feature7_buttonLink",
                     "wrapperId": null,
-                    "blockId": "$writtenPrefix_shopButton",
+                    "blockId": "feature7_button",
                     "visibility": "show",
-                    "parent": "$writtenPrefix_shopButton",
+                    "parent": "feature7_button",
                     "children": [],
                     "types": [
                       "editable",
@@ -1303,42 +1823,37 @@
                       "name": "a"
                     },
                     "attributes": {
+                      "href": {
+                        "value": "https://example.com/shop",
+                        "disabled": false
+                      },
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "16px"
                           },
                           "font-weight": {
-                            "desktop": "600",
-                            "mobile": "600"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#FFFFFF",
-                            "mobile": "#FFFFFF"
+                            "desktop": "#FFFFFF"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           }
                         },
-                        "disabled": false
-                      },
-                      "href": {
-                        "value": "https://example.com/shop",
                         "disabled": false
                       }
                     }
                   }
                 ],
-                "html": "<div component=\"Bestsellers\" id=\"$writtenPrefix\"><div id=\"$writtenPrefix_background\" class=\"editable\" style=\"width:100%;box-sizing:border-box;display:flex;\"><div id=\"$writtenPrefix_title\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Our bestsellers</div><div id=\"$writtenPrefix_row\" block=\"\" class=\"editable\" style=\"box-sizing:border-box;display:flex;min-width:0;\"><div id=\"$writtenPrefix_guji\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Ethiopia Guji</div><div id=\"$writtenPrefix_huila\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Colombia Huila</div></div><div id=\"$writtenPrefix_shopButton\" block=\"\" class=\"editable\" style=\"align-self:center;text-align:center;\"><a id=\"$writtenPrefix_shopButtonLink\" parent=\"$writtenPrefix_shopButton\" class=\"editable text\" href=\"https://example.com/shop\" style=\"display:block;text-decoration:none;word-break:break-word;\">Shop the roasts</a></div></div></div>",
+                "html": "<html><head></head><body><div component=\"Feature 7\" id=\"feature7\">\n      <div id=\"feature7_background\" class=\"editable\" style=\"display:flex; flex-direction:column; gap:20px; padding:40px 20px 35px; background-color:#FFFFFF; border-radius:0px; box-shadow:0 0px 0px 0 rgba(0,0,0,0.0); width:100%; box-sizing:border-box;align-items:flex-start;\">\n\n      <div id=\"feature7_header\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; gap:10px; padding:0 20px; box-sizing:border-box;align-items:stretch; align-self:stretch;\">\n        <div id=\"feature7_title\" block=\"\" class=\"editable text pc-fb-font\" style=\"font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:24px; line-height:34px; font-weight:700; letter-spacing:-0.4px; color:#1D1E20; text-align:center;\">Try these new features</div>\n        <div id=\"feature7_bodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:28px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Email marketing never have been better and easier. Everyone on your team is now empowered, now go power that campaign.</div>\n      </div>\n      <div id=\"feature7_items\" block=\"\" class=\"editable\" style=\"display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; width:100%; box-sizing:border-box;gap:0px;\">\n\n        <div id=\"feature7_item1\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; align-items:center; gap:0; flex:1 1 0px; min-width:0; padding:20px; box-sizing:border-box;\">\n          <img id=\"feature7_item1Image\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omega_v6t5jw.png\" width=\"72\" height=\"72\" alt=\"\" style=\"display:block; width:72px; height:72px; max-width:100%; border:0; outline:0; margin:0 auto;\">\n          <div id=\"feature7_item1Title\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:13px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:500; letter-spacing:-0.2px; color:#1D1E20; text-align:center;\">Responsive</div>\n          <div id=\"feature7_item1BodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:7px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Our code responds to all screen sizes in a very seamless way</div>\n        </div>\n        <div id=\"feature7_item2\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; align-items:center; gap:0; flex:1 1 0px; min-width:0; padding:20px; box-sizing:border-box;\">\n          <img id=\"feature7_item2Image\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/alpha_y1j60j.png\" width=\"72\" height=\"72\" alt=\"\" style=\"display:block; width:72px; height:72px; max-width:100%; border:0; outline:0; margin:0 auto;\">\n          <div id=\"feature7_item2Title\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:13px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:500; letter-spacing:-0.2px; color:#1D1E20; text-align:center;\">Flexible</div>\n          <div id=\"feature7_item2BodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:7px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Create with endless possibilities with our template format</div>\n        </div>\n        <div id=\"feature7_item3\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; align-items:center; gap:0; flex:1 1 0px; min-width:0; padding:20px; box-sizing:border-box;\">\n          <img id=\"feature7_item3Image\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omni_ltoix8.png\" width=\"72\" height=\"72\" alt=\"\" style=\"display:block; width:72px; height:72px; max-width:100%; border:0; outline:0; margin:0 auto;\">\n          <div id=\"feature7_item3Title\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:13px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:500; letter-spacing:-0.2px; color:#1D1E20; text-align:center;\">Bug Free</div>\n          <div id=\"feature7_item3BodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:7px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Get clean code HTML that work across every email client.</div>\n        </div>\n      </div>\n      <div id=\"feature7_buttonGroup\" block=\"\" class=\"editable\" style=\"display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:12px; align-self:center; box-sizing:border-box;\">\n        <div id=\"feature7_button\" block=\"\" class=\"editable\" style=\"padding:13px 17px; border-radius:8px; background-color:#1D1E20;\">\n          <a id=\"feature7_buttonLink\" parent=\"feature7_button\" class=\"editable text\" href=\"http://example.com\" style=\"display:block; text-decoration:none; word-break:break-word; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; font-weight:500; color:#FFFFFF;\">Learn more</a>\n        </div>\n      </div>\n      </div>\n    </div></body></html>",
                 "defaultJson": [
                   {
-                    "id": "$writtenPrefix_background",
+                    "id": "feature7_background",
                     "wrapperId": null,
                     "blockId": null,
                     "visibility": "show",
@@ -1355,28 +1870,32 @@
                       "style": {
                         "value": {
                           "display": {
-                            "desktop": "flex",
-                            "mobile": "flex"
+                            "desktop": "flex"
                           },
                           "flex-direction": {
-                            "desktop": "column",
-                            "mobile": "column"
-                          },
-                          "align-items": {
-                            "desktop": "stretch",
-                            "mobile": "stretch"
+                            "desktop": "column"
                           },
                           "gap": {
-                            "desktop": "0px",
-                            "mobile": "0px"
+                            "desktop": "20px"
                           },
-                          "background-color": {
-                            "desktop": "#F4EDE4",
-                            "mobile": "#F4EDE4"
+                          "align-items": {
+                            "desktop": "flex-start"
                           },
                           "padding": {
-                            "desktop": "32px 40px",
-                            "mobile": "24px 20px"
+                            "desktop": "40px 20px 35px",
+                            "mobile": "25px 0 20px"
+                          },
+                          "background-color": {
+                            "desktop": "#FFFFFF"
+                          },
+                          "border-radius": {
+                            "desktop": "0px"
+                          },
+                          "box-shadow": {
+                            "desktop": "0 0px 0px 0 rgba(0,0,0,0.0)"
+                          },
+                          "width": {
+                            "desktop": "100%"
                           }
                         },
                         "disabled": false
@@ -1384,59 +1903,8 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_title",
-                    "wrapperId": "$writtenPrefix_background",
-                    "blockId": null,
-                    "visibility": "show",
-                    "parent": null,
-                    "children": [],
-                    "types": [
-                      "editable",
-                      "text"
-                    ],
-                    "textContent": "Our bestsellers",
-                    "tag": {
-                      "name": "div"
-                    },
-                    "attributes": {
-                      "style": {
-                        "value": {
-                          "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
-                          },
-                          "font-size": {
-                            "desktop": "28px",
-                            "mobile": "22px"
-                          },
-                          "line-height": {
-                            "desktop": "36px",
-                            "mobile": "30px"
-                          },
-                          "font-weight": {
-                            "desktop": "700",
-                            "mobile": "700"
-                          },
-                          "color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
-                          },
-                          "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
-                          },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
-                          }
-                        },
-                        "disabled": false
-                      }
-                    }
-                  },
-                  {
-                    "id": "$writtenPrefix_row",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "feature7_header",
+                    "wrapperId": "feature7_background",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
@@ -1452,28 +1920,288 @@
                       "style": {
                         "value": {
                           "display": {
-                            "desktop": "flex",
-                            "mobile": "flex"
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "10px"
+                          },
+                          "align-items": {
+                            "desktop": "stretch"
+                          },
+                          "padding": {
+                            "desktop": "0 20px"
+                          },
+                          "align-self": {
+                            "desktop": "stretch"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_title",
+                    "wrapperId": "feature7_header",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Try these new features",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "24px"
+                          },
+                          "font-weight": {
+                            "desktop": "700"
+                          },
+                          "color": {
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.4px"
+                          },
+                          "line-height": {
+                            "desktop": "34px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_bodyText",
+                    "wrapperId": "feature7_header",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Email marketing never have been better and easier. Everyone on your team is now empowered, now go power that campaign.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "18px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "28px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_items",
+                    "wrapperId": "feature7_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "gap": {
+                            "desktop": "0px"
+                          },
+                          "align-items": {
+                            "desktop": "stretch"
+                          },
+                          "justify-content": {
+                            "desktop": "center"
+                          },
+                          "flex-wrap": {
+                            "desktop": "wrap"
+                          },
+                          "width": {
+                            "desktop": "100%"
                           },
                           "flex-direction": {
                             "desktop": "row",
                             "mobile": "column"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item1",
+                    "wrapperId": "feature7_items",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
                           },
-                          "align-items": {
-                            "desktop": "stretch",
-                            "mobile": "stretch"
+                          "flex-direction": {
+                            "desktop": "column"
                           },
                           "gap": {
-                            "desktop": "16px",
-                            "mobile": "16px"
+                            "desktop": "0"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "20px"
+                          },
+                          "flex": {
+                            "desktop": "1 1 0px",
+                            "mobile": "0 0 auto"
+                          },
+                          "min-width": {
+                            "desktop": "0"
+                          },
+                          "width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          },
+                          "max-width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item1Image",
+                    "wrapperId": null,
+                    "blockId": "feature7_item1",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omega_v6t5jw.png",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "72px"
+                          },
+                          "height": {
+                            "desktop": "72px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item1Title",
+                    "wrapperId": "feature7_item1",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Responsive",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "18px"
+                          },
+                          "font-weight": {
+                            "desktop": "500"
+                          },
+                          "color": {
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
                           },
                           "margin-top": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                            "desktop": "13px"
                           }
                         },
                         "disabled": false
@@ -1481,17 +2209,18 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_guji",
-                    "wrapperId": null,
-                    "blockId": "$writtenPrefix_row",
+                    "id": "feature7_item1BodyText",
+                    "wrapperId": "feature7_item1",
+                    "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
-                      "text"
+                      "text",
+                      "pc-fb-font"
                     ],
-                    "textContent": "Ethiopia Guji",
+                    "textContent": "Our code responds to all screen sizes in a very seamless way",
                     "tag": {
                       "name": "div"
                     },
@@ -1499,32 +2228,28 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "14px"
                           },
                           "font-weight": {
-                            "desktop": "400",
-                            "mobile": "400"
+                            "desktop": "300"
                           },
                           "color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
                           },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
-                          "flex": {
-                            "desktop": "1 1 0",
-                            "mobile": "0 0 auto"
+                          "margin-top": {
+                            "desktop": "7px"
                           }
                         },
                         "disabled": false
@@ -1532,17 +2257,102 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_huila",
+                    "id": "feature7_item2",
+                    "wrapperId": "feature7_items",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "20px"
+                          },
+                          "flex": {
+                            "desktop": "1 1 0px",
+                            "mobile": "0 0 auto"
+                          },
+                          "min-width": {
+                            "desktop": "0"
+                          },
+                          "width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          },
+                          "max-width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item2Image",
                     "wrapperId": null,
-                    "blockId": "$writtenPrefix_row",
+                    "blockId": "feature7_item2",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/alpha_y1j60j.png",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "72px"
+                          },
+                          "height": {
+                            "desktop": "72px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item2Title",
+                    "wrapperId": "feature7_item2",
+                    "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
-                      "text"
+                      "text",
+                      "pc-fb-font"
                     ],
-                    "textContent": "Colombia Huila",
+                    "textContent": "Flexible",
                     "tag": {
                       "name": "div"
                     },
@@ -1550,32 +2360,28 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "18px"
                           },
                           "font-weight": {
-                            "desktop": "400",
-                            "mobile": "400"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
-                          "flex": {
-                            "desktop": "1 1 0",
-                            "mobile": "0 0 auto"
+                          "margin-top": {
+                            "desktop": "13px"
                           }
                         },
                         "disabled": false
@@ -1583,13 +2389,284 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_shopButton",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "feature7_item2BodyText",
+                    "wrapperId": "feature7_item2",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Create with endless possibilities with our template format",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "7px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3",
+                    "wrapperId": "feature7_items",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "20px"
+                          },
+                          "flex": {
+                            "desktop": "1 1 0px",
+                            "mobile": "0 0 auto"
+                          },
+                          "min-width": {
+                            "desktop": "0"
+                          },
+                          "width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          },
+                          "max-width": {
+                            "desktop": null,
+                            "mobile": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3Image",
+                    "wrapperId": null,
+                    "blockId": "feature7_item3",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omni_ltoix8.png",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "72px"
+                          },
+                          "height": {
+                            "desktop": "72px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3Title",
+                    "wrapperId": "feature7_item3",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Bug Free",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "18px"
+                          },
+                          "font-weight": {
+                            "desktop": "500"
+                          },
+                          "color": {
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "13px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_item3BodyText",
+                    "wrapperId": "feature7_item3",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "text",
+                      "pc-fb-font"
+                    ],
+                    "textContent": "Get clean code HTML that work across every email client.",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "300"
+                          },
+                          "color": {
+                            "desktop": "#8E8F90"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "7px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_buttonGroup",
+                    "wrapperId": "feature7_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "gap": {
+                            "desktop": "12px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "justify-content": {
+                            "desktop": "flex-start"
+                          },
+                          "flex-wrap": {
+                            "desktop": "wrap"
+                          },
+                          "align-self": {
+                            "desktop": "center"
+                          },
+                          "flex-direction": {
+                            "desktop": "row"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "feature7_button",
+                    "wrapperId": "feature7_buttonGroup",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [
-                      "$writtenPrefix_shopButtonLink"
+                      "feature7_buttonLink"
                     ],
                     "types": [
                       "editable"
@@ -1601,25 +2678,14 @@
                     "attributes": {
                       "style": {
                         "value": {
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "padding": {
+                            "desktop": "13px 17px"
                           },
                           "background-color": {
-                            "desktop": "#1D1E20",
-                            "mobile": "#1D1E20"
+                            "desktop": "#1D1E20"
                           },
                           "border-radius": {
-                            "desktop": "6px",
-                            "mobile": "6px"
-                          },
-                          "padding": {
-                            "desktop": "12px 24px",
-                            "mobile": "12px 24px"
-                          },
-                          "margin-top": {
-                            "desktop": "16px",
-                            "mobile": "16px"
+                            "desktop": "8px"
                           }
                         },
                         "disabled": false
@@ -1627,54 +2693,49 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_shopButtonLink",
+                    "id": "feature7_buttonLink",
                     "wrapperId": null,
-                    "blockId": "$writtenPrefix_shopButton",
+                    "blockId": "feature7_button",
                     "visibility": "show",
-                    "parent": "$writtenPrefix_shopButton",
+                    "parent": "feature7_button",
                     "children": [],
                     "types": [
                       "editable",
                       "text"
                     ],
-                    "textContent": "Shop the roasts",
+                    "textContent": "Learn more",
                     "tag": {
                       "name": "a"
                     },
                     "attributes": {
+                      "href": {
+                        "value": "http://example.com",
+                        "disabled": false
+                      },
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "16px"
                           },
                           "font-weight": {
-                            "desktop": "600",
-                            "mobile": "600"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#FFFFFF",
-                            "mobile": "#FFFFFF"
+                            "desktop": "#FFFFFF"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           }
                         },
-                        "disabled": false
-                      },
-                      "href": {
-                        "value": "https://example.com/shop",
                         "disabled": false
                       }
                     }
                   }
                 ],
-                "defaultHtml": "<div component=\"Bestsellers\" id=\"$writtenPrefix\"><div id=\"$writtenPrefix_background\" class=\"editable\" style=\"width:100%;box-sizing:border-box;display:flex;\"><div id=\"$writtenPrefix_title\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Our bestsellers</div><div id=\"$writtenPrefix_row\" block=\"\" class=\"editable\" style=\"box-sizing:border-box;display:flex;min-width:0;\"><div id=\"$writtenPrefix_guji\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Ethiopia Guji</div><div id=\"$writtenPrefix_huila\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Colombia Huila</div></div><div id=\"$writtenPrefix_shopButton\" block=\"\" class=\"editable\" style=\"align-self:center;text-align:center;\"><a id=\"$writtenPrefix_shopButtonLink\" parent=\"$writtenPrefix_shopButton\" class=\"editable text\" href=\"https://example.com/shop\" style=\"display:block;text-decoration:none;word-break:break-word;\">Shop the roasts</a></div></div></div>",
+                "defaultHtml": "<html><head></head><body><div component=\"Feature 7\" id=\"feature7\">\n      <div id=\"feature7_background\" class=\"editable\" style=\"display:flex; flex-direction:column; gap:20px; padding:40px 20px 35px; background-color:#FFFFFF; border-radius:0px; box-shadow:0 0px 0px 0 rgba(0,0,0,0.0); width:100%; box-sizing:border-box;align-items:flex-start;\">\n\n      <div id=\"feature7_header\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; gap:10px; padding:0 20px; box-sizing:border-box;align-items:stretch; align-self:stretch;\">\n        <div id=\"feature7_title\" block=\"\" class=\"editable text pc-fb-font\" style=\"font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:24px; line-height:34px; font-weight:700; letter-spacing:-0.4px; color:#1D1E20; text-align:center;\">Try these new features</div>\n        <div id=\"feature7_bodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:28px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Email marketing never have been better and easier. Everyone on your team is now empowered, now go power that campaign.</div>\n      </div>\n      <div id=\"feature7_items\" block=\"\" class=\"editable\" style=\"display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; width:100%; box-sizing:border-box;gap:0px;\">\n\n        <div id=\"feature7_item1\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; align-items:center; gap:0; flex:1 1 0px; min-width:0; padding:20px; box-sizing:border-box;\">\n          <img id=\"feature7_item1Image\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omega_v6t5jw.png\" width=\"72\" height=\"72\" alt=\"\" style=\"display:block; width:72px; height:72px; max-width:100%; border:0; outline:0; margin:0 auto;\">\n          <div id=\"feature7_item1Title\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:13px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:500; letter-spacing:-0.2px; color:#1D1E20; text-align:center;\">Responsive</div>\n          <div id=\"feature7_item1BodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:7px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Our code responds to all screen sizes in a very seamless way</div>\n        </div>\n        <div id=\"feature7_item2\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; align-items:center; gap:0; flex:1 1 0px; min-width:0; padding:20px; box-sizing:border-box;\">\n          <img id=\"feature7_item2Image\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/alpha_y1j60j.png\" width=\"72\" height=\"72\" alt=\"\" style=\"display:block; width:72px; height:72px; max-width:100%; border:0; outline:0; margin:0 auto;\">\n          <div id=\"feature7_item2Title\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:13px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:500; letter-spacing:-0.2px; color:#1D1E20; text-align:center;\">Flexible</div>\n          <div id=\"feature7_item2BodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:7px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Create with endless possibilities with our template format</div>\n        </div>\n        <div id=\"feature7_item3\" block=\"\" class=\"editable\" style=\"display:flex; flex-direction:column; align-items:center; gap:0; flex:1 1 0px; min-width:0; padding:20px; box-sizing:border-box;\">\n          <img id=\"feature7_item3Image\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1638619879/components/content-card/omni_ltoix8.png\" width=\"72\" height=\"72\" alt=\"\" style=\"display:block; width:72px; height:72px; max-width:100%; border:0; outline:0; margin:0 auto;\">\n          <div id=\"feature7_item3Title\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:13px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:18px; line-height:24px; font-weight:500; letter-spacing:-0.2px; color:#1D1E20; text-align:center;\">Bug Free</div>\n          <div id=\"feature7_item3BodyText\" block=\"\" class=\"editable text pc-fb-font\" style=\"margin-top:7px; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:300; letter-spacing:-0.2px; color:#8E8F90; text-align:center;\">Get clean code HTML that work across every email client.</div>\n        </div>\n      </div>\n      <div id=\"feature7_buttonGroup\" block=\"\" class=\"editable\" style=\"display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:12px; align-self:center; box-sizing:border-box;\">\n        <div id=\"feature7_button\" block=\"\" class=\"editable\" style=\"padding:13px 17px; border-radius:8px; background-color:#1D1E20;\">\n          <a id=\"feature7_buttonLink\" parent=\"feature7_button\" class=\"editable text\" href=\"http://example.com\" style=\"display:block; text-decoration:none; word-break:break-word; font-family:'DM Sans', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; font-weight:500; color:#FFFFFF;\">Learn more</a>\n        </div>\n      </div>\n      </div>\n    </div></body></html>",
                 "version": 1,
                 "componentItemHistory": null
               }
@@ -1905,10 +2966,10 @@
               "reply": "Adding a bestsellers row and a footer.\n\nDone: a bestsellers row, a footer and a subject line.",
               "changes": [
                 {
-                  "kind": "section-write",
+                  "kind": "section-insert",
                   "sectionId": "$newSection1",
                   "elementId": "",
-                  "description": "Wrote Bestsellers"
+                  "description": "Added Feature 7"
                 },
                 {
                   "kind": "section-insert",
@@ -1991,89 +3052,50 @@
             {
               "name": "report_progress",
               "input": {
-                "label": "Writing the welcome",
+                "label": "Adding the welcome",
                 "step": 1,
                 "steps": 3
               }
             },
             {
-              "name": "write_section",
+              "name": "insert_section",
               "input": {
-                "name": "Welcome",
+                "component_item_id": "$bannerItemId",
                 "position": 0,
-                "root": {
-                  "kind": "box",
-                  "styles": {
-                    "background-color": "#F3E9DC",
-                    "padding": {
-                      "desktop": "40px",
-                      "mobile": "28px 20px"
-                    },
-                    "align-items": "center"
+                "hide": [
+                  "bannerImage",
+                  "subtitle"
+                ],
+                "texts": {
+                  "title": "Welcome to the club",
+                  "bodyText": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
+                  "button": "Pick your first roast"
+                },
+                "links": {
+                  "button": "https://example.com/roasts"
+                },
+                "styles": {
+                  "background": {
+                    "background-color": "#F3E9DC"
                   },
-                  "children": [
-                    {
-                      "kind": "image",
-                      "name": "logo",
-                      "src": "https://res.cloudinary.test/bean-and-brew/logo.png",
-                      "alt": "Bean & Brew",
-                      "align": "center",
-                      "styles": {
-                        "width": {
-                          "desktop": "120px",
-                          "mobile": "96px"
-                        }
-                      }
+                  "title": {
+                    "font-family": "Fraunces, Georgia, serif",
+                    "color": "#6B4226",
+                    "font-size": {
+                      "desktop": "40px",
+                      "mobile": "30px"
                     },
-                    {
-                      "kind": "text",
-                      "name": "title",
-                      "text": "Welcome to the club",
-                      "styles": {
-                        "font-family": "Fraunces, Georgia, serif",
-                        "font-size": {
-                          "desktop": "40px",
-                          "mobile": "30px"
-                        },
-                        "line-height": {
-                          "desktop": "48px",
-                          "mobile": "38px"
-                        },
-                        "font-weight": "700",
-                        "color": "#6B4226",
-                        "text-align": "center",
-                        "margin-top": {
-                          "desktop": "24px",
-                          "mobile": "16px"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "text",
-                      "name": "body",
-                      "text": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
-                      "styles": {
-                        "font-family": "'DM Sans', Helvetica, Arial, sans-serif",
-                        "color": "#2B211B",
-                        "text-align": "center",
-                        "margin-top": "12px"
-                      }
-                    },
-                    {
-                      "kind": "button",
-                      "name": "cta",
-                      "text": "Pick your first roast",
-                      "href": "https://example.com/roasts",
-                      "align": "center",
-                      "styles": {
-                        "background-color": "#6B4226",
-                        "margin-top": {
-                          "desktop": "24px",
-                          "mobile": "20px"
-                        }
-                      }
+                    "line-height": {
+                      "desktop": "48px",
+                      "mobile": "38px"
                     }
-                  ]
+                  },
+                  "bodyText": {
+                    "color": "#2B211B"
+                  },
+                  "button": {
+                    "background-color": "#6B4226"
+                  }
                 }
               }
             },
@@ -2184,7 +3206,7 @@
           "event": "progress",
           "data": {
             "progress": {
-              "label": "Writing the welcome",
+              "label": "Adding the welcome",
               "step": 1,
               "steps": 3,
               "sectionId": null
@@ -2195,7 +3217,7 @@
           "event": "progress",
           "data": {
             "progress": {
-              "label": "Writing the welcome",
+              "label": "Adding the welcome",
               "step": 1,
               "steps": 3,
               "sectionId": "$newSection1"
@@ -2206,22 +3228,22 @@
           "event": "change",
           "data": {
             "change": {
-              "kind": "section-write",
+              "kind": "section-insert",
               "sectionId": "$newSection1",
               "elementId": "",
-              "description": "Wrote Welcome"
+              "description": "Added Banner 4"
             },
             "sections": [
               {
                 "id": "$newSection1",
                 "project": "$projectId",
                 "componentItem": {
-                  "id": null,
-                  "name": "Welcome"
+                  "id": "$bannerItemId",
+                  "name": "Banner 4"
                 },
                 "json": [
                   {
-                    "id": "$writtenPrefix_background",
+                    "id": "banner4_background",
                     "wrapperId": null,
                     "blockId": null,
                     "visibility": "show",
@@ -2238,28 +3260,36 @@
                       "style": {
                         "value": {
                           "display": {
-                            "desktop": "flex",
-                            "mobile": "flex"
+                            "desktop": "flex"
                           },
                           "flex-direction": {
-                            "desktop": "column",
-                            "mobile": "column"
-                          },
-                          "align-items": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "column"
                           },
                           "gap": {
-                            "desktop": "0px",
-                            "mobile": "0px"
+                            "desktop": "0px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "40px 0",
+                            "mobile": "15px 0"
                           },
                           "background-color": {
                             "desktop": "#F3E9DC",
                             "mobile": "#F3E9DC"
                           },
-                          "padding": {
-                            "desktop": "40px",
-                            "mobile": "28px 20px"
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "border-radius": {
+                            "desktop": "0"
+                          },
+                          "box-shadow": {
+                            "desktop": "0 0 0 0 rgba(0,0,0,0)"
+                          },
+                          "width": {
+                            "desktop": "100%"
                           }
                         },
                         "disabled": false
@@ -2267,12 +3297,80 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_logo",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_logoWrapper",
+                    "wrapperId": "banner4_background",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "justify-content": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "0 40px",
+                            "mobile": "0 15px"
+                          },
+                          "width": {
+                            "desktop": "100%"
+                          },
+                          "flex-direction": {
+                            "desktop": "row"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_logoLink",
+                    "wrapperId": null,
+                    "blockId": "banner4_logoWrapper",
+                    "visibility": "show",
+                    "parent": "banner4_logoImage",
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "a"
+                    },
+                    "attributes": {
+                      "href": {
+                        "value": "http://example.com",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {},
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_logoImage",
+                    "wrapperId": null,
+                    "blockId": "banner4_logoWrapper",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [
+                      "banner4_logoLink"
+                    ],
                     "types": [
                       "editable"
                     ],
@@ -2285,19 +3383,13 @@
                         "value": "https://res.cloudinary.test/bean-and-brew/logo.png",
                         "disabled": false
                       },
-                      "alt": {
-                        "value": "Bean & Brew",
-                        "disabled": false
-                      },
                       "style": {
                         "value": {
                           "width": {
-                            "desktop": "120px",
-                            "mobile": "96px"
+                            "desktop": "auto"
                           },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "height": {
+                            "desktop": "40px"
                           }
                         },
                         "disabled": false
@@ -2305,8 +3397,167 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_title",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_imageWrapper",
+                    "wrapperId": "banner4_background",
+                    "blockId": null,
+                    "visibility": "none",
+                    "parent": "banner4_bannerImage",
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "padding": {
+                            "desktop": "0 40px",
+                            "mobile": "0 15px"
+                          },
+                          "margin-top": {
+                            "desktop": "40px"
+                          },
+                          "width": {
+                            "desktop": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_bannerImage",
+                    "wrapperId": null,
+                    "blockId": "banner4_imageWrapper",
+                    "visibility": "none",
+                    "parent": null,
+                    "children": [
+                      "banner4_imageWrapper"
+                    ],
+                    "types": [
+                      "editable",
+                      "edge-to-edge"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1637264446/components/banner/banner-7-image-1_gvxsrj.jpg",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "100%"
+                          },
+                          "height": {
+                            "desktop": "auto"
+                          },
+                          "border-radius": {
+                            "desktop": "8px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_content",
+                    "wrapperId": "banner4_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "0 40px",
+                            "mobile": "0 15px"
+                          },
+                          "width": {
+                            "desktop": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_subtitle",
+                    "wrapperId": "banner4_content",
+                    "blockId": null,
+                    "visibility": "none",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "pc-fb-font",
+                      "text"
+                    ],
+                    "textContent": "Brand New",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "500"
+                          },
+                          "color": {
+                            "desktop": "#5C9919"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "padding": {
+                            "desktop": "0 5px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "40px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_title",
+                    "wrapperId": "banner4_content",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
@@ -2330,29 +3581,31 @@
                             "desktop": "40px",
                             "mobile": "30px"
                           },
-                          "line-height": {
-                            "desktop": "48px",
-                            "mobile": "38px"
-                          },
                           "font-weight": {
-                            "desktop": "700",
-                            "mobile": "700"
+                            "desktop": "800"
                           },
                           "color": {
                             "desktop": "#6B4226",
                             "mobile": "#6B4226"
                           },
+                          "letter-spacing": {
+                            "desktop": "-0.6px"
+                          },
+                          "line-height": {
+                            "desktop": "48px",
+                            "mobile": "38px"
+                          },
+                          "padding": {
+                            "desktop": "0 5px"
+                          },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
                           "margin-top": {
-                            "desktop": "24px",
-                            "mobile": "16px"
+                            "desktop": "10px"
                           },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "max-width": {
+                            "desktop": "560px"
                           }
                         },
                         "disabled": false
@@ -2360,14 +3613,15 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_body",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_bodyText",
+                    "wrapperId": "banner4_content",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
+                      "pc-fb-font",
                       "text"
                     ],
                     "textContent": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
@@ -2378,36 +3632,35 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-                            "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "18px"
                           },
                           "font-weight": {
-                            "desktop": "400",
-                            "mobile": "400"
+                            "desktop": "300"
                           },
                           "color": {
                             "desktop": "#2B211B",
                             "mobile": "#2B211B"
                           },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "28px"
+                          },
+                          "padding": {
+                            "desktop": "0 5px"
+                          },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
                           "margin-top": {
-                            "desktop": "12px",
-                            "mobile": "12px"
+                            "desktop": "16px"
                           },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "max-width": {
+                            "desktop": "560px"
                           }
                         },
                         "disabled": false
@@ -2415,13 +3668,56 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_ctaButton",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_buttonGroup",
+                    "wrapperId": "banner4_content",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "gap": {
+                            "desktop": "12px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "justify-content": {
+                            "desktop": "center"
+                          },
+                          "flex-wrap": {
+                            "desktop": "wrap"
+                          },
+                          "margin-top": {
+                            "desktop": "30px"
+                          },
+                          "flex-direction": {
+                            "desktop": "row"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_button",
+                    "wrapperId": "banner4_buttonGroup",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [
-                      "$writtenPrefix_ctaButtonLink"
+                      "banner4_buttonLink"
                     ],
                     "types": [
                       "editable"
@@ -2433,25 +3729,18 @@
                     "attributes": {
                       "style": {
                         "value": {
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "padding": {
+                            "desktop": "13px 17px"
                           },
                           "background-color": {
                             "desktop": "#6B4226",
                             "mobile": "#6B4226"
                           },
+                          "text-align": {
+                            "desktop": "center"
+                          },
                           "border-radius": {
-                            "desktop": "6px",
-                            "mobile": "6px"
-                          },
-                          "padding": {
-                            "desktop": "12px 24px",
-                            "mobile": "12px 24px"
-                          },
-                          "margin-top": {
-                            "desktop": "24px",
-                            "mobile": "20px"
+                            "desktop": "8px"
                           }
                         },
                         "disabled": false
@@ -2459,11 +3748,11 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_ctaButtonLink",
+                    "id": "banner4_buttonLink",
                     "wrapperId": null,
-                    "blockId": "$writtenPrefix_ctaButton",
+                    "blockId": "banner4_button",
                     "visibility": "show",
-                    "parent": "$writtenPrefix_ctaButton",
+                    "parent": "banner4_button",
                     "children": [],
                     "types": [
                       "editable",
@@ -2474,42 +3763,37 @@
                       "name": "a"
                     },
                     "attributes": {
+                      "href": {
+                        "value": "https://example.com/roasts",
+                        "disabled": false
+                      },
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "16px"
                           },
                           "font-weight": {
-                            "desktop": "600",
-                            "mobile": "600"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#FFFFFF",
-                            "mobile": "#FFFFFF"
+                            "desktop": "#FFFFFF"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           }
                         },
-                        "disabled": false
-                      },
-                      "href": {
-                        "value": "https://example.com/roasts",
                         "disabled": false
                       }
                     }
                   }
                 ],
-                "html": "<div component=\"Welcome\" id=\"$writtenPrefix\"><div id=\"$writtenPrefix_background\" class=\"editable\" style=\"width:100%;box-sizing:border-box;display:flex;\"><img id=\"$writtenPrefix_logo\" class=\"editable\" src=\"https://res.cloudinary.test/bean-and-brew/logo.png\" alt=\"Bean &amp; Brew\" style=\"display:block;max-width:100%;height:auto;border:0;outline:0;align-self:center;\"><div id=\"$writtenPrefix_title\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Welcome to the club</div><div id=\"$writtenPrefix_body\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.</div><div id=\"$writtenPrefix_ctaButton\" block=\"\" class=\"editable\" style=\"align-self:center;text-align:center;\"><a id=\"$writtenPrefix_ctaButtonLink\" parent=\"$writtenPrefix_ctaButton\" class=\"editable text\" href=\"https://example.com/roasts\" style=\"display:block;text-decoration:none;word-break:break-word;\">Pick your first roast</a></div></div></div>",
+                "html": "<html><head></head><body><div component=\"Banner 4\" id=\"banner4\">\n    <div id=\"banner4_background\" class=\"editable\" style=\"display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 0;background-color:#FFFFFF;border-radius:0;box-shadow:0 0 0 0 rgba(0,0,0,0);width:100%;box-sizing:border-box;gap:0px;\">\n      <div id=\"banner4_logoWrapper\" block=\"\" class=\"editable\" style=\"display:flex;justify-content:center;align-items:center;width:100%;padding:0 40px;box-sizing:border-box;\">\n        <a id=\"banner4_logoLink\" parent=\"banner4_logoImage\" class=\"editable\" href=\"http://example.com\" style=\"text-decoration:none;display:inline-flex;align-items:center;justify-content:center;\">\n          <img id=\"banner4_logoImage\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1637259610/logo/berrycon-colored_ijwy3c.png\" alt=\"\" style=\"max-width:100%;width:auto;height:40px;border:0;outline:0;display:block;\">\n        </a>\n      </div>\n      <div block=\"\" id=\"banner4_imageWrapper\" parent=\"banner4_bannerImage\" class=\"editable\" style=\"margin-top:40px;padding:0 40px;width:100%;box-sizing:border-box;\">\n        <img id=\"banner4_bannerImage\" class=\"editable edge-to-edge\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1637264446/components/banner/banner-7-image-1_gvxsrj.jpg\" alt=\"\" style=\"display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border:0;outline:0;border-radius:8px;\">\n      </div>\n      <div block=\"\" id=\"banner4_content\" class=\"editable\" style=\"display:flex;flex-direction:column;align-items:center;width:100%;padding:0 40px;box-sizing:border-box;gap:0px;\">\n        <div id=\"banner4_subtitle\" block=\"\" class=\"editable pc-fb-font text\" style=\"margin-top:40px;padding:0 5px;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#5C9919;text-align:center;\">Brand New</div>\n        <div id=\"banner4_title\" block=\"\" class=\"editable text\" style=\"margin-top:10px;padding:0 5px;max-width:560px;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:36px;line-height:46px;font-weight:800;letter-spacing:-0.6px;color:#1D1E20;text-align:center;\">To the lascivious pleasing of a lute.</div>\n        <div id=\"banner4_bodyText\" block=\"\" class=\"editable pc-fb-font text\" style=\"margin-top:16px;padding:0 5px;max-width:560px;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:18px;line-height:28px;font-weight:300;letter-spacing:-0.2px;color:#1D1E20;text-align:center;\">Now is the winter of our dreams.</div>\n        <div id=\"banner4_buttonGroup\" block=\"\" class=\"editable\" style=\"display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin-top:30px; box-sizing:border-box;\">\n          <div id=\"banner4_button\" block=\"\" class=\"editable\" style=\"padding:13px 17px; background-color:#5C9919; border-radius:8px; text-align:center;\">\n            <a id=\"banner4_buttonLink\" parent=\"banner4_button\" class=\"editable text\" href=\"http://example.com\" style=\"display:block;text-decoration:none;word-break:break-word;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:16px;line-height:24px;font-weight:500;color:#FFFFFF;\">Get on board</a>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div></body></html>",
                 "defaultJson": [
                   {
-                    "id": "$writtenPrefix_background",
+                    "id": "banner4_background",
                     "wrapperId": null,
                     "blockId": null,
                     "visibility": "show",
@@ -2526,28 +3810,35 @@
                       "style": {
                         "value": {
                           "display": {
-                            "desktop": "flex",
-                            "mobile": "flex"
+                            "desktop": "flex"
                           },
                           "flex-direction": {
-                            "desktop": "column",
-                            "mobile": "column"
-                          },
-                          "align-items": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "column"
                           },
                           "gap": {
-                            "desktop": "0px",
-                            "mobile": "0px"
+                            "desktop": "0px"
                           },
-                          "background-color": {
-                            "desktop": "#F3E9DC",
-                            "mobile": "#F3E9DC"
+                          "align-items": {
+                            "desktop": "center"
                           },
                           "padding": {
-                            "desktop": "40px",
-                            "mobile": "28px 20px"
+                            "desktop": "40px 0",
+                            "mobile": "15px 0"
+                          },
+                          "background-color": {
+                            "desktop": "#FFFFFF"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "border-radius": {
+                            "desktop": "0"
+                          },
+                          "box-shadow": {
+                            "desktop": "0 0 0 0 rgba(0,0,0,0)"
+                          },
+                          "width": {
+                            "desktop": "100%"
                           }
                         },
                         "disabled": false
@@ -2555,12 +3846,80 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_logo",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_logoWrapper",
+                    "wrapperId": "banner4_background",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "justify-content": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "0 40px",
+                            "mobile": "0 15px"
+                          },
+                          "width": {
+                            "desktop": "100%"
+                          },
+                          "flex-direction": {
+                            "desktop": "row"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_logoLink",
+                    "wrapperId": null,
+                    "blockId": "banner4_logoWrapper",
+                    "visibility": "show",
+                    "parent": "banner4_logoImage",
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "a"
+                    },
+                    "attributes": {
+                      "href": {
+                        "value": "http://example.com",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {},
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_logoImage",
+                    "wrapperId": null,
+                    "blockId": "banner4_logoWrapper",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [
+                      "banner4_logoLink"
+                    ],
                     "types": [
                       "editable"
                     ],
@@ -2570,22 +3929,16 @@
                     },
                     "attributes": {
                       "src": {
-                        "value": "https://res.cloudinary.test/bean-and-brew/logo.png",
-                        "disabled": false
-                      },
-                      "alt": {
-                        "value": "Bean & Brew",
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1637259610/logo/berrycon-colored_ijwy3c.png",
                         "disabled": false
                       },
                       "style": {
                         "value": {
                           "width": {
-                            "desktop": "120px",
-                            "mobile": "96px"
+                            "desktop": "auto"
                           },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "height": {
+                            "desktop": "40px"
                           }
                         },
                         "disabled": false
@@ -2593,8 +3946,167 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_title",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_imageWrapper",
+                    "wrapperId": "banner4_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": "banner4_bannerImage",
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "padding": {
+                            "desktop": "0 40px",
+                            "mobile": "0 15px"
+                          },
+                          "margin-top": {
+                            "desktop": "40px"
+                          },
+                          "width": {
+                            "desktop": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_bannerImage",
+                    "wrapperId": null,
+                    "blockId": "banner4_imageWrapper",
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [
+                      "banner4_imageWrapper"
+                    ],
+                    "types": [
+                      "editable",
+                      "edge-to-edge"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "img"
+                    },
+                    "attributes": {
+                      "src": {
+                        "value": "https://res.cloudinary.com/drawberry/image/upload/v1637264446/components/banner/banner-7-image-1_gvxsrj.jpg",
+                        "disabled": false
+                      },
+                      "style": {
+                        "value": {
+                          "width": {
+                            "desktop": "100%"
+                          },
+                          "height": {
+                            "desktop": "auto"
+                          },
+                          "border-radius": {
+                            "desktop": "8px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_content",
+                    "wrapperId": "banner4_background",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "flex-direction": {
+                            "desktop": "column"
+                          },
+                          "gap": {
+                            "desktop": "0px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "padding": {
+                            "desktop": "0 40px",
+                            "mobile": "0 15px"
+                          },
+                          "width": {
+                            "desktop": "100%"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_subtitle",
+                    "wrapperId": "banner4_content",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable",
+                      "pc-fb-font",
+                      "text"
+                    ],
+                    "textContent": "Brand New",
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "font-family": {
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
+                          },
+                          "font-size": {
+                            "desktop": "14px"
+                          },
+                          "font-weight": {
+                            "desktop": "500"
+                          },
+                          "color": {
+                            "desktop": "#5C9919"
+                          },
+                          "line-height": {
+                            "desktop": "20px"
+                          },
+                          "padding": {
+                            "desktop": "0 5px"
+                          },
+                          "text-align": {
+                            "desktop": "center"
+                          },
+                          "margin-top": {
+                            "desktop": "40px"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_title",
+                    "wrapperId": "banner4_content",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
@@ -2603,7 +4115,7 @@
                       "editable",
                       "text"
                     ],
-                    "textContent": "Welcome to the club",
+                    "textContent": "To the lascivious pleasing of a lute.",
                     "tag": {
                       "name": "div"
                     },
@@ -2611,36 +4123,36 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Fraunces, Georgia, serif",
-                            "mobile": "Fraunces, Georgia, serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "40px",
+                            "desktop": "36px",
                             "mobile": "30px"
                           },
-                          "line-height": {
-                            "desktop": "48px",
-                            "mobile": "38px"
-                          },
                           "font-weight": {
-                            "desktop": "700",
-                            "mobile": "700"
+                            "desktop": "800"
                           },
                           "color": {
-                            "desktop": "#6B4226",
-                            "mobile": "#6B4226"
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.6px"
+                          },
+                          "line-height": {
+                            "desktop": "46px",
+                            "mobile": "42px"
+                          },
+                          "padding": {
+                            "desktop": "0 5px"
                           },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
                           "margin-top": {
-                            "desktop": "24px",
-                            "mobile": "16px"
+                            "desktop": "10px"
                           },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "max-width": {
+                            "desktop": "560px"
                           }
                         },
                         "disabled": false
@@ -2648,17 +4160,18 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_body",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_bodyText",
+                    "wrapperId": "banner4_content",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [],
                     "types": [
                       "editable",
+                      "pc-fb-font",
                       "text"
                     ],
-                    "textContent": "Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.",
+                    "textContent": "Now is the winter of our dreams.",
                     "tag": {
                       "name": "div"
                     },
@@ -2666,36 +4179,34 @@
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif",
-                            "mobile": "'DM Sans', Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "18px"
                           },
                           "font-weight": {
-                            "desktop": "400",
-                            "mobile": "400"
+                            "desktop": "300"
                           },
                           "color": {
-                            "desktop": "#2B211B",
-                            "mobile": "#2B211B"
+                            "desktop": "#1D1E20"
+                          },
+                          "letter-spacing": {
+                            "desktop": "-0.2px"
+                          },
+                          "line-height": {
+                            "desktop": "28px"
+                          },
+                          "padding": {
+                            "desktop": "0 5px"
                           },
                           "text-align": {
-                            "desktop": "center",
-                            "mobile": "center"
+                            "desktop": "center"
                           },
                           "margin-top": {
-                            "desktop": "12px",
-                            "mobile": "12px"
+                            "desktop": "16px"
                           },
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "max-width": {
+                            "desktop": "560px"
                           }
                         },
                         "disabled": false
@@ -2703,13 +4214,56 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_ctaButton",
-                    "wrapperId": "$writtenPrefix_background",
+                    "id": "banner4_buttonGroup",
+                    "wrapperId": "banner4_content",
+                    "blockId": null,
+                    "visibility": "show",
+                    "parent": null,
+                    "children": [],
+                    "types": [
+                      "editable"
+                    ],
+                    "textContent": null,
+                    "tag": {
+                      "name": "div"
+                    },
+                    "attributes": {
+                      "style": {
+                        "value": {
+                          "display": {
+                            "desktop": "flex"
+                          },
+                          "gap": {
+                            "desktop": "12px"
+                          },
+                          "align-items": {
+                            "desktop": "center"
+                          },
+                          "justify-content": {
+                            "desktop": "center"
+                          },
+                          "flex-wrap": {
+                            "desktop": "wrap"
+                          },
+                          "margin-top": {
+                            "desktop": "30px"
+                          },
+                          "flex-direction": {
+                            "desktop": "row"
+                          }
+                        },
+                        "disabled": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "banner4_button",
+                    "wrapperId": "banner4_buttonGroup",
                     "blockId": null,
                     "visibility": "show",
                     "parent": null,
                     "children": [
-                      "$writtenPrefix_ctaButtonLink"
+                      "banner4_buttonLink"
                     ],
                     "types": [
                       "editable"
@@ -2721,25 +4275,17 @@
                     "attributes": {
                       "style": {
                         "value": {
-                          "flex": {
-                            "desktop": "0 0 auto",
-                            "mobile": "0 0 auto"
+                          "padding": {
+                            "desktop": "13px 17px"
                           },
                           "background-color": {
-                            "desktop": "#6B4226",
-                            "mobile": "#6B4226"
+                            "desktop": "#5C9919"
+                          },
+                          "text-align": {
+                            "desktop": "center"
                           },
                           "border-radius": {
-                            "desktop": "6px",
-                            "mobile": "6px"
-                          },
-                          "padding": {
-                            "desktop": "12px 24px",
-                            "mobile": "12px 24px"
-                          },
-                          "margin-top": {
-                            "desktop": "24px",
-                            "mobile": "20px"
+                            "desktop": "8px"
                           }
                         },
                         "disabled": false
@@ -2747,54 +4293,49 @@
                     }
                   },
                   {
-                    "id": "$writtenPrefix_ctaButtonLink",
+                    "id": "banner4_buttonLink",
                     "wrapperId": null,
-                    "blockId": "$writtenPrefix_ctaButton",
+                    "blockId": "banner4_button",
                     "visibility": "show",
-                    "parent": "$writtenPrefix_ctaButton",
+                    "parent": "banner4_button",
                     "children": [],
                     "types": [
                       "editable",
                       "text"
                     ],
-                    "textContent": "Pick your first roast",
+                    "textContent": "Get on board",
                     "tag": {
                       "name": "a"
                     },
                     "attributes": {
+                      "href": {
+                        "value": "http://example.com",
+                        "disabled": false
+                      },
                       "style": {
                         "value": {
                           "font-family": {
-                            "desktop": "Helvetica, Arial, sans-serif",
-                            "mobile": "Helvetica, Arial, sans-serif"
+                            "desktop": "'DM Sans', Helvetica, Arial, sans-serif"
                           },
                           "font-size": {
-                            "desktop": "16px",
-                            "mobile": "16px"
-                          },
-                          "line-height": {
-                            "desktop": "24px",
-                            "mobile": "24px"
+                            "desktop": "16px"
                           },
                           "font-weight": {
-                            "desktop": "600",
-                            "mobile": "600"
+                            "desktop": "500"
                           },
                           "color": {
-                            "desktop": "#FFFFFF",
-                            "mobile": "#FFFFFF"
+                            "desktop": "#FFFFFF"
+                          },
+                          "line-height": {
+                            "desktop": "24px"
                           }
                         },
-                        "disabled": false
-                      },
-                      "href": {
-                        "value": "https://example.com/roasts",
                         "disabled": false
                       }
                     }
                   }
                 ],
-                "defaultHtml": "<div component=\"Welcome\" id=\"$writtenPrefix\"><div id=\"$writtenPrefix_background\" class=\"editable\" style=\"width:100%;box-sizing:border-box;display:flex;\"><img id=\"$writtenPrefix_logo\" class=\"editable\" src=\"https://res.cloudinary.test/bean-and-brew/logo.png\" alt=\"Bean &amp; Brew\" style=\"display:block;max-width:100%;height:auto;border:0;outline:0;align-self:center;\"><div id=\"$writtenPrefix_title\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Welcome to the club</div><div id=\"$writtenPrefix_body\" block=\"\" class=\"editable text\" style=\"margin:0;min-width:0;word-break:break-word;\">Your first small-batch roast ships Tuesday. Pick the beans, we'll do the rest.</div><div id=\"$writtenPrefix_ctaButton\" block=\"\" class=\"editable\" style=\"align-self:center;text-align:center;\"><a id=\"$writtenPrefix_ctaButtonLink\" parent=\"$writtenPrefix_ctaButton\" class=\"editable text\" href=\"https://example.com/roasts\" style=\"display:block;text-decoration:none;word-break:break-word;\">Pick your first roast</a></div></div></div>",
+                "defaultHtml": "<html><head></head><body><div component=\"Banner 4\" id=\"banner4\">\n    <div id=\"banner4_background\" class=\"editable\" style=\"display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 0;background-color:#FFFFFF;border-radius:0;box-shadow:0 0 0 0 rgba(0,0,0,0);width:100%;box-sizing:border-box;gap:0px;\">\n      <div id=\"banner4_logoWrapper\" block=\"\" class=\"editable\" style=\"display:flex;justify-content:center;align-items:center;width:100%;padding:0 40px;box-sizing:border-box;\">\n        <a id=\"banner4_logoLink\" parent=\"banner4_logoImage\" class=\"editable\" href=\"http://example.com\" style=\"text-decoration:none;display:inline-flex;align-items:center;justify-content:center;\">\n          <img id=\"banner4_logoImage\" class=\"editable\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1637259610/logo/berrycon-colored_ijwy3c.png\" alt=\"\" style=\"max-width:100%;width:auto;height:40px;border:0;outline:0;display:block;\">\n        </a>\n      </div>\n      <div block=\"\" id=\"banner4_imageWrapper\" parent=\"banner4_bannerImage\" class=\"editable\" style=\"margin-top:40px;padding:0 40px;width:100%;box-sizing:border-box;\">\n        <img id=\"banner4_bannerImage\" class=\"editable edge-to-edge\" src=\"https://res.cloudinary.com/drawberry/image/upload/v1637264446/components/banner/banner-7-image-1_gvxsrj.jpg\" alt=\"\" style=\"display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border:0;outline:0;border-radius:8px;\">\n      </div>\n      <div block=\"\" id=\"banner4_content\" class=\"editable\" style=\"display:flex;flex-direction:column;align-items:center;width:100%;padding:0 40px;box-sizing:border-box;gap:0px;\">\n        <div id=\"banner4_subtitle\" block=\"\" class=\"editable pc-fb-font text\" style=\"margin-top:40px;padding:0 5px;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#5C9919;text-align:center;\">Brand New</div>\n        <div id=\"banner4_title\" block=\"\" class=\"editable text\" style=\"margin-top:10px;padding:0 5px;max-width:560px;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:36px;line-height:46px;font-weight:800;letter-spacing:-0.6px;color:#1D1E20;text-align:center;\">To the lascivious pleasing of a lute.</div>\n        <div id=\"banner4_bodyText\" block=\"\" class=\"editable pc-fb-font text\" style=\"margin-top:16px;padding:0 5px;max-width:560px;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:18px;line-height:28px;font-weight:300;letter-spacing:-0.2px;color:#1D1E20;text-align:center;\">Now is the winter of our dreams.</div>\n        <div id=\"banner4_buttonGroup\" block=\"\" class=\"editable\" style=\"display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin-top:30px; box-sizing:border-box;\">\n          <div id=\"banner4_button\" block=\"\" class=\"editable\" style=\"padding:13px 17px; background-color:#5C9919; border-radius:8px; text-align:center;\">\n            <a id=\"banner4_buttonLink\" parent=\"banner4_button\" class=\"editable text\" href=\"http://example.com\" style=\"display:block;text-decoration:none;word-break:break-word;font-family:'DM Sans', Helvetica, Arial, sans-serif;font-size:16px;line-height:24px;font-weight:500;color:#FFFFFF;\">Get on board</a>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div></body></html>",
                 "version": 1,
                 "componentItemHistory": null
               }
@@ -3042,10 +4583,10 @@
               "reply": "Building your welcome email.\n\nYour welcome email is ready: a warm hello with a button to pick a roast, and a footer.",
               "changes": [
                 {
-                  "kind": "section-write",
+                  "kind": "section-insert",
                   "sectionId": "$newSection1",
                   "elementId": "",
-                  "description": "Wrote Welcome"
+                  "description": "Added Banner 4"
                 },
                 {
                   "kind": "section-insert",

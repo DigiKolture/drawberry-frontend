@@ -164,6 +164,78 @@ describe("adding a Template", () => {
     expect(banner.defaultJson[0].textContent).toBe("Library banner");
   });
 
+  /** A Template Section with its own fonts, corners and shadow. */
+  const styled: Template = {
+    ...welcome,
+    sections: [
+      {
+        componentItem: "item-banner",
+        html: `<div id="banner4" style="border-radius: 8px;"><p id="banner4_title" class="editable">Hi</p><p id="banner4_body" class="editable">Body</p></div>`,
+        json: [
+          {
+            id: "banner4",
+            types: [],
+            attributes: {
+              style: {
+                value: {
+                  "border-radius": { desktop: "8px" },
+                  "box-shadow": { desktop: "0 2px 4px 0 rgba(0, 0, 0, 0.1)" },
+                },
+              },
+            },
+          },
+          {
+            id: "banner4_title",
+            types: ["text"],
+            textContent: "Hi",
+            attributes: {
+              style: {
+                value: { "font-family": { desktop: "'Gluten', display" } },
+              },
+            },
+          },
+          {
+            id: "banner4_body",
+            types: ["text"],
+            textContent: "Body",
+            attributes: {
+              style: {
+                value: { "font-family": { desktop: "'Inter', sans-serif" } },
+              },
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  const styleOf = (id: string) =>
+    sections()[0].json.find((e: any) => e.id === id).attributes.style.value;
+
+  it.each([
+    ["an empty Canvas", [] as any[]],
+    ["a design with Sections", [existing("Header 1")]],
+  ])("keeps the Template's fonts, corners and shadow on %s", (_, before) => {
+    store.commit("canvas/SET_WORKSPACE_COMPONENTS", before);
+    store.commit("canvas/SET_STYLE", {
+      ...style(),
+      fontFamily: "'DM Sans', Helvetica, Arial, sans-serif",
+      layout: "collapsed",
+    });
+    useAddTemplate().addTemplate(styled, 0);
+    expect(styleOf("banner4")["border-radius"]).toEqual({ desktop: "8px" });
+    expect(styleOf("banner4")["box-shadow"]).toEqual({
+      desktop: "0 2px 4px 0 rgba(0, 0, 0, 0.1)",
+    });
+    expect(styleOf("banner4_title")["font-family"]).toEqual({
+      desktop: "'Gluten', display",
+    });
+    expect(styleOf("banner4_body")["font-family"]).toEqual({
+      desktop: "'Inter', sans-serif",
+    });
+    expect(sections()[0].html).toContain("border-radius: 8px");
+  });
+
   it("is one undo step, which puts the styles back too, and one redo", () => {
     store.commit("canvas/SET_WORKSPACE_COMPONENTS", []);
     useAddTemplate().addTemplate(welcome, 0);

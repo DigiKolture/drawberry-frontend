@@ -30,7 +30,9 @@ export function modifiersProjectActions() {
    * @param componentItem - the Component item the new Section is linked to
    * @param positionIndex
    * @param options.content - the Section's own html and json, e.g. a Template Section's;
-   *   the Component item's are still its defaults, so a later Library upgrade keeps them
+   *   the Component item's are still its defaults, so a later Library upgrade keeps them.
+   *   Its fonts, corners and shadow are kept as they are: they're part of its design, so
+   *   the project's font and layout don't apply to it.
    * @param options.group - a history group, so several adds undo as one step
    * @param options.save - false to leave saving to the caller, after several adds
    */
@@ -51,11 +53,9 @@ export function modifiersProjectActions() {
       ? JSON.parse(JSON.stringify(options.content))
       : componentItemCopy;
 
-    const { html, json } = updateComponentBorder(
-      style.value.layout,
-      content.json,
-      content.html
-    );
+    const { html, json } = options.content
+      ? content
+      : updateComponentBorder(style.value.layout, content.json, content.html);
 
     const projectComponent = createProjectComponentObj(
       projectComponentId,
@@ -87,13 +87,14 @@ export function modifiersProjectActions() {
     // sidebar still resets weights on purpose — see SidebarFontStyle.)
     // Every breakpoint: the project font is project-wide, and writing only the one being
     // viewed left a component added on Mobile carrying the catalog font on Desktop.
-    store.commit("canvas/UPDATE_PROJECT_COMPONENTS_STYLE", {
-      projectIndex: positionIndex,
-      style: {
-        "font-family": style.value.fontFamily,
-      },
-      breakpoints: Object.values(CanvasBreakpoints),
-    });
+    if (!options.content)
+      store.commit("canvas/UPDATE_PROJECT_COMPONENTS_STYLE", {
+        projectIndex: positionIndex,
+        style: {
+          "font-family": style.value.fontFamily,
+        },
+        breakpoints: Object.values(CanvasBreakpoints),
+      });
 
     if (options.save !== false)
       store.dispatch("canvas/updateProjectComponentsAndStyles").then();

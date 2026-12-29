@@ -201,8 +201,11 @@ library, with its own content.
 - **Same structure, own content.** A Template Section keeps its Component item's element
   tree: same elements, same ids, same order, same nesting. It may change text, images,
   links, colours, backgrounds, spacing and button colours.
-- **Fonts stay the component's defaults.** A Template sets no font. The project's font is
-  applied when the Sections are added, as it is for components.
+- **A Template keeps its own fonts, corners and shadows.** Its Sections arrive exactly as
+  saved, wherever they're added: starting a project, Replace design, an empty Canvas, or a
+  design that already has Sections. The project's font and layout don't apply to them, as
+  they do to a Library item. (Decided 2026-12-29; this replaces "fonts stay the
+  component's defaults".)
 - **New layouts go to the Component library first.** When changing an existing Component
   item isn't enough for the layout a Template needs (different columns, order or kinds of
   elements), the layout is added as a new Component item in the right Category first. The

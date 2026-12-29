@@ -335,6 +335,22 @@ describe("the toast after adding", () => {
   });
 });
 
+describe("while the Assistant has the design", () => {
+  afterEach(() => store.commit("assistant/SET_LOCKED", false));
+
+  it("neither adds a Template nor replaces the design", () => {
+    const { addTemplate, replaceDesign } = useAddTemplate();
+    addTemplate(welcome, 0);
+    const before = [...store.getters["canvas/workspaceComponents"]];
+    store.commit("assistant/SET_LOCKED", true);
+
+    addTemplate(welcome, 0);
+    replaceDesign(welcome);
+
+    expect(store.getters["canvas/workspaceComponents"]).toEqual(before);
+  });
+});
+
 describe("drawing a Template", () => {
   it("applies each Section's json to its markup, as the Canvas does", () => {
     const saved = section("banner4", "Library banner");

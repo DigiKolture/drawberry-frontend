@@ -155,3 +155,25 @@
     font-size: 12px;
     line-height: 16px;
 }
+/* Brand kit colours, listed above the document's own */
+.brand__colors {
+    border-bottom: 1px solid #353843;
+}
+
+.brand__colors h6 .brand__colors__scope {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+.brand__colors__add {
+    align-self: flex-start;
+    margin-bottom: 8px;
+    font-size: 11px;
+    line-height: 14px;
+    color: #6EB4E0;
+}
+
+.brand__colors__add:hover {
+    color: #fff;
+}

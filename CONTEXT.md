@@ -100,8 +100,8 @@ the conflict gets resolved here.
 ## Designs & Components
 
 - **Section** — one horizontal block inside a project's design. A design is an ordered
-  stack of Sections. A Section either starts as a copy of a Component item or is written
-  from scratch (e.g. by the Assistant). *(code: `ProjectComponent`)*
+  stack of Sections. A Section starts as a copy of a Component item, whoever adds it: the
+  Assistant adapts Component items too, and never writes a Section from scratch. *(code: `ProjectComponent`)*
 
 - **Component item** — a reusable design for one Section, kept in a library. Dropping a
   Component item into a project creates a Section. *(code: `ComponentItem`)*

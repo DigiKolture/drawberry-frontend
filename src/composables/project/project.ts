@@ -52,12 +52,15 @@ export function project() {
 
   const formatProjectComponents = (projectComponents: any[]) => {
     return projectComponents.map((projectComponent) => {
+      // A Section the Assistant wrote has no Component item: it carries its own name.
+      const componentItem = projectComponent.componentItem;
       return {
         _id: projectComponent.id,
         id: projectComponent.id,
         project: projectComponent.project,
-        componentItem: projectComponent.componentItem.id,
-        componentItemName: projectComponent.componentItem.name,
+        componentItem: componentItem?.id ?? null,
+        componentItemName:
+          componentItem?.name ?? projectComponent.name ?? "Section",
         // Saved before mobile followed desktop: mobile values equal to desktop's are
         // dropped so they follow it now. Nothing looks different (backlog 13).
         json: tidyJson(projectComponent.json),

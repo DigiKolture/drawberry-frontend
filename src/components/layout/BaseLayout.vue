@@ -46,25 +46,14 @@ export default defineComponent({
     });
 
     const handleGlobalClick = (event: any) => {
-      if (
-        event.target.id === "modals" ||
-        event.target.id === "modals-trigger"
-      ) {
-        return;
-      }
+      // The path is fixed when the click starts, so a click that replaces its own
+      // target (a dropdown switching views) still counts as inside the modal.
+      const path: any[] = event.composedPath ? event.composedPath() : [];
+      const inside = path.some(
+        (el) => el && (el.id === "modals" || el.id === "modals-trigger")
+      );
+      if (inside) return;
 
-      const modalElements = document.querySelectorAll("#modals");
-      const modalTriggerElements = document.querySelectorAll("#modals-trigger");
-      for (let i = 0; i < modalElements.length; i++) {
-        const modalElement = modalElements[i];
-        const modalTriggerElement = modalTriggerElements[i];
-        if (
-          (modalElement && modalElement.contains(event.target)) ||
-          (modalTriggerElement && modalTriggerElement.contains(event.target))
-        ) {
-          return;
-        }
-      }
       store.dispatch("modals/closeModals");
     };
 

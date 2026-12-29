@@ -19,7 +19,7 @@
         v-tooltip="'Pick color'"
         type="button"
         class="color__style__swatch"
-        aria-label="Pick color"
+        :aria-label="label || 'Pick color'"
         @click="toggle"
       >
         <span :style="{ background: localColor.hex8 }" />
@@ -60,6 +60,11 @@ const props = defineProps({
   title: {
     type: String,
     default: "HEX",
+  },
+  // The swatch button's accessible name, e.g. "Background colour".
+  label: {
+    type: String,
+    default: "",
   },
   modelValue: {
     type: Object,

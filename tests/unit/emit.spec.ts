@@ -38,6 +38,37 @@ const tree = (contentWidth: number, root: MeasuredNode): MeasuredTree => ({
 const load = (html: string) => cheerio.load(html);
 
 describe("emit(MeasuredTree)", () => {
+  describe("text with line breaks", () => {
+    // Text the Assistant (or a user) writes on two lines carries a <br> on the Canvas;
+    // measure reads it as a newline.
+    const t = tree(
+      600,
+      node("root", [0, 0, 600, 80], {
+        id: "root",
+        children: [
+          node("text", [0, 0, 600, 64], {
+            id: "heading",
+            text: "Roasted on Tuesday,\nat your door & by Friday",
+          }),
+          node("button", [200, 70, 200, 44], {
+            id: "cta",
+            text: "Shop\nnow",
+            href: "https://example.com",
+            styles: { backgroundColor: "rgb(92, 153, 25)" },
+          }),
+        ],
+      })
+    );
+
+    it("keeps each line break as a <br>, with the text escaped", () => {
+      const $ = load(emit(t));
+      expect($("#heading").html()).toContain(
+        "Roasted on Tuesday,<br>at your door &amp; by Friday"
+      );
+      expect($.html()).toContain("Shop<br>now");
+    });
+  });
+
   describe("single-column stack", () => {
     // Two text blocks stacked vertically inside a 600px root.
     const t = tree(

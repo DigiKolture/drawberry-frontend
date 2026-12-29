@@ -34,8 +34,9 @@ the design is empty and edits it when it isn't, all in one **Conversation**.
 - **Scope:** selecting a Section, a text element or a gap between Sections limits the
   next Turn to it, shown as a chip in the composer. With nothing selected, the Turn can
   change the whole design.
-- **Building blocks:** the Assistant builds from Component items, and writes a new Section
-  from scratch when nothing fits.
+- **Building blocks:** the Assistant builds only from Component items, and adapts them (hides,
+  duplicates, rearranges, restyles). It never writes a Section from scratch (ADR-0009, changed
+  2026-12-29; the written-Section stories below no longer apply).
 - **Brand:** it follows the Workspace's **Brand kit** (logo, colours, fonts, Voice) when
   there is one, and works fine without.
 - **Images:** it uses the user's own images first (the Brand kit logo and Asset
@@ -71,7 +72,7 @@ The old single-prompt AI box is removed first, as its own cleanup.
 ### The Assistant drawer and Conversation
 
 10. As a user, I want the Assistant as the first icon in the editor's left bar, so that it's easy to find.
-11. As a user, I want the Assistant drawer to open automatically on an empty project, so that I don't have to look for it.
+11. As a user, I want the Assistant drawer to open by itself once I've sent my first prompt (or when I come back to an empty project whose Conversation has started), so that I don't have to look for it.
 12. As a user, I want each Assistant reply kept short with a folded "N changes ▸" list, so that a long Conversation stays easy to scan.
 13. As a user, I want to open "N changes" to see exactly what that reply changed, so that I can trust changes that landed without my approval.
 14. As a user, I want every message to show who sent it, so that I know which teammate asked for what.
@@ -348,8 +349,9 @@ Checks, all enforced by the backend:
 
 ### Frontend
 
-- **Assistant drawer:** first icon in the left bar, 320px wide, opens automatically on an
-  empty project.
+- **Assistant drawer:** first icon in the left bar, 320px wide. It opens on send from the
+  empty-project prompt and stays open, and an empty project whose Conversation has
+  started opens on it.
   - Short replies with "N changes ▸" to open the list, Revert next to it, and the sender's
     name on each message.
   - Follow-up chips. Quick action Turns shown as compact one-line entries.

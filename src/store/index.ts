@@ -12,6 +12,8 @@ import layers from "@/store/modules/layers";
 import toast from "@/store/modules/toast";
 import history from "@/store/modules/history";
 import element from "@/store/modules/element";
+import workspace from "@/store/modules/workspace";
+import assistant from "@/store/modules/assistant";
 import templates from "@/store/modules/templates";
 import createPersistedState from "vuex-persistedstate";
 
@@ -36,6 +38,8 @@ export default createStore({
     toast,
     history,
     element,
+    workspace,
+    assistant,
     templates,
   },
   plugins: [

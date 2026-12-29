@@ -166,6 +166,24 @@ const showFailure = (upload: ImageUpload) => {
   });
 };
 
+/**
+ * Resolves once the Assistant doesn't have the design. While a Turn runs (or a Revert is
+ * previewed) the backend owns it: an image written now would be lost when the changed
+ * Sections reload.
+ */
+const designIsOurs = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (!store.getters["assistant/locked"]) return resolve();
+    const stop = store.watch(
+      (_state, getters) => getters["assistant/locked"],
+      (locked) => {
+        if (locked) return;
+        stop();
+        resolve();
+      }
+    );
+  });
+
 const run = async (upload: ImageUpload): Promise<void> => {
   upload.status = "uploading";
   updateLeaveGuard();
@@ -185,6 +203,8 @@ const run = async (upload: ImageUpload): Promise<void> => {
   } catch (error) {
     url = "";
   }
+
+  await designIsOurs();
 
   // A newer upload to the same target started meanwhile: it wins, this result is dropped.
   if ((upload.status as ImageUploadStatus) === "superseded") {

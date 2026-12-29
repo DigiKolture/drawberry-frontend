@@ -6,6 +6,7 @@ import { projectHtml } from "@/composables/project/html";
 import { emit, collectColorOverrides, collectMediaQuery } from "./emit";
 import { measureCanvas, CANVAS_ROOT_ID } from "./measure";
 import { computeSourceHash } from "./source-hash";
+import { addEmailSafeFallbacks } from "./font-fallbacks";
 
 // The compile orchestrator threads the whole spine: measure the rendered Canvas -> emit
 // tables -> wrap in Chrome, and fingerprint the design inputs. The frontend is the sole
@@ -82,7 +83,9 @@ export function compile() {
     ]
       .filter(Boolean)
       .join("\n");
-    const compiledHtml = wrapInChrome(body, style, headCss);
+    const compiledHtml = addEmailSafeFallbacks(
+      wrapInChrome(body, style, headCss)
+    );
     const sourceHash = await computeSourceHash(componentsJson, style);
     return { compiledHtml, sourceHash };
   };

@@ -24,10 +24,11 @@ describe("view styles: mobile follows desktop until it's changed on mobile", () 
     expect(readViewStyle(undefined, MOBILE)).toBeUndefined();
   });
 
-  it("lets layout, spacing, sizes and text alignment differ; not colours or weight", () => {
+  it("lets layout, spacing, sizes, weight and text alignment differ; not colours or fonts", () => {
     for (const style of ["padding", "gap", "width", "font-size", "text-align"])
       expect(canDiffer(style)).toBe(true);
-    for (const style of ["color", "background-color", "font-weight", "border"])
+    expect(canDiffer("font-weight")).toBe(true);
+    for (const style of ["color", "background-color", "font-family", "border"])
       expect(canDiffer(style)).toBe(false);
   });
 
@@ -91,6 +92,7 @@ describe("view styles: mobile follows desktop until it's changed on mobile", () 
             "font-weight": { desktop: "700", mobile: "500" },
             margin: { desktop: null, mobile: "0 auto" },
             color: { desktop: "#000", mobile: "#000" },
+            "background-color": { desktop: "#fff", mobile: "#eee" },
             "border-radius": "8px",
           },
         },
@@ -100,9 +102,10 @@ describe("view styles: mobile follows desktop until it's changed on mobile", () 
     expect(element.attributes.style.value).toEqual({
       padding: { desktop: "24px" },
       width: { desktop: "560px", mobile: "100%" },
-      "font-weight": { desktop: "700" },
+      "font-weight": { desktop: "700", mobile: "500" },
       margin: { desktop: null, mobile: "0 auto" },
       color: { desktop: "#000" },
+      "background-color": { desktop: "#fff" },
       "border-radius": "8px",
     });
     expect(tidyViewStyles(element)).toBe(false);

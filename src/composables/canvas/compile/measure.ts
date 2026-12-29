@@ -109,6 +109,8 @@ const readBorder = (
     ? `${width} ${borderStyle} ${color}`
     : undefined;
 
+/** A line break inside text, not a child of its own. */
+const isLineBreak = (el: Element): boolean => el.tagName.toLowerCase() === "br";
 // Inline text formatting that survives the compile (backlog 26). A text element can hold
 // line breaks (`<br>`) and inline phrasing (`<strong>`, `<em>`, `<a>`, …). Counting any child
 // element as a reason to treat the text as a container made measurement recurse, measure
@@ -214,6 +216,29 @@ const hasElementChildren = (el: Element): boolean =>
   Array.from(el.children).some((child) => child.nodeType === 1);
 
 /**
+ * The words of a text leaf as they read: runs of whitespace collapsed (as the Canvas renders
+ * them) and each <br> kept as a newline, so the emitter can put the break back.
+ */
+const leafText = (el: Element): string => {
+  let text = "";
+  const walk = (node: Node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3)
+        text += (child.nodeValue || "").replace(/\s+/g, " ");
+      else if (child.nodeType === 1 && isLineBreak(child as Element))
+        text += "\n";
+      else walk(child);
+    }
+  };
+  walk(el);
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .join("\n")
+    .trim();
+};
+
+/**
  * The link that makes an element a button: the element itself when it is a link, or a
  * single wrapped link whose label is the wrapper's only content. In the catalog a button is
  * a `<div>` carrying the background/radius/padding around one `<a>` label (not an image),
@@ -301,7 +326,7 @@ const measureElement = (
   } else if (role === "button") {
     const link = buttonLink(el) as Element;
     node.href = link.getAttribute("href") || "";
-    node.text = (el.textContent || "").trim();
+    node.text = leafText(el);
     // The wrapper carries the button's box + background/radius/padding (already read into
     // node.styles); the inner link carries the label's colour/font. Pull those from the
     // link so the button text renders as designed.
@@ -340,7 +365,7 @@ const measureElement = (
           : node.styles.letterSpacing;
     }
   } else if (role === "text") {
-    node.text = (el.textContent || "").trim();
+    node.text = leafText(el);
     if (hasElementChildren(el)) {
       node.html = sanitizeInlineHtml(el, (child) => {
         // Email clients paint links blue and underlined: bake the Canvas's own look.

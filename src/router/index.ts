@@ -10,6 +10,8 @@ import Preview from "@/views/Projects/Preview.vue";
 import ForgotPassword from "@/views/Auth/ForgotPassword.vue";
 import ResetPassword from "@/views/Auth/ResetPassword.vue";
 import EmailVerification from "@/views/Auth/EmailVerification.vue";
+import WorkspaceSettings from "@/views/Workspace/WorkspaceSettings.vue";
+import BrandKitSettings from "@/views/Workspace/BrandKitSettings.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -109,6 +111,26 @@ const routes: Array<RouteRecordRaw> = [
       authRequired: false,
       authPage: false,
     },
+  },
+  {
+    path: "/workspace/settings",
+    component: WorkspaceSettings,
+    redirect: { name: "BrandKitSettings" },
+    meta: {
+      authRequired: true,
+      authPage: false,
+    },
+    children: [
+      {
+        path: "brand-kit",
+        name: "BrandKitSettings",
+        component: BrandKitSettings,
+        meta: {
+          authRequired: true,
+          authPage: false,
+        },
+      },
+    ],
   },
   {
     path: "/connectors/:connector/callback",

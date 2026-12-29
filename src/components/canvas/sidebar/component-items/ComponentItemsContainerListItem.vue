@@ -1,11 +1,20 @@
 <template>
-  <div
-    :draggable="true"
-    class="component__items__list__item sm"
-    v-html="componentItem.html"
-    @dragstart="dragComponentItemToCanvas($event, itemIndex)"
-    @click="clickEvent($event)"
-  ></div>
+  <div class="component__items__entry">
+    <div
+      :draggable="true"
+      class="component__items__list__item sm"
+      data-testid="component-item-preview"
+      v-html="previewHtml"
+      @dragstart="dragComponentItemToCanvas($event, itemIndex)"
+      @click="clickEvent($event)"
+    ></div>
+    <p v-if="componentItem.saved" class="component__items__caption">
+      <span class="component__items__caption__name">{{
+        componentItem.name
+      }}</span>
+      <span v-if="savedBy">{{ savedBy }}</span>
+    </p>
+  </div>
 </template>
 <script>
 import { computed, defineComponent, onMounted, ref } from "vue";
@@ -15,6 +24,8 @@ import store from "@/store";
 import { focus } from "@/composables/canvas/focus";
 import { ui } from "@/assets/js/canvas";
 import { modifiersProjectActions } from "@/composables/canvas/modifiers/modifiers-project-actions";
+import { updateDom } from "@/composables/canvas/update_dom";
+import { savedByLabel } from "@/composables/workspace/saved-component-items";
 const { dragComponentItemToCanvas } = drag_and_drop();
 
 export default defineComponent({
@@ -35,6 +46,23 @@ export default defineComponent({
     const route = useRoute();
     const { removeCurrentFocus, removeFocus } = focus();
     const { addProjectComponent } = modifiersProjectActions();
+    const { updateComponentItemDom } = updateDom();
+
+    // A library item's html already looks like its json. A Saved component item keeps
+    // its template html with the Section's edits in json, so render those in.
+    const previewHtml = computed(() => {
+      const item = props.componentItem;
+      if (!item.saved) return item.html;
+      return updateComponentItemDom({
+        defaultHtml: item.html,
+        json: JSON.parse(JSON.stringify(item.json)),
+      }).html;
+    });
+
+    const savedBy = computed(() => {
+      const user = store.getters["auth/authUser"];
+      return savedByLabel(props.componentItem, user?.id ?? user?._id);
+    });
 
     onMounted(() => {
       store.commit("canvas/SET_DROP_LOADING", false);
@@ -82,6 +110,8 @@ export default defineComponent({
 
     return {
       disabled,
+      previewHtml,
+      savedBy,
       dragComponentItemToCanvas,
       clickEvent,
     };

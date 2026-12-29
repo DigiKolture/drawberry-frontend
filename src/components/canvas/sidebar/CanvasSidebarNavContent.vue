@@ -22,8 +22,14 @@
       }"
     >
       <div
+        v-if="showContent('assistant')"
+        class="sidebar__nav__content__item assistant__item"
+      >
+        <AssistantDrawer />
+      </div>
+      <div
         v-if="showContent('add_component')"
-        class="sidebar__nav__content__item"
+        class="sidebar__nav__content__item lockable"
       >
         <BaseSegmentedControl
           v-if="hasTemplates"
@@ -43,10 +49,16 @@
           <ComponentItemsContainer />
         </template>
       </div>
-      <div v-if="showContent('style')" class="sidebar__nav__content__item">
+      <div
+        v-if="showContent('style')"
+        class="sidebar__nav__content__item lockable"
+      >
         <StylesContainer />
       </div>
-      <div v-if="showContent('layers')" class="sidebar__nav__content__item">
+      <div
+        v-if="showContent('layers')"
+        class="sidebar__nav__content__item lockable"
+      >
         <LayersContainer />
       </div>
     </div>
@@ -60,6 +72,7 @@ import ComponentsContainer from "@/components/canvas/sidebar/components/Componen
 import ComponentItemsContainer from "@/components/canvas/sidebar/component-items/ComponentItemsContainer.vue";
 import LayersContainer from "@/components/canvas/sidebar/layers/LayersContainer.vue";
 import StylesContainer from "@/components/canvas/sidebar/styles/StylesContainer.vue";
+import AssistantDrawer from "@/components/assistant/AssistantDrawer.vue";
 import { GENERAL_STYLE_TYPE_COLORS } from "@/store/modules/modals/types";
 import BaseSegmentedControl from "@/components/canvas/panel/BaseSegmentedControl.vue";
 import TemplatesContainer from "@/components/canvas/sidebar/templates/TemplatesContainer.vue";
@@ -70,6 +83,7 @@ import { openingTab, PanelTab, shownTab } from "@/store/modules/templates";
 export default defineComponent({
   name: "CanvasSidebarNavContent",
   components: {
+    AssistantDrawer,
     BaseSegmentedControl,
     TemplatesContainer,
     TemplateItemsContainer,

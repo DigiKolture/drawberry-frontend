@@ -12,6 +12,9 @@ export function generalStyleUpdater(name: string) {
       return style.value[name];
     },
     set: (newVal) => {
+      // Every mounted updater re-sets its value when the style changes; an unchanged
+      // value must not become another undo entry.
+      if (newVal === style.value[name]) return;
       updateGeneralStyle(name, newVal);
     },
   });

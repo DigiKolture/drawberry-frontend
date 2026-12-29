@@ -69,7 +69,7 @@ export default defineComponent({
     const { upsertComponentItem } = drag_and_drop();
     const { removeHoverElement, addHoverToElement } = hover();
     const { removeFocus, removeCurrentFocus, focusComponentElement } = focus();
-    const { extractUniqueFontFamilies, addFontWeightsToFontFamilies } = fonts();
+    const { extractUniqueFontFamilies, googleFontsWithWeights } = fonts();
     const { getComponentElementIndexUsingId } = layers();
     const { canvasLoading, canvasLoaded } = canvas();
 
@@ -106,12 +106,9 @@ export default defineComponent({
     });
 
     watch(fontFamilies, () => {
-      if (fontFamilies.value.length === 0) return;
-      WebFont.load({
-        google: {
-          families: addFontWeightsToFontFamilies(fontFamilies.value),
-        },
-      });
+      const families = googleFontsWithWeights(fontFamilies.value);
+      if (families.length === 0) return;
+      WebFont.load({ google: { families } });
     });
 
     onMounted(async () => {

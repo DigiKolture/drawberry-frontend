@@ -21,7 +21,6 @@ export interface UpdatedComponent {
 
 export interface CanvasState {
   navigatedFromPreview: boolean;
-  llmPrompt: string;
   breakpoint: CanvasBreakpoints;
   focusedElement: object | null;
   focusedParentElement: object | null;
@@ -49,12 +48,6 @@ export enum CanvasEditableTypes {
   ATTRIBUTE = "attribute",
   CONTENT = "content",
 }
-
-export const ActionToEditableTypeMap = {
-  [HistoryActionTypes.COMPONENT_STYLE]: CanvasEditableTypes.STYLE,
-  [HistoryActionTypes.COMPONENT_ATTRIBUTE]: CanvasEditableTypes.ATTRIBUTE,
-  [HistoryActionTypes.COMPONENT_CONTENT]: CanvasEditableTypes.CONTENT,
-};
 
 export enum CanvasSaveStatus {
   SAVED = "saved",

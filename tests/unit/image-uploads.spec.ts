@@ -10,7 +10,9 @@ const mockState: any = {
   focusedIndex: null,
   focusedElement: null,
   style: {},
+  locked: false,
 };
+let mockUnlocked: ((locked: boolean) => void) | null = null;
 const mockDispatch = jest.fn();
 const mockCommit = jest.fn();
 const mockUpdateHistory = jest.fn();
@@ -25,7 +27,12 @@ jest.mock("@/store", () => ({
         "canvas/focusedElement": mockState.focusedElement,
         "canvas/focusedChildrenElements": [],
         "canvas/style": mockState.style,
+        "assistant/locked": mockState.locked,
       };
+    },
+    watch: (_getter: any, callback: (locked: boolean) => void) => {
+      mockUnlocked = callback;
+      return () => (mockUnlocked = null);
     },
     dispatch: (...args: any[]) => mockDispatch(...args),
     commit: (...args: any[]) => mockCommit(...args),
@@ -74,6 +81,8 @@ beforeEach(() => {
   mockCommit.mockReset();
   mockUpdateHistory.mockReset();
   uploads = [];
+  mockState.locked = false;
+  mockUnlocked = null;
   mockDispatch.mockImplementation((action: string) => {
     if (action === "canvas/uploadImageToCloudinary") {
       const d = deferred();
@@ -98,6 +107,32 @@ beforeEach(() => {
 const elementSrc = (id: string) =>
   mockState.workspaceComponents[0].json.find((el: any) => el.id === id)
     .attributes.src.value;
+
+describe("an upload that finishes while the Assistant has the design", () => {
+  it("waits for the Turn, then lands on the reloaded Section", async () => {
+    startImageUpload(
+      focusedElementTarget("", -1, "src")!,
+      "data:image/png;base64,AAA",
+      "blob:preview-a"
+    );
+    mockState.locked = true;
+    uploads[0].resolve({ url: "https://cdn.test/new-a.png" });
+    await flush();
+    expect(elementSrc("imgA")).toBe("old-a.png");
+    expect(mockUpdateHistory).not.toHaveBeenCalled();
+
+    // The Turn ends: the Section it changed was reloaded, as new objects.
+    mockState.workspaceComponents = JSON.parse(
+      JSON.stringify(mockState.workspaceComponents)
+    );
+    mockState.locked = false;
+    mockUnlocked?.(false);
+    await flush();
+    expect(elementSrc("imgA")).toBe("https://cdn.test/new-a.png");
+    expect(mockUpdateHistory).toHaveBeenCalledTimes(1);
+    expect(mockUnlocked).toBeNull();
+  });
+});
 
 describe("background image uploads", () => {
   it("lands on the element it was started for, even after another is selected", async () => {

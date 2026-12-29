@@ -51,6 +51,9 @@ export function useAddTemplate() {
   );
   const style = computed(() => store.getters["canvas/style"]);
 
+  /** While the Assistant runs a Turn the backend owns the design: nothing goes in. */
+  const locked = (): boolean => store.getters["assistant/locked"];
+
   /** The Component item a Template Section is linked to, from the Component library. */
   const libraryItem = (id: string) => {
     for (const category of store.getters["components/components"] ?? [])
@@ -69,6 +72,7 @@ export function useAddTemplate() {
     group = new ObjectId().toHexString()
   ) => {
     if (!template?.sections?.length) return;
+    if (locked()) return;
     const sectionCount = workspaceComponents.value.length;
     const wasEmpty = sectionCount === 0;
 
@@ -122,6 +126,7 @@ export function useAddTemplate() {
    */
   const replaceDesign = (template: Template) => {
     if (!template?.sections?.length) return;
+    if (locked()) return;
     const group = new ObjectId().toHexString();
     // From the end, so undo puts them back from the top, each at its own place.
     for (let i = workspaceComponents.value.length - 1; i >= 0; i--)

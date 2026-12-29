@@ -88,6 +88,13 @@
           data-test="assistant-attach-input"
           @change="pick"
         />
+        <span
+          v-if="model"
+          class="assistant__model"
+          title="The AI model the Assistant runs on"
+        >
+          {{ model }}
+        </span>
         <!-- The same Stop as the pill on the Canvas. -->
         <button
           v-if="stoppable"
@@ -148,6 +155,7 @@ export default defineComponent({
       () => store.getters["assistant/busyMessage"]
     );
     const error = computed<string>(() => store.getters["assistant/error"]);
+    const model = computed<string>(() => store.getters["assistant/model"]);
     const designEmpty = computed<boolean>(
       () => store.getters["canvas/designEmpty"]
     );
@@ -236,6 +244,7 @@ export default defineComponent({
       canSend,
       busyMessage,
       error,
+      model,
       designEmpty,
       send,
       sendFollowUp,

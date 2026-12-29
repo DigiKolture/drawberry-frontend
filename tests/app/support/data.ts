@@ -336,6 +336,7 @@ export interface FakeConversation {
   turns: FakeTurn[];
   hasMore: boolean;
   runningTurn: FakeTurn | null;
+  model: string;
 }
 
 export const fakeConversation = (
@@ -345,6 +346,7 @@ export const fakeConversation = (
   turns: [],
   hasMore: false,
   runningTurn: null,
+  model: "Sonnet 5.6",
   ...overrides,
 });
 

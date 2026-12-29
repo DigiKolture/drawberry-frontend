@@ -20,6 +20,9 @@ export const getters: GetterTree<AssistantState, RootState> = {
   loaded(state): boolean {
     return state.loaded;
   },
+  model(state): string {
+    return state.model;
+  },
   /** The Conversation has begun: a Turn has run, or is running. */
   started(state): boolean {
     return state.turns.length > 0 || !!state.runningTurn;

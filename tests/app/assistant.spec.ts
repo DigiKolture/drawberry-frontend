@@ -427,6 +427,17 @@ test("clicking the locked Canvas says why, and nudges the pill", async ({
   );
 });
 
+test("the composer names the model the Assistant runs on", async ({
+  page,
+  backend,
+}) => {
+  await openEditor(page, backend, fakeConversation({ model: "Opus 5.6" }));
+
+  const drawer = await openAssistant(page);
+
+  await expect(drawer.getByText("Opus 5.6", { exact: true })).toBeVisible();
+});
+
 test.describe("opened by a teammate", () => {
   test.use({ user: mara });
 

@@ -154,6 +154,8 @@ export interface Conversation {
   turns: Turn[];
   hasMore: boolean;
   runningTurn: Turn | null;
+  /** The AI model the Assistant runs on: "Sonnet 5.6". */
+  model: string;
 }
 
 /** What reverting a Turn would put back and drop (ADR-0007). */
@@ -188,6 +190,8 @@ export interface AssistantState {
   projectId: string | null;
   /** The Conversation has been read since the project opened. */
   loaded: boolean;
+  /** The AI model the Assistant runs on, once the Conversation has been read. */
+  model: string;
   /** Finished Turns, oldest first. */
   turns: Turn[];
   /** The Turn running now, mine or a teammate's, as far as it has got. */

@@ -494,6 +494,12 @@
     margin-top: 6px;
 }
 
+.assistant__model {
+    font-size: 12px;
+    color: var(--color-grey-20);
+    white-space: nowrap;
+}
+
 .assistant__send {
     @apply grid place-items-center;
     width: 28px;

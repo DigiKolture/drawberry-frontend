@@ -7,9 +7,11 @@
 </template>
 <script lang="ts">
 import { defineComponent, ref, watch } from "vue";
+import ObjectId from "bson-objectid";
 import PanelStyle from "./PanelStyle.vue";
 import FontPicker from "@/components/brand-kit/FontPicker.vue";
 import store from "@/store";
+import { CanvasBreakpoints } from "@/store/modules/canvas/types";
 import { fonts } from "@/composables/canvas/fonts";
 import { modifiers } from "@/composables/canvas/panel/modifiers";
 import { modifiersUpdater } from "@/composables/canvas/modifiers/modifiers-updater";
@@ -53,8 +55,11 @@ export default defineComponent({
         const weights = getFontWeights(font.variants);
         store.commit("canvas/SET_FONT_WEIGHTS", weights);
       }
-      //Reset font weight after changing font family
-      updateStyle("font-weight", "400", props.childIndex);
+      // Reset the weight after changing the font. The font is one value for both views, so
+      // the reset is too: desktop first, then mobile drops any weight of its own.
+      const group = new ObjectId().toHexString();
+      for (const view of [CanvasBreakpoints.DESKTOP, CanvasBreakpoints.MOBILE])
+        updateStyle("font-weight", "400", props.childIndex, group, view);
     });
 
     watch(modifier, (newVal) => {

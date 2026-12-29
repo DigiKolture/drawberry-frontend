@@ -4,9 +4,9 @@
 // `{ desktop, mobile }`; a missing mobile value means "the same as desktop", so a desktop
 // edit reaches mobile too, unless mobile was given its own value.
 //
-// Only layout, spacing, sizes and text sizing can differ on mobile. Everything else
-// (colours, borders, corners, images, fonts and weight) is one value for both views: it's
-// stored on desktop only, and an edit made on mobile changes desktop too.
+// Only layout, spacing, sizes, text sizing and weight can differ on mobile. Everything else
+// (colours, borders, corners, images and fonts) is one value for both views: it's stored on
+// desktop only, and an edit made on mobile changes desktop too.
 //
 // No store, no DOM: used by the panel and every writer, by undo, and when a project loads.
 
@@ -45,8 +45,9 @@ export const STYLES_THAT_CAN_DIFFER = new Set([
   "margin-right",
   "margin-bottom",
   "margin-left",
-  // Text sizing and alignment
+  // Text sizing, weight and alignment
   "font-size",
+  "font-weight",
   "line-height",
   "letter-spacing",
   "text-align",
